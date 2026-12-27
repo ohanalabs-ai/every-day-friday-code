@@ -2,10 +2,10 @@ Friday 0.4.24 3d90096f46ffc1ad0149d638ed8cbc4b4d1eb218 • Node v24.22.3
 PASS import • 11 teammates / 3 skills / 6 workflows
 PASS dry-run hook • 26 teammate starts simulated
 PASS initial state • 3 teams / 11 Plan roles / 0 duplicate additions in preview
-PASS Org brief → PlaneoCTO 
-PASS Vote desk → VoteDE 
+PASS Org brief → PlaneoCTO
+PASS Vote desk → VoteDE
 PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
-PASS Shop desk → ShopDE 
+PASS Shop desk → ShopDE
 PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
 PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
 PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs
@@ -17,10 +17,10 @@ PASS local stdio MCP • 8 tools advertised / read list_teammates returned 11 / 
 PASS browser entry and authenticated HTML
 PASS dry-run hook • 26 teammate starts simulated
 PASS after server restart • 3 teams / 11 Plan roles / 0 duplicate additions in preview
-PASS Org brief → PlaneoCTO 
-PASS Vote desk → VoteDE 
+PASS Org brief → PlaneoCTO
+PASS Vote desk → VoteDE
 PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
-PASS Shop desk → ShopDE 
+PASS Shop desk → ShopDE
 PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
 PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
 PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs

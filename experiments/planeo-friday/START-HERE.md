@@ -1,3 +1,5 @@
+> **Archived upstream comparison.** The [active fork launcher](../../planeo/README.md) includes enterprise routing and the A2A experiments. The commands below reproduce earlier versions.
+
 # Planeo Friday experiments
 
 Start with the screenshots for a walkthrough, then use a separate pilot to verify each provider. Run the commands inside the extracted `planeo-friday` folder on Mac or Linux. Use Git, Bash, Node 22 or newer and npm. The ZIP includes the whole output directory and guides. Friday source and dependencies download separately.

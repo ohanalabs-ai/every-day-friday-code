@@ -32,4 +32,3 @@ for(const path of [root,state,join(root,'friday-data')]){
 const setting=await claudeSettings('default')
 console.log('Main settings:', setting?.provider ?? (setting?'custom file':'None / native Claude configuration'))
 console.log('Added Claude logins use their own sign-ins. This check does not prove provider authentication.')
-

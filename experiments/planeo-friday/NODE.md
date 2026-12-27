@@ -1,6 +1,6 @@
 # UX-57 · Enroll this computer as a node
 
-**Priority P0 · Desktop and Gateway**  
+**Priority P0 · Desktop and Gateway**
 The success case is a human in cloud Codex asking “What on my Mac needs my decision for SHOP-42?” and receiving the right crew, machine, responsible agent, evidence freshness and a safe path back to that exact workspace. The desktop can be closed while a healthy daemon is running. A sleeping Mac must be reported offline.
 
 ## Evidence and boundaries

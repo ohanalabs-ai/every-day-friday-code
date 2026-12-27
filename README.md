@@ -1,3 +1,6 @@
+> **[Planeo pilot · Start here](planeo/README.md)**
+> Run `bash planeo/run.sh install`, then `bash planeo/run.sh preview` for local crews or `bash planeo/run.sh remote stub` for the A2A demonstration. [Provider setup](planeo/PROVIDERS.md) · [Results](planeo/checks/README.md) · [Follow-up tasks](planeo/TASKS.md). Target PRs at `ohana/main`. The upstream downloads below do not include these changes.
+
 <p align="center">
   <img src="docs/assets/logo.svg" alt="Friday" width="72" />
 </p>
