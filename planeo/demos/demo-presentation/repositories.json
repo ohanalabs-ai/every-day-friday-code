@@ -1,0 +1,17 @@
+{
+  "crew": "demo-presentation",
+  "status": "planned",
+  "task": "PL-15",
+  "repositories": [
+    {
+      "repo": "planeodev/demo-boutique-gitops",
+      "ref": "refs/heads/main",
+      "requiresAuthorization": true
+    },
+    {
+      "repo": "planeodev/gcp-microservices-demo",
+      "ref": "refs/heads/main",
+      "requiresAuthorization": true
+    }
+  ]
+}

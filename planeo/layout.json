@@ -1,0 +1,215 @@
+{
+  "teams": [
+    {
+      "name": "planeo.dev",
+      "lead": "PlaneoCTO",
+      "color": "violet"
+    },
+    {
+      "name": "demo-website",
+      "color": "teal",
+      "lead": "VoteDE"
+    },
+    {
+      "name": "demo-presentation",
+      "color": "blue",
+      "lead": "ShopDE"
+    }
+  ],
+  "rooms": [
+    {
+      "team": "planeo.dev",
+      "name": "Org brief",
+      "members": [
+        "PlaneoCTO",
+        "VoteDE",
+        "ShopDE"
+      ],
+      "purpose": "Human CTO and virtual CTO review only approved, redacted crew summaries. Treat unknown evidence as unknown."
+    },
+    {
+      "team": "demo-website",
+      "name": "Vote desk",
+      "members": [
+        "VoteDE",
+        "VotePrincipal"
+      ],
+      "purpose": "VOTE-18 · planeodev/docker-voting-app-example · demo-1 · explain-only · Explain the sample finding in the voting image. Never repair or write.\nAgree the brief and return a decision. Explain only. No remediation plan, fix, PR, or write. This overrides any general role guidance."
+    },
+    {
+      "team": "demo-website",
+      "name": "VOTE-18 · docker-voting-app-example",
+      "members": [
+        "VotePrincipal",
+        "VoteK8s",
+        "VoteDocker",
+        "VoteGitHub"
+      ],
+      "purpose": "VOTE-18 · planeodev/docker-voting-app-example · demo-1 · explain-only · Explain the sample finding in the voting image. Never repair or write.\nSynthetic evidence only. V1 reports a ready voting workload using vote:demo. V2 flags a sample image package but omits digest, SBOM, scan time and build revision. Explain only. No remediation plan, fix, PR, or write. This overrides any general role guidance.",
+      "project": {
+        "repo": "https://github.com/planeodev/docker-voting-app-example"
+      }
+    },
+    {
+      "team": "demo-presentation",
+      "name": "Shop desk",
+      "members": [
+        "ShopDE",
+        "ShopPrincipal"
+      ],
+      "purpose": "SHOP-42 · planeodev/demo-boutique-gitops · demo-2 · propose-only-human-review · Assess the sample payment image and propose a checkout-safe GitOps change for human review.\nAgree the brief and return a decision. Proposal text only. Keep checkout safe. Human review required before any separate change process. No execution."
+    },
+    {
+      "team": "demo-presentation",
+      "name": "SHOP-42 · demo-boutique-gitops",
+      "members": [
+        "ShopPrincipal",
+        "ShopK8s",
+        "ShopDocker",
+        "ShopGitHub"
+      ],
+      "purpose": "SHOP-42 · planeodev/demo-boutique-gitops · demo-2 · propose-only-human-review · Assess the sample payment image and propose a checkout-safe GitOps change for human review.\nSynthetic evidence only. S1 lists payment:demo in a checkout dependency. S2 labels payment:candidate as a suggested replacement without digest, provenance, test results or review. Proposal text only. Keep checkout safe. Human review required before any separate change process. No execution.",
+      "project": {
+        "repo": "https://github.com/planeodev/demo-boutique-gitops"
+      }
+    }
+  ],
+  "bindings": [
+    {
+      "workflow": "VOTE-18 · 1 · Scope with VoteDE",
+      "room": "Vote desk"
+    },
+    {
+      "workflow": "VOTE-18 · 2 · Explain image finding",
+      "room": "VOTE-18 · docker-voting-app-example"
+    },
+    {
+      "workflow": "VOTE-18 · 3 · Brief VoteDE",
+      "room": "Vote desk"
+    },
+    {
+      "workflow": "SHOP-42 · 1 · Scope with ShopDE",
+      "room": "Shop desk"
+    },
+    {
+      "workflow": "SHOP-42 · 2 · Review payment proposal",
+      "room": "SHOP-42 · demo-boutique-gitops"
+    },
+    {
+      "workflow": "SHOP-42 · 3 · Brief ShopDE",
+      "room": "Shop desk"
+    }
+  ],
+  "assignments": [
+    {
+      "team": "planeo.dev",
+      "name": "PlaneoCTO",
+      "role": "cto",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "rekorda-engram",
+        "rekorda-hindsight"
+      ]
+    },
+    {
+      "team": "demo-website",
+      "name": "VoteDE",
+      "role": "distinguished",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "jira-lifecycle"
+      ]
+    },
+    {
+      "team": "demo-website",
+      "name": "VotePrincipal",
+      "role": "principal",
+      "tool": "claude",
+      "skillReferencesOnly": [
+        "jira-lifecycle",
+        "worktree-layout-and-worktrunk"
+      ]
+    },
+    {
+      "team": "demo-website",
+      "name": "VoteK8s",
+      "role": "kubernetes",
+      "tool": "claude",
+      "skillReferencesOnly": [
+        "observability-logs",
+        "observability-metrics",
+        "observability-troubleshooting-playbooks"
+      ]
+    },
+    {
+      "team": "demo-website",
+      "name": "VoteDocker",
+      "role": "docker",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "github-actions-cicd"
+      ]
+    },
+    {
+      "team": "demo-website",
+      "name": "VoteGitHub",
+      "role": "github",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "github-devsecops",
+        "github-actions-cicd",
+        "gitops-pr-stack-hygiene"
+      ]
+    },
+    {
+      "team": "demo-presentation",
+      "name": "ShopDE",
+      "role": "distinguished",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "jira-lifecycle"
+      ]
+    },
+    {
+      "team": "demo-presentation",
+      "name": "ShopPrincipal",
+      "role": "principal",
+      "tool": "claude",
+      "skillReferencesOnly": [
+        "jira-lifecycle",
+        "worktree-layout-and-worktrunk"
+      ]
+    },
+    {
+      "team": "demo-presentation",
+      "name": "ShopK8s",
+      "role": "kubernetes",
+      "tool": "claude",
+      "skillReferencesOnly": [
+        "observability-logs",
+        "observability-metrics",
+        "observability-troubleshooting-playbooks"
+      ]
+    },
+    {
+      "team": "demo-presentation",
+      "name": "ShopDocker",
+      "role": "docker",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "github-actions-cicd"
+      ]
+    },
+    {
+      "team": "demo-presentation",
+      "name": "ShopGitHub",
+      "role": "github",
+      "tool": "codex",
+      "skillReferencesOnly": [
+        "github-devsecops",
+        "github-actions-cicd",
+        "gitops-pr-stack-hygiene"
+      ]
+    }
+  ]
+}

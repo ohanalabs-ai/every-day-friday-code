@@ -1,0 +1,12 @@
+{
+  "crew": "demo-website",
+  "ticket": "VOTE-18",
+  "execution": "local",
+  "agents": {
+    "VoteDE": "codex",
+    "VotePrincipal": "claude",
+    "VoteK8s": "claude",
+    "VoteDocker": "codex",
+    "VoteGitHub": "codex"
+  }
+}

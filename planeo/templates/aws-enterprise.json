@@ -1,0 +1,10 @@
+{
+  "claudeSettings": "~/.claude/profiles/bedrock.json",
+  "codex": {
+    "provider": "amazon-bedrock",
+    "model": "REPLACE_WITH_MODEL_ID",
+    "profile": "REPLACE_WITH_AWS_SSO_PROFILE",
+    "region": "REPLACE_WITH_BEDROCK_REGION"
+  },
+  "awsCredentialsFile": null
+}

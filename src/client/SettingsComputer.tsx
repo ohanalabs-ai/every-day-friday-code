@@ -1,3 +1,4 @@
+import { RouteControls, usePilot } from "./Planeo.js";
 import { GitHubConnect } from "./GitHubConnect.js";
 import { GitLabConnect } from "./GitLabConnect.js";
 import { MachineBadge } from "./MachineBadge.js";
@@ -23,6 +24,7 @@ import { AlwaysOnRows } from "./always-on.js";
  */
 export function CodingToolsSection({ identity }: { identity: Identity }) {
   const { state: machine, refresh } = useMachine(identity);
+  const planeo=usePilot();
   const here = machine.mode === "local" || machine.mode === "linked";
   return (
     <section className="set-sec set-sec-loose" id="set-on-this-computer" data-setting="tools" aria-labelledby="set-on-this-computer-h">
@@ -35,7 +37,8 @@ export function CodingToolsSection({ identity }: { identity: Identity }) {
         <div className="set-card2">
           <AutoUpdateRow identity={identity} />
           <IdleCompactRow identity={identity} />
-          {machine.tools.some((t) => t.tool === "claude" && t.path) && <ClaudeSettingsRow identity={identity} refresh={refresh} />}
+          <RouteControls/>
+          {planeo?.active.mode !== "enterprise" && machine.tools.some((t) => t.tool === "claude" && t.path) && <ClaudeSettingsRow identity={identity} refresh={refresh} />}
         </div>
       )}
       {/* Its own cards (design A), so no card around them; one card while there's no computer to list. */}

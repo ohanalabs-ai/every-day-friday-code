@@ -1,3 +1,4 @@
+import { enterprise } from "./planeo.js";
 import { policyFlagged } from "../limit-reset.js";
 import { codexCantSandbox } from "./screen-setting.js";
 import { picturesIn, withoutPictures, type Picture } from "./tool-pictures.js";
@@ -1276,6 +1277,7 @@ export const codexExec: Adapter = {
   env: (t) => t.connections?.codexEnv ?? {},
   args: (t) => {
     // Codex's own sandbox does the gating: read-only, or writes confined to the folder.
+    if (enterprise()) throw Error("Enterprise Codex requires app-server confirmation. Legacy exec is disabled for this pilot.");
     // Manual is read-only until a person says yes to the turn: Codex cannot ask about one command at a time.
     const writes = t.mode === "full" || (t.mode === "edits" && !!t.grant);
     // --skip-git-repo-check: Codex refuses to start outside a git repository unless told otherwise, which stopped it picking up a conversation that was
@@ -1779,7 +1781,11 @@ export const codex: Adapter = {
     };
     /** What vouches for Friday's Stop hook as the conversation opens: unset until Codex was asked for it, null for nothing. */
     let vouched = turn.codexHook || turn.codexScreen ? kept?.vouched : null;
-    const withHook = () => (vouched ? { config: vouched } : {});
+    const route = enterprise();
+    const withHook = () => ({
+      ...(vouched ? { config: vouched } : {}),
+      ...(route ? {model: route.model, modelProvider: route.provider} : {}),
+    });
     const opened = (how: "start" | "resume" | "fork") => (s: Rpc): AdapterOut[] => {
       // Open in another program as well (the ChatGPT app's Codex, a terminal): Codex lets one writer have a conversation, so it
       // carries on from a copy of it, its memory with a new id, rather than not at all (Arun, 2026-10-26: Codex "couldn't find its
@@ -1789,6 +1795,8 @@ export const codex: Adapter = {
         return [];
       }
       if (s.error) return failed(how === "start" ? "It couldn't start a conversation" : `thread/${how} failed`, s.error);
+      if (route && (s.result?.modelProvider !== route.provider || s.result?.model !== route.model))
+        return finish("Codex did not confirm the enterprise provider and model. No turn sent.");
       tid = str(s.result?.thread?.id);
       if (!tid) return finish("It didn't start a conversation.");
       ranOn = turn.model || str(s.result?.model) || ranOn;
@@ -4739,6 +4747,12 @@ export async function runCli(bin: string, args: string[], timeoutMs = 20_000, ex
  * CLI can't say (an older version, or one that prints something unexpected).
  */
 export async function loginStatus(tool: EngineTool, bin: string, account?: string): Promise<boolean | null> {
+  // A native ChatGPT status cannot prove or disprove an SDK-managed identity.
+  if (enterprise() && (tool === "claude" || tool === "codex")) {
+    if (account && account !== "default") return false;
+    byKey.set(tool, undefined);
+    return null;
+  }
   const own = await toolsOwnStatus(tool, bin, account);
   // A tool that can't say, whose sign-in Friday proved here: signed in (acp-signin.ts).
   return own === null && !account && wasProven(tool) ? true : own;

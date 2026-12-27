@@ -1,0 +1,10 @@
+{
+  "claudeSettings": "~/.claude/profiles/foundry.json",
+  "codex": {
+    "provider": "azure",
+    "model": "REPLACE_WITH_DEPLOYMENT",
+    "resource": "REPLACE_WITH_RESOURCE",
+    "az": "/opt/homebrew/bin/az"
+  },
+  "awsCredentialsFile": null
+}

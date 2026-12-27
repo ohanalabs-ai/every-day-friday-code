@@ -1,0 +1,40 @@
+Friday 0.4.24 3d90096f46ffc1ad0149d638ed8cbc4b4d1eb218 • Node v24.22.3
+PASS import • 11 teammates / 3 skills / 6 workflows
+PASS dry-run hook • 26 teammate starts simulated
+PASS initial state • 3 teams / 11 Plan roles / 0 duplicate additions in preview
+PASS Org brief → PlaneoCTO
+PASS Vote desk → VoteDE
+PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
+PASS Shop desk → ShopDE
+PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
+PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
+PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs
+PASS VOTE-18 · 3 · Brief VoteDE → stop • manual / off / no PR / zero runs
+PASS SHOP-42 · 1 · Scope with ShopDE → SHOP-42 · 2 · Review payment proposal • manual / off / no PR / zero runs
+PASS SHOP-42 · 2 · Review payment proposal → SHOP-42 · 3 · Brief ShopDE • manual / off / no PR / zero runs
+PASS SHOP-42 · 3 · Brief ShopDE → stop • manual / off / no PR / zero runs
+PASS local stdio MCP • 8 tools advertised / read list_teammates returned 11 / no write called
+PASS browser entry and authenticated HTML
+PASS dry-run hook • 26 teammate starts simulated
+PASS after server restart • 3 teams / 11 Plan roles / 0 duplicate additions in preview
+PASS Org brief → PlaneoCTO
+PASS Vote desk → VoteDE
+PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
+PASS Shop desk → ShopDE
+PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
+PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
+PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs
+PASS VOTE-18 · 3 · Brief VoteDE → stop • manual / off / no PR / zero runs
+PASS SHOP-42 · 1 · Scope with ShopDE → SHOP-42 · 2 · Review payment proposal • manual / off / no PR / zero runs
+PASS SHOP-42 · 2 · Review payment proposal → SHOP-42 · 3 · Brief ShopDE • manual / off / no PR / zero runs
+PASS SHOP-42 · 3 · Brief ShopDE → stop • manual / off / no PR / zero runs
+PASS local stdio MCP • 8 tools advertised / read list_teammates returned 11 / no write called
+PASS browser entry and authenticated HTML
+Done. No model runs requested by this script.
+
+Additional checks
+PASS Clean v0.4.24 Git checkout and npm ci, --prepare on a new directory
+PASS --prepare rejected the existing directory, --check reran in a fresh profile
+PASS Local Chromium rendered both teams, VotePrincipal as room lead, six automations and the SHOP-42 workflow canvas
+PASS Planeo sh tests/lab.sh (both crews) and python3 tests/crews.py (74 launch configurations, worktrees, scoped MCP and negative checks)
+Scope: structural and local checks only. No production systems, live model runs, Tailscale pairing or hosted gateway tested.

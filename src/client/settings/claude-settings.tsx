@@ -1,3 +1,4 @@
+import { refreshRoutes } from "../Planeo.js";
 import { useEffect, useRef, useState } from "react";
 import { machineError } from "../GitHubConnect.js";
 import { hereApi, pickedMachine } from "../local.js";
@@ -40,6 +41,7 @@ function useClaudeSettings(identity: Identity, onChange?: () => void) {
       const { refused, ...r } = await hereApi<Picked & { refused?: string }>(identity, "/api/runner/claude.settings.set", { method: "POST", body: JSON.stringify({ file }) });
       setNow(r);
       if (refused) return refused;
+      refreshRoutes();
       onChange?.();
       // Whose limits they are may have changed with it.
       refreshToolLimits(identity, true);

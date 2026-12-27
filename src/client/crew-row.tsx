@@ -1,3 +1,4 @@
+import { CrewRoute, usePilot } from "./Planeo.js";
 import { useEffect, useState } from "react";
 import { Icon } from "./icons.js";
 import { MateLast, useMateUnread } from "./MateLast.js";
@@ -11,17 +12,20 @@ import type { TeammateView } from "../teammates.js";
  */
 export function MateLines({ m, role, tone, line, active, screen }: { m: TeammateView; role: string; tone: "amber" | "live" | "red" | null; line: string; active: boolean; screen: React.ReactNode }) {
   const unread = useMateUnread(m, active);
+  const pilot=usePilot();
+  const remote=pilot?.remote?.find(a=>a.name===m.name);
   return (
     <span className="oss-crew-text" data-unread={(unread && !tone) || undefined}>
       <span className="oss-crew-top">
         <b>{m.name}</b>
+        <CrewRoute name={m.name} tool={m.tool} account={m.account} machine={m.machine}/>
         {role && <span className="crew-role">{role}</span>}
         {screen}
         {tone === "amber" ? <span className="crew-when s-amber">Needs you</span> : tone === "live" ? null : m.saidAt ? <span className="crew-when">{rowTime(m.saidAt)}</span> : null}
       </span>
       <span className="crew-two">
         {/* Nothing said yet: what it is up for, so the row isn't half empty. */}
-        {!tone && !m.said ? <span className="crew-one-line">{line}</span> : <MateLast m={m} tone={tone} line={line} active={active} full />}
+        {pilot?.preview ? <span className="crew-one-line">{remote ? remote.ticket+" · "+remote.agent : pilot.remote ? "Human-approved briefs only" : "Preview · "+m.tool}</span> : !tone && !m.said ? <span className="crew-one-line">{line}</span> : <MateLast m={m} tone={tone} line={line} active={active} full />}
       </span>
     </span>
   );
