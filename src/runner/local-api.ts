@@ -1,3 +1,4 @@
+import { enterprise } from "./planeo.js";
 import { packConversation, placeConversation } from "./carry-conversation.js";
 import { packWork, receiveWork, sameWork, unpackWork } from "./move.js";
 import { packRepo, seedRepo } from "./repo-seed.js";
@@ -618,6 +619,8 @@ export async function callHost(method: string, params: Record<string, unknown> =
 }
 
 async function callHostNow(method: string, params: Record<string, unknown> = {}, ctx: HostContext): Promise<unknown> {
+  if (enterprise() && (params.tool === "claude" || params.tool === "codex") && ["accounts.add", "accounts.prefer", "login", "logout"].includes(method))
+    throw Error("Use the cloud provider login in an enterprise pilot. Personal sign-ins belong in the local pilot.");
   const home = homedir();
   // "~\code" is as valid as "~/code" for someone typing on Windows.
   const at = (p: unknown) => path.resolve(str(p, 600).replace(/^~(?=$|[\\/])/, home) || home);

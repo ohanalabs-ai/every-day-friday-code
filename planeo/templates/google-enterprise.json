@@ -1,0 +1,10 @@
+{
+  "claudeSettings": "~/.claude/profiles/vertex.json",
+  "codex": {
+    "provider": "gcp",
+    "model": "REPLACE_WITH_MODEL_ID",
+    "project": "REPLACE_WITH_PROJECT",
+    "location": "global"
+  },
+  "awsCredentialsFile": null
+}

@@ -1,3 +1,4 @@
+import { pilot as planeoPilot } from "./runner/planeo.js";
 import { nameAsk, nameFrom, namesIssue } from "./name-from-work.js";
 import { workspaceParam } from "./workspace-model.js";
 import { laterRoutes, type LaterDeps } from "./routes/later.js";
@@ -11059,6 +11060,35 @@ export async function createApp(o: AppOptions) {
      * runs the identical code. A hosted Friday has neither by default, which is
      * why a public deployment answers 403 until someone links a machine.
      */
+    if (url.pathname === "/api/planeo/routes" || url.pathname === "/api/planeo/call") {
+      const pilot = planeoPilot();
+      if (!o.local || !isOwnMachine(req) || crossSite(req) || req.headers["x-friday-via"] || req.headers["x-friday-link"] || req.headers["x-friday-machine"])
+        return json(res, 403, {error: "Only this computer can use the pilot."});
+      if (!pilot) return json(res, 200, null);
+      res.setHeader("Cache-Control", "no-store");
+      const routeView = async () => {
+        const view = pilot.view();
+        if (view.preview || view.active.mode === "enterprise") return view;
+        const { claudeSettings } = await import("./runner/claude-settings.js");
+        const { cloudFor } = await import("./planeo-routes.js");
+        const selected = await claudeSettings().catch(() => null);
+        return { ...view, claude: cloudFor(selected?.provider) };
+      };
+      if (req.method === "GET" && url.pathname.endsWith("/routes")) return json(res, 200, await routeView());
+      if (req.method !== "POST" || !req.headers.origin || req.headers["x-planeo-action"] !== "human")
+        return json(res, 403, {error:"Use the local pilot controls."});
+      try {
+        const data = await readJson(req);
+        if (url.pathname.endsWith("/call")) {
+          if (!pilot.call) return json(res, 403, {error:"Remote roster not loaded."});
+          return json(res, 200, await pilot.call(data));
+        }
+        pilot.select(data);
+        return json(res, 200, await routeView());
+      } catch (e) {
+        return json(res, 400, {error: e instanceof Error && e.name === "PilotError" ? e.message : "Pilot request rejected. Check your private configuration and provider."});
+      }
+    }
     if (url.pathname.startsWith("/api/runner/")) {
       if (crossSite(req)) return json(res, 403, { error: "Cross-site requests can't reach a machine." });
       const method = url.pathname.slice("/api/runner/".length);

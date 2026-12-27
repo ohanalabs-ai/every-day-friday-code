@@ -5,3 +5,14 @@ node_modules/
 dist/
 release/
 build/hear/
+
+# Planeo pilot data stays outside a checkout.
+planeo/**/enterprise.json
+planeo/**/next.json
+planeo/**/*.token
+planeo/**/credentials
+planeo/**/kubeconfig
+planeo/**/auth.json
+planeo/**/friday-data/
+planeo/**/runner/
+planeo/**/config.toml

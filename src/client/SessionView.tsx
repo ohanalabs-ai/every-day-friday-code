@@ -1,3 +1,4 @@
+import { usePilot } from "./Planeo.js";
 import { StateRing, tickEvery } from "./presence.js";
 import { leadOf } from "../orchestration.js";
 import { pollWhileShown } from "./app-push.js";
@@ -204,6 +205,7 @@ export function SessionView({
   // Where this session's coding tools run, among your computers (open-source edition): what it asks of a computer goes there.
   useSessionMachine(beside ? undefined : isLocal() && s.state && !s.state.options.team ? sessionComputer(s.state.engines) : null);
   /** The latest state, for listeners added once. */
+  const planeo = usePilot();
   const stateRef = useRef(s.state);
   stateRef.current = s.state;
   const rootEl = useRef<HTMLDivElement>(null);
@@ -1355,6 +1357,7 @@ export function SessionView({
                   2026-11-13). Loaded only when something here was marked as decided. */}
               {!replaying && me.role !== "viewer" && state.memory.some((m) => m.key.startsWith("decision:") && !!m.text) && <Suspense fallback={null}><RememberOffer state={state} events={s.events} /></Suspense>}
               {(() => {
+                if (planeo?.remote && state.options.team && !replaying && me.role==="owner") return null;
                 const column = (lane: string, at: number) => (
                   <div key={lane} className={`split-col${activeLane === lane ? " on" : ""}${dropOn?.at === at ? " drop-on" : ""}`} data-col={at}>
                     <Activity

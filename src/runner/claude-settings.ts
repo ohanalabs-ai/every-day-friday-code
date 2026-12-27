@@ -1,3 +1,4 @@
+import { assertRoute, enterprise } from "./planeo.js";
 import { mkdir, readdir, readFile, stat, writeFile } from "node:fs/promises";
 import { homedir } from "node:os";
 import path from "node:path";
@@ -103,6 +104,9 @@ async function pickedPath(): Promise<string | null> {
 
 /** The file picked, as it is now, for a Claude Code run as `account`. Null: none picked, or an added account. Throws when it can't be used. */
 export async function claudeSettings(account?: string | null): Promise<ClaudeSettings | null> {
+  assertRoute("claude", account);
+  const active = enterprise();
+  if (active) return readClaudeSettings(active.settings);
   if (account && account !== DEFAULT_ACCOUNT) return null;
   try {
     const file = await pickedPath();
@@ -115,6 +119,7 @@ export async function claudeSettings(account?: string | null): Promise<ClaudeSet
 
 /** Picked by the person, or back to none (""). One that can't be used isn't kept. */
 export async function pickClaudeSettings(typed: string): Promise<void> {
+  if (enterprise()) throw Error("Change the private profile and restart this enterprise pilot.");
   const file = typedPath(typed);
   if (file) await readClaudeSettings(file);
   await updateJson(store(), { shape, empty: (): { file?: string } => ({}), mode: 0o600 }, (cur) => {
@@ -125,6 +130,7 @@ export async function pickClaudeSettings(typed: string): Promise<void> {
 
 /** What the page is shown: where it is, what it runs on and what is wrong with it, and the files in Claude Code's own profiles folder. */
 export async function claudeSettingsView(): Promise<{ file: string | null; name?: string; provider?: string; error?: string; profiles: { name: string; path: string }[] }> {
+  if (enterprise()) return {file: null, profiles: [], provider: enterprise()!.viewClaude};
   const dir = path.join(toolHome("claude"), "profiles");
   const names = await readdir(dir).catch(() => [] as string[]);
   const profiles = names.filter((n) => /\.json$/i.test(n) && !n.startsWith(".")).sort().slice(0, 50).map((n) => ({ name: n, path: path.join(dir, n) }));

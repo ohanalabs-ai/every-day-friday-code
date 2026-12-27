@@ -1,3 +1,4 @@
+import { Harness } from "./Planeo.js";
 import { cloneElement, isValidElement, lazy, Suspense, useEffect, useRef, useState, type ReactElement, type ReactNode } from "react";
 import { ACCOUNT_TOOLS, AccountList, AccountRows, accountsNeedingYou, useSignIns } from "./Accounts.js";
 import { Meters, toolMeters, whoOf } from "./tool-meters.js";
@@ -1051,7 +1052,7 @@ function ToolRow({
     <li ref={row} className={`mb-tool ${state} ${acting ? "acting" : ""} ${justIn ? "just-in" : ""}${meters ? " cdt-row" : ""}${quiet ? " cdt-head" : ""}`}>
       <span className="mb-tool-line">
         <span className="mb-tool-mark">
-          <EngineMark tool={tool} size={18} />
+          {tool==="claude" || tool==="codex" ? <Harness tool={tool} size={18} plain/> : <EngineMark tool={tool} size={18} />}
         </span>
         <span className="mb-tool-id">
           <span className="mb-tool-name">{name}</span>

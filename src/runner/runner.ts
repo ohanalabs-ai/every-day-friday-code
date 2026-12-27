@@ -1,3 +1,4 @@
+import { assertRoute, enterprise, routeEnv } from "./planeo.js";
 import { randomBytes } from "node:crypto";
 import { stopCommand } from "./stop-command.js";
 import { realpathSync } from "node:fs";
@@ -724,6 +725,8 @@ export class Runner {
   private apiKey = false;
   private async byUse(tool: EngineTool): Promise<boolean> {
     await this.readOwn().catch((e: Error) => { throw new RunnerError(e.message); });
+    // Keep this pilot owner-only. A route selection is not proof of a shared plan.
+    if (enterprise() && (tool === "codex" || tool === "claude")) return false;
     return !!this.own?.byUse || (await usesApiKey(tool, { ...childEnv(), ...accountEnv(tool, this.account?.id) }).catch(() => false));
   }
   /** The settings file the person picked for Claude Code (claude-settings.ts), as the next start has it, and Friday's hooks beside it. */
@@ -918,6 +921,7 @@ export class Runner {
     // second or more of every start. A copy made a moment ago says its repository itself (addWorktree).
     const tool = o.tool;
     const checks = async (tool: EngineTool): Promise<void> => {
+      assertRoute(tool, o.account, !!o.sandbox);
       // In a Docker sandbox (sandbox.ts): Docker and Friday's image instead of this computer's own install, and the tool's own
       // token instead of this computer's sign-in.
       if (o.sandbox) {
@@ -967,6 +971,7 @@ export class Runner {
       // keeps the tool's own sign-in, and a lane opened again says the account it ran as).
       const byPick = hasAccounts(tool) && !o.account && !o.resumeId;
       if (hasAccounts(tool)) this.account = await this.startAccount(tool, o.account ?? (byPick ? await preferredAccount(tool) : undefined));
+      assertRoute(tool, this.account?.id);
       let acct = this.account && this.account.id !== DEFAULT_ACCOUNT ? this.account.id : undefined;
       // On a key its owner pays for by use, or on a person's own plan: the server keeps a personal plan to its owner's work
       // (api-key.ts, own-plan.ts). Read from the settings it starts with, never from a key or a token.
@@ -1963,7 +1968,7 @@ export class Runner {
     // The tool's own default, picked mid-run (MODEL_DEFAULT_PICK): over the model it was started with, and never passed on.
     const asked = model === MODEL_DEFAULT_PICK ? "" : model || (this.opts.model === "auto" ? "" : this.opts.model);
     if (foreign(asked)) console.warn(`[runner] ${tool} was asked to run on ${asked}, another tool's model: running on its own default`);
-    const runs = foreign(asked) ? "" : asked;
+    const runs = enterprise() && tool === "codex" ? enterprise()!.model : enterprise() && tool === "claude" ? "" : foreign(asked) ? "" : asked;
     // A kept Claude Code, or a tool spoken to over ACP, can be answered mid-turn, so Manual asks then, not once the turn is over (see
     // TurnSpec.ask). An ACP tool asks in Plan too, about anything that isn't changing a file (see `acp`).
     const live = !!this.opts.tool && !!ADAPTERS[this.opts.tool].interactive;
@@ -2224,7 +2229,7 @@ export class Runner {
     if (f && this.cliReady && !this.opts.sandbox) Object.assign(env, commandEnv({ urlFile: f.urlFile, node: f.spec.command }, env.PATH));
     // A sandbox is handed these by name (sandbox.ts): only what the turn sets, never this computer's own.
     if (this.opts.sandbox) for (const k of OPENCODE_VARS) if (extra?.[k] === undefined) delete env[k];
-    return { cwd: this.opts.cwd, env, ...(this.own ? { read: this.own.tag } : {}) };
+    return { cwd: this.opts.cwd, env: routeEnv(env, this.opts.tool, this.account?.id), ...(this.own ? { read: this.own.tag } : {}) };
   }
 
   private dirtyRefusal(branch: string): RunnerError {
@@ -3175,7 +3180,7 @@ ${prompt}`;
       // A model this account can't run (MODEL_UNPAID): the same turn goes again on the tool's everyday model, as will every turn
       // asked of that model after it, and the room is told. Once: a fallback refused too ends the run as it would have.
       const fallback = MODEL_FALLBACK[this.opts.tool];
-      if (fallback && MODEL_UNPAID.test(raw) && !OUT_OF_USAGE.test(raw) && this.unpaid === null && spec.model !== fallback && !this.stopping && !this.stopped) {
+      if (!enterprise() && fallback && MODEL_UNPAID.test(raw) && !OUT_OF_USAGE.test(raw) && this.unpaid === null && spec.model !== fallback && !this.stopping && !this.stopped) {
         this.unpaid = m.model ?? "";
         const named = /^(\S+(?:\s+[\d.]+)?)\s+requires/i.exec(raw)?.[1] ?? (m.model || "its usual model");
         this.log(`${this.label} can't run ${named} on this account; its turns run on ${fallback} instead`);

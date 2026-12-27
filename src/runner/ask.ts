@@ -1,3 +1,4 @@
+import { assertRoute, enterprise, routeEnv } from "./planeo.js";
 import { mkdir, mkdtemp, readdir, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createInterface } from "node:readline";
@@ -139,6 +140,7 @@ async function askOnce(input: AskInput, files: string[], onText: ((chunk: string
   if (cannot) throw new Error(cannot);
   const bin = await findBin(input.tool);
   if (!bin) throw new Error(`${ENGINE_NAMES[input.tool]} isn't installed on this machine.`);
+  assertRoute(input.tool, input.account);
   const launch = await launcher(bin);
   const own = input.tool === "claude" ? await claudeSettings(input.account) : null;
   const cwd = input.cwd ?? scratch();
@@ -148,7 +150,7 @@ async function askOnce(input: AskInput, files: string[], onText: ((chunk: string
   // In a project's folder the pictures are outside it, so a tool that opens them itself is let read theirs too.
   const dirs = [...(input.dirs ?? []), ...(input.cwd && named ? [path.dirname(files[0]!)] : [])].filter(Boolean);
   const system = dirs.length && !adapter.dirs ? `${input.system}\n\nYou may read these folders too (read only): ${dirs.join(", ")}` : input.system;
-  const spec = { prompt, resumeId: null, mode: "plan" as const, system, ephemeral: true, ...(own ? { ownSettings: { file: own.file } } : {}), ...(input.lean && !input.cwd && !dirs.length ? { lean: true } : {}), ...(dirs.length ? { dirs } : {}), ...(skip.length ? { skip } : {}), ...(input.model ? { model: input.model } : {}), ...(files.length ? { files } : {}), ...(input.tool === "opencode" ? { openCode: openCodeStart(await openCodeVersion(bin), input.cwd, childEnv()) } : input.tool === "kilo" ? { openCode: kiloStart(input.cwd, childEnv()) } : {}) };
+  const spec = { prompt, resumeId: null, mode: "plan" as const, system, ephemeral: true, ...(own ? { ownSettings: { file: own.file } } : {}), ...(input.lean && !input.cwd && !dirs.length ? { lean: true } : {}), ...(dirs.length ? { dirs } : {}), ...(skip.length ? { skip } : {}), ...(enterprise() && input.tool === "codex" ? { model: enterprise()!.model } : enterprise() && input.tool === "claude" ? {} : input.model ? { model: input.model } : {}), ...(files.length ? { files } : {}), ...(input.tool === "opencode" ? { openCode: openCodeStart(await openCodeVersion(bin), input.cwd, childEnv()) } : input.tool === "kilo" ? { openCode: kiloStart(input.cwd, childEnv()) } : {}) };
   // Claude Code takes a picture only in a message of its own form (spawn-cli.ts userLine), never beside words on plain stdin.
   const seen = input.tool === "claude" && files.length ? claudePictures(spec) : [];
   const args = [...adapter.args(spec), ...(seen.length ? ["--input-format", "stream-json"] : [])];
@@ -156,7 +158,7 @@ async function askOnce(input: AskInput, files: string[], onText: ((chunk: string
   const partial = input.tool === "cursor";
   if (signal?.aborted) throw new Error("Stopped.");
   // It gets no way in to a thread, not even an outer one's (a Friday started from a thread's shell): what it is asked may quote anything.
-  const child = spawnCli(launch.command, [...launch.prefix, ...args], { cwd, env: { ...withoutFriday(childEnv()), ...launch.env, ...adapter.env?.(spec), ...accountEnv(input.tool, input.account) } });
+  const child = spawnCli(launch.command, [...launch.prefix, ...args], { cwd, env: routeEnv({ ...withoutFriday(childEnv()), ...launch.env, ...adapter.env?.(spec), ...accountEnv(input.tool, input.account) }, input.tool, input.account) });
   const stdin = child.stdin!;
   stdin.on("error", () => {});
   // A tool spoken to as it runs (ACP) keeps its stdin until it has answered.
