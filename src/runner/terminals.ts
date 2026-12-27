@@ -87,6 +87,10 @@ export function loadPty(say: (text: string) => void): Promise<PtySpawn | null> {
     const shipped = process.env.FRIDAY_PTY_BASE;
     const here = from(import.meta.url) ?? (shipped ? from(shipped) : null) ?? from(path.join(OWN_MODULES, "package.json"));
     if (here) return here;
+    if (process.env.FRIDAY_NO_PTY_INSTALL === "1") {
+      say("Native PTY unavailable. Using basic input. Automatic package installation disabled.\r\n");
+      return null;
+    }
     say("\r\nSetting up this machine's terminal (once, about half a minute)…\r\n");
     const ok = await new Promise<boolean>((resolve) => {
       const npm = spawnChild(process.platform === "win32" ? "npm.cmd" : "npm", ["install", "--no-save", "--no-audit", "--no-fund", "--prefix", OWN_MODULES, `${PTY_PACKAGE}@${PTY_VERSION}`], {

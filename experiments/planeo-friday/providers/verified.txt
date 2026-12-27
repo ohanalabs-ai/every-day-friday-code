@@ -1,0 +1,42 @@
+PASS Main reads Bedrock, .jsons is absent from auto-discovery, pointer contains only the absolute path at mode 0600
+PASS added Claude account skips Main settings, added Codex account has a distinct login home
+PASS native adapter builds one --settings and includes the Friday hook plugin
+PASS arbitrary path with spaces, Foundry detection, invalid file refusal, guard protection and None reset
+No real credential, provider request or CLI login used.
+Friday 0.4.25 fd4db7ec8cfbd3da5743e8d03af4777f9cde31cc • Node v24.22.3
+PASS import • 11 teammates / 3 skills / 6 workflows
+PASS dry-run hook • 26 teammate starts simulated
+PASS initial state • 3 teams / 11 Plan roles / 0 duplicate additions in preview
+PASS Org brief → PlaneoCTO 
+PASS Vote desk → VoteDE 
+PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
+PASS Shop desk → ShopDE 
+PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
+PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
+PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs
+PASS VOTE-18 · 3 · Brief VoteDE → stop • manual / off / no PR / zero runs
+PASS SHOP-42 · 1 · Scope with ShopDE → SHOP-42 · 2 · Review payment proposal • manual / off / no PR / zero runs
+PASS SHOP-42 · 2 · Review payment proposal → SHOP-42 · 3 · Brief ShopDE • manual / off / no PR / zero runs
+PASS SHOP-42 · 3 · Brief ShopDE → stop • manual / off / no PR / zero runs
+PASS local stdio MCP • 8 tools advertised / read list_teammates returned 11 / no write called
+PASS browser entry and authenticated HTML
+PASS dry-run hook • 26 teammate starts simulated
+PASS after server restart • 3 teams / 11 Plan roles / 0 duplicate additions in preview
+PASS Org brief → PlaneoCTO 
+PASS Vote desk → VoteDE 
+PASS VOTE-18 · docker-voting-app-example → VotePrincipal https://github.com/planeodev/docker-voting-app-example
+PASS Shop desk → ShopDE 
+PASS SHOP-42 · demo-boutique-gitops → ShopPrincipal https://github.com/planeodev/demo-boutique-gitops
+PASS VOTE-18 · 1 · Scope with VoteDE → VOTE-18 · 2 · Explain image finding • manual / off / no PR / zero runs
+PASS VOTE-18 · 2 · Explain image finding → VOTE-18 · 3 · Brief VoteDE • manual / off / no PR / zero runs
+PASS VOTE-18 · 3 · Brief VoteDE → stop • manual / off / no PR / zero runs
+PASS SHOP-42 · 1 · Scope with ShopDE → SHOP-42 · 2 · Review payment proposal • manual / off / no PR / zero runs
+PASS SHOP-42 · 2 · Review payment proposal → SHOP-42 · 3 · Brief ShopDE • manual / off / no PR / zero runs
+PASS SHOP-42 · 3 · Brief ShopDE → stop • manual / off / no PR / zero runs
+PASS local stdio MCP • 8 tools advertised / read list_teammates returned 11 / no write called
+PASS browser entry and authenticated HTML
+PASS fresh install from pinned SHA with npm ci --ignore-scripts
+PASS new private templates, empty pilots with none and Bedrock, seeded Bedrock pilot, existing path refusal
+PASS both Azure template files parsed by codex features list in temporary CODEX_HOME directories.
+Codex login status in those Azure directories reported Not logged in. No deployment called.
+Tests used synthetic profiles and Linux. No real user settings, Keychain, billing identity, remote pairing or model connection was tested.

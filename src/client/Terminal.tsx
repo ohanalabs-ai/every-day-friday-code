@@ -559,6 +559,7 @@ function keepScreen(id: string, text: string): void {
   screens.set(id, text.slice(-KEEP_HERE));
 }
 function storeScreen(id: string): void {
+  if (id.startsWith("human-")) return; // Manual work stays out of the browser’s saved scrollback.
   // A tab closed a moment ago is forgotten for good: its shell's unmounting otherwise wrote an empty entry back.
   if (!screens.has(id)) return;
   try {
@@ -589,6 +590,14 @@ function forgetScreen(id: string): void {
  * draw and shouldn't carry the code for one.
  */
 /** `run`: a line typed into a new shell once it starts (a sign-in's command); not into one it finds still running. */
+export function HumanPane({ id, cwd }: { id: string; cwd: string }) {
+  return <LocalShell id={id} cwd={cwd} onOutput={() => {}} />;
+}
+export function endHumanPane(id: string) {
+  hereTerminalApi().kill(id);
+  drawnHere.delete(id);
+  forgetScreen(id);
+}
 function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }: { id: string; cwd?: string; run?: string; /** `run` typed once the shell has printed its prompt (or after two seconds), not ahead of it: typed ahead, the shell echoed the line twice, before its prompt and after. */ afterPrompt?: boolean; onOutput: (text: string) => void; onOpenFile?: (path: string, line?: number) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const [err, setErr] = useState("");
@@ -605,7 +614,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
   told.current = onOutput;
 
   useEffect(() => {
-    const api = shellFor(id);
+    const api = id.startsWith("human-") ? hereTerminalApi() : shellFor(id);
     const el = host.current;
     if (!api || !el) return;
     let dead = false;

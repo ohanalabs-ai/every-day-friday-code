@@ -1,0 +1,16 @@
+# Separate Codex CLI home. Use the Azure DEPLOYMENT name, with Responses support.
+model = "REPLACE_WITH_DEPLOYMENT"
+model_provider = "azure"
+
+[model_providers.azure]
+name = "Azure OpenAI"
+base_url = "https://REPLACE_WITH_RESOURCE.openai.azure.com/openai/v1"
+wire_api = "responses"
+
+# Optional for versions that support command-backed auth and an endpoint accepting this Entra audience.
+# Replace the absolute path with your trusted Azure CLI. Never print the helper's output yourself.
+[model_providers.azure.auth]
+command = "/REPLACE_WITH_ABSOLUTE_PATH_TO/az"
+args = ["account", "get-access-token", "--scope", "https://ai.azure.com/.default", "--query", "accessToken", "-o", "tsv"]
+timeout_ms = 15000
+refresh_interval_ms = 300000

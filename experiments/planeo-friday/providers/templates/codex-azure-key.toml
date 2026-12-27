@@ -1,0 +1,10 @@
+# Separate Codex CLI home. Use the Azure DEPLOYMENT name, with Responses support.
+model = "REPLACE_WITH_DEPLOYMENT"
+model_provider = "azure"
+
+[model_providers.azure]
+name = "Azure OpenAI"
+base_url = "https://REPLACE_WITH_RESOURCE.openai.azure.com/openai/v1"
+wire_api = "responses"
+# Reference only. Inject the secret in the Codex process from your approved secret manager.
+env_key = "AZURE_OPENAI_API_KEY"

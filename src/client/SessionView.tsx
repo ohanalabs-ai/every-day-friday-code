@@ -88,6 +88,7 @@ import type { Streaming } from "../step-words.js";
 import { ALL, AgentsContext, agentKey, agentsStore, focusAgent, focusedAgent, jumpToNeeds, nextKey, openedAt, setColumns, syncAddress, useAgents, useColumns, useFocusedAgent, useSeen } from "./agentFocus.js";
 import { AGENT_DRAG, closeColumn, dropAgent, evenWidths, fitColumns, maxColumns, pickInColumn, resizeAt, unreadByLane } from "./agentNav.js";
 import { agentLook, laneLabel } from "./handoff-ui.js";
+import { HumanTerminal } from "./human-terminal.js";
 import { ChatOrTerminal, showTerminal, terminalLane, terminalShown } from "./thread-terminal.js";
 import { hubOf } from "../agents-hub.js";
 import { clearDiffRequest, readDiffRequest, showDiffSoon } from "./focusDiff.js";
@@ -1346,6 +1347,9 @@ export function SessionView({
               {!replaying && (Object.values(state.engines).some((e) => e.workspace) || !!state.options.parent || !!state.workspaceGone) && <Suspense fallback={null}><WorkspaceHead state={state} sid={sid} identity={identity ?? null} invite={invite} /></Suspense>}
               {/* In Code's column: the chat's checkpoints and rewind, for the column's bar and history menu (Arun, 2026-11-19, wave 4). */}
               {!replaying && <HandoverBanner state={state} me={me} />}
+              {!replaying && isLocal() && me.role === "owner" && !state.workspaceGone && (
+                <HumanTerminal key={sid} state={state} me={me.id} focus={focused === ALL ? "" : focused} />
+              )}
               {!replaying && isLocal() && !state.options.team && <Suspense fallback={null}><TicketStrip sid={sid} identity={identity} /></Suspense>}
               {/* "Remember these for Kit?": a crew mate's decisions offered to its memory once its run is over (Code and Crew, connected,
                   2026-11-13). Loaded only when something here was marked as decided. */}
