@@ -1,0 +1,74 @@
+[
+  {
+    "name": "Planeo-Labs.zip",
+    "path": "Planeo-Labs.zip",
+    "size": 2065844,
+    "sha256": "59e6be7f068c7372ccb4d4e8d6e9aeed5e2d689efbaa072ffc1925bebb1f328f",
+    "entries": 170,
+    "repo": "planeodev/desktop-user-experience",
+    "description": "Operator experiments, kind manifests, transport, receipts and evaluation scripts."
+  },
+  {
+    "name": "Planeo-Remote-Skill.zip",
+    "path": "Planeo-Remote-Skill.zip",
+    "size": 3851,
+    "sha256": "636946db28736c48847779572d9f6c6cd42c17d5da03aa848b7148d8fb3aedf3",
+    "entries": 4,
+    "repo": "planeodev/desktop-user-experience",
+    "description": "Small remote skill client handoff."
+  },
+  {
+    "name": "Planeo-Review.zip",
+    "path": "Planeo-Review.zip",
+    "size": 31232150,
+    "sha256": "94f0e417c2f289f47c52a05645d75a24613602a0724d0e8834d90c7165739c7a",
+    "entries": 455,
+    "repo": "planeodev/desktop-user-experience",
+    "description": "Decision lab with the three trials, screenshots, customer interviews, Herdr and Archify."
+  },
+  {
+    "name": "Planeo-Friday-54ba4e5.zip",
+    "path": "outputs/Planeo-Friday-54ba4e5.zip",
+    "size": 23272717,
+    "sha256": "aeb7f6e97d5879a1018e213085784e5c7e60793f3cb3b7e8628013c7dac5ad7c",
+    "entries": 2880,
+    "repo": "ohanalabs-ai/every-day-friday-code",
+    "description": "Friday fork at 54ba4e5, before the combined cockpit bundle."
+  },
+  {
+    "name": "Planeo-Friday-Combined.zip",
+    "path": "outputs/Planeo-Friday-Combined.zip",
+    "size": 25322676,
+    "sha256": "41d535084fbc89053934c23c7f25d8fef75bef063f5523c501017eccc91f4390",
+    "entries": 2921,
+    "repo": "ohanalabs-ai/every-day-friday-code",
+    "description": "Recommended Friday source bundle with the enterprise and cockpit changes."
+  },
+  {
+    "name": "Planeo-Friday-Complete.zip",
+    "path": "outputs/Planeo-Friday-Complete.zip",
+    "size": 904733,
+    "sha256": "3467ad9b1bc7a5e22874468c3f8179c3bd51283b6812ba5d31395e55e81ab315",
+    "entries": 37,
+    "repo": "ohanalabs-ai/every-day-friday-code",
+    "description": "Earlier Friday experiment handoff, including account notes."
+  },
+  {
+    "name": "Planeo-Friday-Screenshots.zip",
+    "path": "outputs/Planeo-Friday-Screenshots.zip",
+    "size": 2516169,
+    "sha256": "76472b3a4306a324f57648b227385b3263846d9e2aad40882f0c5c7925965f15",
+    "entries": 22,
+    "repo": "ohanalabs-ai/every-day-friday-code",
+    "description": "Friday captures and local gallery."
+  },
+  {
+    "name": "Planeo-Friday.zip",
+    "path": "outputs/Planeo-Friday.zip",
+    "size": 690938,
+    "sha256": "04057e8ca7a2448d174eeec3d41f30dfc154c34b3dc07478e4c22292335e7560",
+    "entries": 14,
+    "repo": "ohanalabs-ai/every-day-friday-code",
+    "description": "Initial Friday research and experiments."
+  }
+]
