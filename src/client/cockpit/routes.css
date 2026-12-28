@@ -1,0 +1,60 @@
+/* The original pilot already attaches data-cloud to a configured default account.
+   Use the same overlay there, leaving its accessible route name intact. */
+.pc-route {
+  display: inline-grid;
+  place-items: center;
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  color: #202535;
+  background: white;
+  border: 1px solid #dfe3e9;
+  border-radius: 10px;
+}
+.pc-route.pc-big {
+  width: 53px;
+  height: 53px;
+  border-radius: 14px;
+}
+:is(.pc-route, .pl-harness)[data-cloud="AWS"] {
+  --pc-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 24'%3E%3Ctext x='1' y='15' font-family='Arial,sans-serif' font-size='17' font-weight='bold' fill='%23232f3e' letter-spacing='-1'%3Eaws%3C/text%3E%3Cpath d='M3 17Q15 25 28 17M24 17L29 16L28 20' fill='none' stroke='%23f90' stroke-width='2'/%3E%3C/svg%3E");
+}
+:is(.pc-route, .pl-harness)[data-cloud="Azure"] {
+  --pc-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 26 24'%3E%3Cpath fill='%230078d4' d='M9 1h8L9 23H1Z'/%3E%3Cpath fill='%230052a1' d='M8 14h13l4 9h-8Z'/%3E%3Cpath fill='%2328b4f3' d='M9 1h8l8 22h-8Z'/%3E%3C/svg%3E");
+}
+:is(.pc-route, .pl-harness)[data-cloud="Google"] {
+  --pc-mark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 24'%3E%3Cg fill='none' stroke-width='5'%3E%3Cpath stroke='%23ea4335' d='M6 11A9 9 0 0 1 20 5'/%3E%3Cpath stroke='%234285f4' d='M19 4A9 9 0 0 1 24 11A5 5 0 0 1 22 21H15'/%3E%3Cpath stroke='%2334a853' d='M15 21H8L4 19'/%3E%3Cpath stroke='%23fbbc04' d='M5 20A5.5 5.5 0 1 1 13 13'/%3E%3C/g%3E%3C/svg%3E");
+}
+.pc-route .pc-provider,
+.pl-harness[data-cloud] > .pl-cloud {
+  position: absolute;
+  top: auto;
+  left: auto;
+  bottom: -5px;
+  right: -7px;
+  font-size: 0;
+  padding: 0;
+  border: 1px solid #d8dde6;
+  border-radius: 6px;
+  width: 21px;
+  height: 18px;
+  background: white var(--pc-mark) no-repeat center / 89% 88%;
+  box-shadow: 0 1px 2px #151f341a;
+  z-index: 1;
+}
+.pc-big .pc-provider {
+  height: 25px;
+  width: 30px;
+  border-radius: 8px;
+}
+.pl-harness[data-cloud] > .pl-cloud {
+  right: -12px;
+  bottom: -7px;
+  width: 18px;
+  height: 15px;
+  border-radius: 4px;
+}
+.pl-harness[data-cloud][data-cloud] {
+  margin-right: 15px;
+}

@@ -11042,6 +11042,20 @@ export async function createApp(o: AppOptions) {
 
 
 
+    if (url.pathname.startsWith("/api/planeo/evidence/")) {
+      res.setHeader("Cache-Control", "no-store");
+      if (!o.local || !isOwnMachine(req) || crossSite(req) || req.headers["x-friday-via"] || req.headers["x-friday-link"] || req.headers["x-friday-machine"])
+        return json(res, 403, { error: "Only this computer can read the lab." });
+      const crew = url.pathname.slice("/api/planeo/evidence/".length);
+      if (req.method !== "GET" || url.search || (crew !== "vote" && crew !== "shop")) return json(res, 404, { error: "Unknown evidence request." });
+      try {
+        const { graphFor } = await import("./cockpit/graph.js");
+        return json(res, 200, await graphFor(crew));
+      } catch {
+        return json(res, 503, { error: "Local graph unavailable or incomplete." });
+      }
+    }
+
     // Your other computers as the places a session or a teammate can run (local/computers.ts), as the hosted Friday lists linked
     // machines: this computer's own runner is the page's own, so it isn't listed.
     if (o.local && localLinks && req.method === "GET" && url.pathname === "/api/machines")
