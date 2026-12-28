@@ -343,8 +343,6 @@ export function Failed({ number, url, kind, retry }: { number: string; url: stri
 const REVIEW_WORD: Record<PrDetail["reviewers"][number]["state"], string> = { approved: "Approved", changes: "Changes asked", commented: "Commented", pending: "Asked", dismissed: "Dismissed" };
 
 export function StripDetail({ which, reviewers, blocker, fix, onFix, flow, steer }: { which: string; reviewers: PrDetail["reviewers"]; blocker: string; fix: { label: string; off?: string } | null; onFix: () => void; flow: Flow; steer: boolean }) {
-  const [asking, setAsking] = useState(false);
-  const [who, setWho] = useState("");
   if (which === "review")
     return (
       <div className="pf-strip">
@@ -359,28 +357,8 @@ export function StripDetail({ which, reviewers, blocker, fix, onFix, flow, steer
             ))}
           </ul>
         )}
-        {asking ? (
-          <div className="pf-ask">
-            <input className="pf-input" aria-label={`${flow.words.name} username to ask for a review`} placeholder={`${flow.words.name} username`} value={who} onChange={(e) => setWho(e.target.value.replace(/[^\w[\]-]/g, ""))} autoFocus />
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={!who || flow.busy !== ""}
-              loading={flow.busy === "request_review"}
-              onClick={() =>
-                void flow.run("request_review", { reviewers: [who] }).then((ok) => {
-                  if (ok) (setWho(""), setAsking(false));
-                })
-              }
-            >
-              Ask
-            </Button>
-          </div>
-        ) : (
-          <Button variant="secondary" size="sm" icon={<Icon name="plus" size={13} />} className="pf-fit" disabled={!steer} title={steer ? undefined : "Only the person steering this session can do that."} onClick={() => setAsking(true)}>
-            Request review
-          </Button>
-        )}
+        <RequestReviewer forge={flow.words.name} steer={steer} busy={flow.busy !== ""} loading={flow.busy === "request_review"}
+          request={(who) => flow.run("request_review", { reviewers: [who] })} />
       </div>
     );
   if (which === "merge")
@@ -811,3 +789,33 @@ export function FlowFiles({ files, total, prUrl, head, focus }: { files: PrDetai
   );
 }
 
+
+/** Shared input. Only the live pull-request panel supplies the forge action. */
+export function RequestReviewer({ forge, steer, busy, loading, request }: {
+  forge: string; steer: boolean; busy: boolean; loading: boolean; request: (who: string) => Promise<boolean>;
+}) {
+  const [asking, setAsking] = useState(false);
+  const [who, setWho] = useState("");
+  return asking ? (
+          <div className="pf-ask">
+            <input className="pf-input" aria-label={`${forge} username to ask for a review`} placeholder={`${forge} username`} value={who} onChange={(e) => setWho(e.target.value.replace(/[^\w[\]-]/g, ""))} autoFocus />
+            <Button
+              variant="primary"
+              size="sm"
+              disabled={!steer || !who || busy}
+              loading={loading}
+              onClick={() =>
+                void request(who).then((ok) => {
+                  if (ok) (setWho(""), setAsking(false));
+                })
+              }
+            >
+              Ask
+            </Button>
+          </div>
+        ) : (
+          <Button variant="secondary" size="sm" icon={<Icon name="plus" size={13} />} className="pf-fit" disabled={!steer} title={steer ? undefined : "Only the person steering this session can do that."} onClick={() => setAsking(true)}>
+            Request review
+          </Button>
+        );
+}

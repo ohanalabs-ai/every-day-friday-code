@@ -40,7 +40,9 @@ const quickStart = new URLSearchParams(location.search).get("view") === "quickst
 const BesidePillRoot = lazy(() => import("./BesidePill.js").then((m) => ({ default: m.BesidePillRoot })));
 const besidePill = new URLSearchParams(location.search).get("view") === "beside";
 // A small page of its own: no backdrop, keys or banner of the app's.
-let bare = quickStart || besidePill;
+const Cockpit = lazy(() => import("./cockpit/Cockpit.js"));
+const cockpit = new URLSearchParams(location.search).get("view") === "planeo";
+let bare = quickStart || besidePill || cockpit;
 // The backdrop behind the app (backdrop.tsx), never a small page of its own: loaded on its own, so the first draw doesn't wait on it.
 // A backdrop decides light or dark: the one it last had, from the first draw, not the theme's for a moment first.
 try { const t = localStorage.getItem("friday.backdrop.tone"); if (!bare && localStorage.getItem("friday.mode") !== "code" && (t === "dark" || t === "light")) document.documentElement.classList.toggle("dark", t === "dark"); } catch {}
@@ -67,7 +69,9 @@ createRoot(document.getElementById("root")!, {
   },
 }).render(
   <TooltipProvider delayDuration={300}>
-    {besidePill ? (
+    {cockpit ? (
+      <Suspense fallback={null}><Cockpit /></Suspense>
+    ) : besidePill ? (
       <Suspense fallback={null}>
         <BesidePillRoot />
       </Suspense>

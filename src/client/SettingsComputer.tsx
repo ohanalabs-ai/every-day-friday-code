@@ -63,6 +63,11 @@ export function ThisComputerSection({ identity }: { identity: Identity }) {
       <SetSection id="this-computer" title="This computer">
         <MachineBadge identity={identity} machine={machine} refresh={refresh} inline part="computer" />
         <KeepAwakeSetRow />
+        {isLocal() && !pickedMachine() && (
+          <SetRow label="Planeo cockpit" sub="Try two demo crews, local reviews and evidence views.">
+            <a href="/?view=planeo">Open lab</a>
+          </SetRow>
+        )}
         {/* The crew, always on (spec 24): open at login, quitting with the crew working, plugged in, and where the crew runs. */}
         {isLocal() && <AlwaysOnRows identity={identity} Row={SetRow} Switch={Switch} />}
       </SetSection>

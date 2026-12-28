@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { machineError } from "../GitHubConnect.js";
 import { hereApi, pickedMachine } from "../local.js";
+import { RouteMark, claudeCloud } from "../cockpit/RouteMark.js";
 import { Button, Input } from "../settings-kit.js";
 import type { Identity } from "../storage.js";
 import { refreshToolLimits } from "../toolLimits.js";
@@ -62,7 +63,7 @@ export function ClaudeSettingsRow({ identity, refresh }: { identity: Identity; r
   if (!s.now) return null;
   const wrong = s.error || s.now.error;
   return (
-    <SetRow label={LABEL} setting="claude-settings" help={HELP} meta={s.now.provider} sub={wrong ? <span className="set-row-sub-bad" role="alert">{wrong}</span> : undefined}>
+    <SetRow icon={<RouteMark tool="claude" cloud={wrong ? undefined : claudeCloud(s.now.provider)} />} label={LABEL} setting="claude-settings" help={HELP} meta={s.now.provider} sub={wrong ? <span className="set-row-sub-bad" role="alert">{wrong}</span> : undefined}>
       <Choose s={s} />
     </SetRow>
   );
