@@ -1,0 +1,14 @@
+{
+  "demo-website": {
+    "origin": "http://127.0.0.1:18943",
+    "namespace": "kagent",
+    "bearerFile": "~/.config/planeo/kind-demo-website.token",
+    "kindLab": true
+  },
+  "demo-presentation": {
+    "origin": "http://127.0.0.1:18943",
+    "namespace": "kagent",
+    "bearerFile": "~/.config/planeo/kind-demo-presentation.token",
+    "kindLab": true
+  }
+}

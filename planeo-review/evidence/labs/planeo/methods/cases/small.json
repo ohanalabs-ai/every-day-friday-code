@@ -1,0 +1,2 @@
+{"crew":"demo-website","ticket":"VOTE-19","tasks":[
+ {"id":"owners","need":"ownership","after":[],"brief":"Review the CODEOWNERS change. No writes."}]}

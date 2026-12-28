@@ -1,0 +1,134 @@
+{
+  "suggestion": {
+    "ticket": "PR-1",
+    "crew": "demo-website",
+    "tasks": [
+      {
+        "id": "inspect-documentation",
+        "need": "documentation",
+        "after": [],
+        "brief": "Check 3 changed path(s) for documentation between 17aa7baef37351e54cc805fcf05edb14b3fbc230 and 9ce8dacebc8d075036b7603fde2b0fd172e94b23. Request diff evidence."
+      },
+      {
+        "id": "inspect-python",
+        "need": "python",
+        "after": [],
+        "brief": "Check 1 changed path(s) for python between 17aa7baef37351e54cc805fcf05edb14b3fbc230 and 9ce8dacebc8d075036b7603fde2b0fd172e94b23. Request diff evidence."
+      },
+      {
+        "id": "inspect-shell",
+        "need": "shell",
+        "after": [],
+        "brief": "Check 1 changed path(s) for shell between 17aa7baef37351e54cc805fcf05edb14b3fbc230 and 9ce8dacebc8d075036b7603fde2b0fd172e94b23. Request diff evidence."
+      },
+      {
+        "id": "inspect-unclassified",
+        "need": "unclassified",
+        "after": [],
+        "brief": "Check 1 changed path(s) for unclassified between 17aa7baef37351e54cc805fcf05edb14b3fbc230 and 9ce8dacebc8d075036b7603fde2b0fd172e94b23. Request diff evidence."
+      },
+      {
+        "id": "trace",
+        "need": "pull-request",
+        "after": [
+          "inspect-documentation",
+          "inspect-python",
+          "inspect-shell",
+          "inspect-unclassified"
+        ],
+        "brief": "Check evidence against the approved base and head. Identify remaining human decisions."
+      }
+    ]
+  },
+  "plan": {
+    "crew": "demo-website",
+    "ticket": "PR-1",
+    "requested": "auto",
+    "method": "single",
+    "seats": [
+      "principal"
+    ],
+    "assignments": {
+      "trace": {
+        "owner": "principal",
+        "confidence": 0.667,
+        "tool": "supplied-evidence",
+        "provider": "claude"
+      }
+    },
+    "levels": [
+      [
+        "inspect-documentation"
+      ],
+      [
+        "inspect-python"
+      ],
+      [
+        "inspect-shell"
+      ],
+      [
+        "inspect-unclassified"
+      ],
+      [
+        "trace"
+      ]
+    ],
+    "missing_roles": [
+      {
+        "task": "inspect-documentation",
+        "need": "documentation",
+        "reason": "missing",
+        "draft": {
+          "type": "agent_role",
+          "tags": [
+            "documentation"
+          ],
+          "status": "draft",
+          "tools": []
+        }
+      },
+      {
+        "task": "inspect-python",
+        "need": "python",
+        "reason": "missing",
+        "draft": {
+          "type": "agent_role",
+          "tags": [
+            "python"
+          ],
+          "status": "draft",
+          "tools": []
+        }
+      },
+      {
+        "task": "inspect-shell",
+        "need": "shell",
+        "reason": "missing",
+        "draft": {
+          "type": "agent_role",
+          "tags": [
+            "shell"
+          ],
+          "status": "draft",
+          "tools": []
+        }
+      },
+      {
+        "task": "inspect-unclassified",
+        "need": "unclassified",
+        "reason": "missing",
+        "draft": {
+          "type": "agent_role",
+          "tags": [
+            "unclassified"
+          ],
+          "status": "draft",
+          "tools": []
+        }
+      }
+    ],
+    "state": "blocked",
+    "reviewer": "human",
+    "merge_authority": false
+  }
+}

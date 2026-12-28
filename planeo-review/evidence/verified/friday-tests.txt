@@ -1,0 +1,40 @@
+✔ the same capabilities get separate handoffs in Friday's planner (9.87771ms)
+✔ the local review waits, rejects roster agents and ends without merge rights (0.776869ms)
+✔ provider badges only for known routes (0.195604ms)
+✔ both scopes reject wrong, missing and unavailable evidence (1.172715ms)
+✔ Trivy importer only projects bounded CVE fields (1.147137ms)
+✔ cloud selectors map to badges and reject unapproved providers and inline values (2.462227ms)
+✔ enterprise Main binds CLI options to one private pilot and refuses fallback (15.51ms)
+✔ guarded templates support each documented Codex provider (0.427293ms)
+✔ each crew has five routable agents and separate task contexts (90.912262ms)
+✔ A2A 1.0 keeps pending task IDs, resumes input and separates new contexts (13.859924ms)
+✔ empty 200, wrong RPC ID, incomplete evidence and changed contexts cannot masquerade as success (11.929749ms)
+✔ MCP over stdio lists one crew, rejects other crews and returns A2A evidence (176.062729ms)
+✔ HTTP MCP binds loopback and rejects browsers and missing bearer (215.520605ms)
+✔ PR panel: the one button follows where the pull request stands (1.625287ms)
+✔ PR panel: a button that can't be pressed says why (0.261694ms)
+✔ PR panel: GitHub's refusals are told apart (0.651711ms)
+✔ PR panel: a log is cut to the end of the failure, without timestamps or markers (0.83042ms)
+✔ PR panel: Viewed is per file and head, and a push to a viewed file reopens it (0.393472ms)
+✔ PR panel: reading a pull request gives its head, threads, required checks, auto-merge and queue (122.290254ms)
+✔ PR panel: each action says to GitHub exactly what was pressed, and guards what it should (175.476799ms)
+✔ PR panel: a branch isn't deleted while it is in use, from a fork, or when it is the base (47.160948ms)
+✔ PR panel: merging keeps its head guard, and the merge answers 409 when the branch moved (11.411459ms)
+✔ PR panel: a check's log is read from its own job and trimmed (11.343477ms)
+✔ connections persist independently of step order, instructions and account ownership (4.906927ms)
+✔ each branch ends at its explicit connection instead of running the other branch (1.357824ms)
+✔ legacy workflows retain parallel dependencies and their existing retry destination (0.477749ms)
+✔ deleted destinations stay visible as errors instead of silently choosing another route (0.815338ms)
+✔ routing steps stand alone while unrelated steps may still run in parallel (0.476017ms)
+✔ invalid connection values are rejected and changing a check to work drops its failure route (0.509608ms)
+✔ free card positions round-trip alongside branch connections without changing execution order (0.830921ms)
+✔ a check's FAIL wire and its If it doesn't pass are one setting: an earlier step is the send-back, a later one a path of its own (0.428575ms)
+✔ a fix step is one added as one: a check's Fails dragged onto the next step on the line leaves that step on the line (1.12983ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2109.616742

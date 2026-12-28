@@ -1,0 +1,11 @@
+planeo-org planeo-cto codex done sess-b851994b92b11c0f term-20b5c2954dd7
+demo-website vote-de codex done sess-cb6870de0f982dc2 term-028a93cd2b1a
+demo-website vote-principal claude done sess-eb524bdf80559be1 term-7db06d3d318f
+demo-website vote-k8s claude done sess-84c2b89ec66e0257 term-063062ae895a
+demo-website vote-docker codex done sess-d22e8fcfce460f0b term-5ff8d616b7fd
+demo-website vote-github codex done sess-df84c7c3a5418132 term-e0039dc07083
+demo-presentation shop-de codex done sess-234847a0d1c21f78 term-59d898ab444b
+demo-presentation shop-principal claude done sess-710df90b68c7fd6c term-4f10cc9ea8e3
+demo-presentation shop-k8s claude done sess-00527668db47c18c term-1e97a8744848
+demo-presentation shop-docker codex done sess-0217e0094bfc8d84 term-7ac764ccefb7
+demo-presentation shop-github codex done sess-0343b41c5e7800f7 term-0718a24535db

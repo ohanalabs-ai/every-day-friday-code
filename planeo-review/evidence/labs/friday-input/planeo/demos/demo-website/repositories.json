@@ -1,0 +1,12 @@
+{
+  "crew": "demo-website",
+  "status": "planned",
+  "task": "PL-15",
+  "repositories": [
+    {
+      "repo": "planeodev/docker-voting-app-example",
+      "ref": "refs/heads/main",
+      "requiresAuthorization": true
+    }
+  ]
+}

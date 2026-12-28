@@ -1,0 +1,12 @@
+{
+  "demo-website": {
+    "origin": "https://example.invalid",
+    "namespace": "demo-website-lab",
+    "bearerFile": "~/.config/planeo/demo-website.token"
+  },
+  "demo-presentation": {
+    "origin": "https://example.invalid",
+    "namespace": "demo-presentation-lab",
+    "bearerFile": "~/.config/planeo/demo-presentation.token"
+  }
+}

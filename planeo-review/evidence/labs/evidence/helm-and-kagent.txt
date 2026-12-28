@@ -1,0 +1,11 @@
+kagent-crds 8 rendered objects
+kagent 20 rendered objects
+substrate-crds 3 rendered objects
+substrate-podcert 6 rendered objects
+substrate-atelet 7 rendered objects
+substrate 52 rendered objects
+cloudnative-pg 22 rendered objects
+PASS 10 Harness resources (OpenAPI structural checks only)
+PASS 10 AgentTemplate resources (OpenAPI structural checks only)
+PASS 10 Agent resources (OpenAPI structural checks only)
+Templates and schemas only. Do not apply these files. Use the platform rehearsal for installation.

@@ -1,0 +1,1160 @@
+diff --git a/planeo/receipts/README.md b/planeo/receipts/README.md
+new file mode 100644
+index 00000000..23b0b3c0
+--- /dev/null
++++ b/planeo/receipts/README.md
+@@ -0,0 +1,104 @@
++# Signed receipts for a Planeo crew
++
++**Start with the Agent Custody gateway.** Require the grant and Cedar decision at the point where an MCP request can reach a tool. Add OpenExecution when a reviewer needs a signed, ordered statement covering several calls or systems. The gateway can enforce a denial. A certificate issued afterward cannot prevent an operation.
++
++This opt-in experiment exercises the upstream packages in a disposable local process. It does not modify CompozyOS or require Planeo credentials. It does not automatically cover commands, model calls or A2A traffic that bypass these paths.
++
++| Experiment | Evidence | Boundary |
++| --- | --- | --- |
++| `custody` | One signed DSSE receipt per reported event, signed Merkle heads and inclusion proofs, independently verified with the upstream Python verifier | The SDK labels the facts **claimed**. This is a producer's report. |
++| `openexecution` | One SHA-256 chain of ordered events and a locally issued Ed25519 certificate at close, checked by the upstream offline verifier | A manual local chain. No individual signatures until close. No OpenExecution hosted certification or revocation lookup. |
++| `combined` | Each event gets a Custody receipt. Each OpenExecution payload binds its receipt ID and receipt bundle digest. Both layers must verify. | Still claimed if the source was a file or SDK. Two signatures on the same host do not establish independent witnesses. |
++| `gateway.py` | A one-hour signed grant filters five real MCP tools to one. Cedar permits `send` and denies `new`. The gateway observes two outcomes. Use `--seal` for an additional OpenExecution chain. | Authenticated lab principal and attested role, with the existing Friday bridge using fixture A2A replies. No live cloud, Kubernetes or production identity. |
++
++## 1. Install once
++
++From the repository root on Linux or macOS, use CPython 3.11–3.13, Node 22+ and Bun 1.4. The lab needs package downloads at installation. Run as a regular user. Choose a path under a trusted directory with no other writers. The temporary directory below is private and unique.
++
++```bash
++umask 077
++export R="$PWD/planeo/receipts"
++export LAB="$(mktemp -d "${TMPDIR:-/tmp}/planeo-evidence.XXXXXXXX")"
++bash "$R/install.sh" "$LAB/deps"
++export PY="$LAB/deps/bin/python"
++mkdir -m 700 "$LAB/anchors"
++"$PY" "$R/test_receipts.py" -v
++```
++
++Expect eleven passing tests. The installer creates a fresh virtual environment. It uses Python wheel hashes and a frozen Bun lock with lifecycle scripts disabled, then checks the two OpenExecution verifier sources against pinned SHA-256 values. The application checkout and global Python and Node packages are unchanged. Python and Bun may use their usual download caches.
++
++## 2. Compare the same four reported events
++
++```bash
++for mode in custody openexecution combined; do
++  "$PY" "$R/receipt.py" record --mode "$mode" --events "$R/events.jsonl" \
++    --out "$LAB/$mode" --trust "$LAB/anchors/$mode.json" || break
++  "$PY" "$R/receipt.py" verify --bundle "$LAB/$mode" \
++    --trust "$LAB/anchors/$mode.json" --events "$R/events.jsonl" || break
++done
++```
++
++Expected in every mode are `verified=true`, `count=4` and `source_compared=true`. Each line emitted during recording acknowledges an append. The receipt ID is null in OpenExecution-only mode. Successful process exit and a new external trust file indicate finalization. A partial directory after failure is not a valid export. Always choose fresh names when rerunning.
++
++Compare a deliberately changed source. This test should exit nonzero with a source mismatch.
++
++```bash
++sed 's/"ready":true/"ready":false/' "$R/events.jsonl" > "$LAB/changed.jsonl"
++"$PY" "$R/receipt.py" verify --bundle "$LAB/combined" \
++  --trust "$LAB/anchors/combined.json" --events "$LAB/changed.jsonl"
++```
++
++Keep anchors with the verifier through a trusted channel. Each records the approved run identifier, mode, expected count and public key material. Trusting a fresh anchor supplied by the same untrusted party as a replacement bundle defeats this check. Omitting `--events` verifies the bundle alone. It cannot tell whether the external source changed.
++
++## 3. Require a signed grant and a real gateway decision
++
++Set `FRIDAY` to the absolute path of the trusted Friday lab. The `friday-input` folder from the original Planeo handoff works. Alternatively clone the [pinned Friday pilot](https://github.com/ohanalabs-ai/every-day-friday-code/tree/54ba4e53b105aaa6c2e779b401da2dee74666ac8/planeo). The command starts that checkout's Node bridge. Inspect it first. Use synthetic data only. The gateway captures full fixture messages, unlike the digest-only SDK experiment.
++
++```bash
++git clone --branch planeo/crew-enterprise https://github.com/ohanalabs-ai/every-day-friday-code.git "$LAB/friday"
++git -C "$LAB/friday" switch --detach 54ba4e53b105aaa6c2e779b401da2dee74666ac8
++export FRIDAY="$LAB/friday"
++```
++
++Run both crews through their own isolated gateways. The final command for each verifies the prior export offline, without executing the bridge.
++
++```bash
++for crew in demo-website demo-presentation; do
++  "$PY" "$R/gateway.py" --crew "$crew" --friday "$FRIDAY" \
++    --out "$LAB/$crew" --seal "$LAB/anchors/$crew.json" || break
++  "$PY" "$R/gateway.py" --crew "$crew" --out "$LAB/$crew" \
++    --check "$LAB/anchors/$crew.json" || break
++done
++```
++
++VotePrincipal sees only `ask_VoteK8s` and ShopPrincipal sees only `ask_ShopK8s`. Both must get a ticket-specific response to `send`. Both must get a denial on `new`. The check verifies two signed log entries per crew, attested agent and principal labels, observed execution, the exact Cedar policy digest, and corresponding allow/deny decisions. The optional chain binds the full signed receipt bundle digest, key fingerprints, original input, result, timestamp and ticket. Omit `--seal` for the Agent Custody-only control. That control checks against the provisioned keys during the exercise. For later independent verification, retain trusted copies of the public keys separately.
++
++If extending the Compozy pilot, use its profile's stdio server entry to launch `agent-custody gateway --config /absolute/private/gateway.json` in place of the direct bridge. See [gateway.py](gateway.py) for exactly how this lab constructs the temporary config, grant, key files, policy and upstream. The temporary issuer keys and grant disappear after each probe. Provision independent protected identities and an external signer for a persistent gateway. Disallow routes directly to the upstream and avoid sharing one broad grant among crews.
++
++## 4. Attach the signer to a runner
++
++For streaming execution use `record --events -`. Supply one JSON object per line, flush and wait for one acknowledgement before dispatching another privileged step. Close stdin, require zero exit and verify before accepting the run. For a Python runner in the same virtual environment, import [receipt.py](receipt.py) from its trusted location and use the same context manager.
++
++```python
++from receipt import Recorder
++
++with Recorder("combined", out=output_path, trust=anchor_path) as recorder:
++    for completed in reported_steps:
++        recorder.append(completed)
++```
++
++Every event has a unique public `id`, a public `actor` and JSON `input` and `output`. Optional public fields are `tool` and `status`, defaulting to `crew.step` and `executed`. Report failures explicitly using `failed`, `error` or `denied`. `ok` maps to `executed`. All public labels must be printable and at most 160 characters. Metadata such as the commit SHA, crew, tool version, policy digest and authorization reference is covered by the full event digest. Raw inputs, outputs and additional fields stay outside the SDK evidence. Do not supply secrets. Predictable data can be guessed from a digest. Use valid RFC 8785 JSON without duplicate keys, non-finite numbers or integers outside the safe range.
++
++For workflows that require enforcement, gate the tool call **before execution** in a separate trusted process. Stop on an unavailable policy service or signer. Apply idempotency on retries and reconcile signed receipts with independent service-side audit logs. Require human authorization for changes using an exact payload, immutable target revision, operation ID and expiry. A changed payload needs new approval. Keep the approval key separate from the actor.
++
++## Evidence and remaining limits
++
++Local checks used Node 24.22.3, Bun 1.4.0 and Python 3.12.14 on Linux. All three modes finalized and verified four events. The streaming mode returned four signed IDs. The test suite checked actor, tool, input, output, metadata and status substitution, wrong trust keys, deletion, reordering, log edits, invalid signatures, broken receipt references and interrupted runs. A Cedar wrapper executed a local read once and blocked a write before its body ran. The two gateway tests independently passed offline re-verification and rejected the wrong crew's chain anchor.
++
++These experiments demonstrate **tamper evidence**. They cannot prove the honesty or completeness of a reporter, a real human's identity, the execution environment, clock accuracy, policy coverage of other paths, or an absence of changes during execution. Logs and ephemeral signing keys live under one local user. An abrupt machine failure can leave temporary files. Local deletion or wholesale replacement of both trust and evidence requires independent retention to detect. Use short-lived workload identities, independent key custody, out-of-process enforcement, network controls and independently witnessed logs before a partner production trial. Review the [upstream strict mode requirements](https://github.com/svayatta/agent-custody/blob/6663c2f874227ee6cecbb7a9fdd2798951df574e/packages/receipts/examples/34-strict-mode.ts). The Ed25519 signatures here are **classical**. This pilot makes no post-quantum or FIPS certification claim.
++
++### Sources and complementary options
++
++- [Agent Custody tutorials](https://agent-custody.dev/receipts/tutorials) and [0.21.4 Python verifier and integrations](https://github.com/svayatta/agent-custody/tree/6663c2f874227ee6cecbb7a9fdd2798951df574e/packages/python). Claude pre/post hooks cover reported calls. An agent delegation over A2A can bypass SDK tool callbacks. The gateway test covers the MCP side of the existing bridge.
++- [OpenExecution chain v2](https://github.com/Open-Execution/openexecution-provenance-spec/blob/4bcb061b2eb916920cdf9e3c702916746537f7a9/spec/execution-chain.md), [hash chain](https://github.com/Open-Execution/openexecution-provenance-spec/blob/4bcb061b2eb916920cdf9e3c702916746537f7a9/spec/hash-chain.md) and [Python verifier](https://github.com/Open-Execution/openexecution-provenance-spec/tree/4bcb061b2eb916920cdf9e3c702916746537f7a9/sdk/python). The local issuer uses the manual chain profile, millisecond UTC, RFC 8785, SHA-256 and Ed25519. Validation uses the upstream simple-bundle verifier and additional local consistency checks.
++- [in-toto](https://in-toto.io/) and [SLSA provenance](https://slsa.dev/spec/v1.2/provenance) are complementary for build materials and outputs. [Sigstore Cosign](https://docs.sigstore.dev/cosign/signing/signing_with_blobs/) can sign an exported evidence artifact under a CI identity. These are follow-up options and were not used to sign this local experiment.
+diff --git a/planeo/receipts/custody.mjs b/planeo/receipts/custody.mjs
+new file mode 100644
+index 00000000..3eb57e13
+--- /dev/null
++++ b/planeo/receipts/custody.mjs
+@@ -0,0 +1,57 @@
++// Only accepts digests and public labels. The input is never code or an executable path.
++import {generateKeyPairSync} from "node:crypto";
++import {writeFileSync} from "node:fs";
++import {createRequire} from "node:module";
++import {join} from "node:path";
++import {createInterface} from "node:readline";
++import {pathToFileURL} from "node:url";
++
++process.umask(0o077);
++const [deps, output, scratch, exercise] = process.argv.slice(2);
++const resolve = createRequire(join(deps, "node/package.json")).resolve;
++const {createSdkIssuer, receiptIdOf, PolicyDeniedError} =
++  await import(pathToFileURL(resolve("@agent-custody/receipts/sdk")));
++const keyFile = join(scratch, "signer.key");
++const pair = generateKeyPairSync("ed25519");
++writeFileSync(keyFile, pair.privateKey.export({format: "pem", type: "pkcs8"}), {flag: "wx", mode: 0o600});
++const identity = {keyFile};
++const config = {
++  identity, receiptsDir: join(output, "receipts"), logFile: join(output, "log.jsonl"),
++  framework: "planeo-local-lab",
++};
++const emit = (value) => process.stdout.write(JSON.stringify(value) + "\n");
++emit({public_key: pair.publicKey.export({format: "pem", type: "spki"})});
++
++if (exercise === "policy") {
++  // Actual Cedar gate around a local deterministic function. No external side effects.
++  const policyFile = join(scratch, "policy.cedar");
++  writeFileSync(policyFile, 'permit(principal, action == Action::"demo.read", resource);\n');
++  const issuer = createSdkIssuer({...config, agentId: "demo", policyFile});
++  let calls = 0;
++  const work = async () => ({calls: ++calls});
++  const result = await issuer.wrap("demo.read", work)({});
++  let denied = false;
++  try {
++    await issuer.wrap("demo.write", work)({});
++  } catch (err) {
++    if (!(err instanceof PolicyDeniedError)) throw err;
++    denied = true;
++  }
++  emit({calls, result, denied});
++} else {
++  for await (const line of createInterface({input: process.stdin})) {
++    const event = JSON.parse(line);
++    const issuer = createSdkIssuer({...config, agentId: event.actor});
++    const request = {
++      tool: event.tool, args: event,
++      session: {id: event.run, toolUseId: event.id},
++    };
++    const outcome = event.status === "denied"
++      ? {status: "denied", reason: "reported denial, see committed output"}
++      : event.status === "error"
++        ? {status: "error", error: "reported error, see committed output"}
++        : {status: event.status, result: {sha256: event.output_sha256}};
++    const bundle = await issuer.record(request, outcome);
++    emit({receipt: receiptIdOf(bundle)});
++  }
++}
+diff --git a/planeo/receipts/deps/bun.lock b/planeo/receipts/deps/bun.lock
+new file mode 100644
+index 00000000..46263b52
+--- /dev/null
++++ b/planeo/receipts/deps/bun.lock
+@@ -0,0 +1,213 @@
++{
++  "lockfileVersion": 2,
++  "configVersion": 1,
++  "workspaces": {
++    "": {
++      "name": "planeo-receipt-lab",
++      "dependencies": {
++        "@agent-custody/receipts": "0.21.4",
++      },
++    },
++  },
++  "packages": {
++    "@agent-custody/receipts": ["@agent-custody/receipts@0.21.4", "", { "dependencies": { "@cedar-policy/cedar-wasm": "4.12.0", "@modelcontextprotocol/sdk": "1.32.2", "@open-policy-agent/opa-wasm": "1.10.0", "zod": "4.6.7" }, "peerDependencies": { "@langchain/core": ">=1.0.0", "@node-saml/node-saml": ">=5.1.0", "@openai/agents": ">=0.1.0", "ai": ">=5.0.0", "pg": ">=8", "viem": ">=2.30.0" }, "optionalPeers": ["@langchain/core", "@node-saml/node-saml", "@openai/agents", "ai", "pg", "viem"], "bin": { "agent-custody": "dist/cli.js" } }, "sha512-jMNuNgY9ZrUUYPKkJVD0qifOyGitvbroh6ZXgkvWfMY4BqWOeb9W1AbpHWrlBU+KkhkYwkkopEJyv7eYKeAVIA=="],
++
++    "@cedar-policy/cedar-wasm": ["@cedar-policy/cedar-wasm@4.12.0", "", {}, "sha512-tCSj92hh4fnmas4ojO4tjx8wAAW3mKVgQ7M388NsSpXp64FVeYY6xwhKtJRaaYGK0qLiN2jnq8/SNIU2r5fdPw=="],
++
++    "@hono/node-server": ["@hono/node-server@2.2.0", "", { "peerDependencies": { "hono": "^4 || ^5.0.0-0" } }, "sha512-eRiJ2DMgLE5RPSUmU/MApJpXf5TqK3RnGdqXldPExzX/90FdXN4o92r4TDSXowMSEJ6HSNJB6XfBiuiGsqdP4g=="],
++
++    "@modelcontextprotocol/sdk": ["@modelcontextprotocol/sdk@1.32.2", "", { "dependencies": { "@hono/node-server": "^1.19.9 || ^2.0.5", "ajv": "^8.17.1", "ajv-formats": "^3.0.1", "content-type": "^1.0.5", "cors": "^2.8.5", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.0", "express": "^5.2.1", "express-rate-limit": "^8.2.1", "hono": "^4.11.4", "jose": "^6.1.3", "json-schema-typed": "^8.0.2", "pkce-challenge": "^5.0.0", "raw-body": "^3.0.0", "zod": "^3.25 || ^4.0", "zod-to-json-schema": "^3.25.1" }, "peerDependencies": { "@cfworker/json-schema": "^4.1.1" }, "optionalPeers": ["@cfworker/json-schema"] }, "sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw=="],
++
++    "@open-policy-agent/opa-wasm": ["@open-policy-agent/opa-wasm@1.10.0", "", { "dependencies": { "sprintf-js": "^1.1.2", "yaml": "^1.10.2" } }, "sha512-ymR/nFS3nO9o24j9xowGGQaf+Gmb813QcxUpVZkfRlJkawKWqSIllnEH15agyWjijmOIyhA+OBErenx6N3jphw=="],
++
++    "accepts": ["accepts@2.0.0", "", { "dependencies": { "mime-types": "^3.0.0", "negotiator": "^1.0.0" } }, "sha512-5cvg6CtKwfgdmVqY1WIiXKc3Q1bkRqGLi+2W/6ao+6Y7gu/RCwRuAhGEzh5B4KlszSuTLgZYuqFqo5bImjNKng=="],
++
++    "ajv": ["ajv@8.21.0", "", { "dependencies": { "fast-deep-equal": "^3.1.5", "fast-uri": "^3.0.1", "json-schema-traverse": "^1.0.0", "require-from-string": "^2.0.2" } }, "sha512-Eyl0v5TPG03C86vR1zCZ0FWzVkgnLBKhjRcw9UgatB4nKgQtjdyJkfz2ZZtELcr8Mi/8hYgaHs8dDN5vRkwgTA=="],
++
++    "ajv-formats": ["ajv-formats@3.0.1", "", { "dependencies": { "ajv": "^8.0.0" } }, "sha512-8iUql50EUR+uUcdRQ3HDqa6EVyo3docL8g5WJ3FNcWmu62IbkGUue/pEyLBW8VGKKucTPgqeks4fIU1DA4yowQ=="],
++
++    "body-parser": ["body-parser@2.4.0", "", { "dependencies": { "bytes": "^3.1.2", "content-type": "^2.1.0", "debug": "^4.4.3", "http-errors": "^2.0.1", "iconv-lite": "^0.7.3", "on-finished": "^2.4.1", "qs": "^6.16.1", "raw-body": "^3.0.2", "type-is": "^2.1.0" } }, "sha512-Ifk1KcLrxaGt1occQagQNFNNOqRt1LFuehEnHHzB8Z6cRgIxRU1TBaiIsUiCdA+gy5PL7Y1IX31DNKkRmxtXjQ=="],
++
++    "bytes": ["bytes@3.1.2", "", {}, "sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg=="],
++
++    "call-bind-apply-helpers": ["call-bind-apply-helpers@1.0.2", "", { "dependencies": { "es-errors": "^1.3.0", "function-bind": "^1.1.2" } }, "sha512-Sp1ablJ0ivDkSzjcaJdxEunN5/XvksFJ2sMBFfq6x0ryhQV/2b/KwFe21cMpmHtPOSij8K99/wSfoEuTObmuMQ=="],
++
++    "call-bound": ["call-bound@1.0.4", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.2", "get-intrinsic": "^1.3.0" } }, "sha512-+ys997U96po4Kx/ABpBCqhA9EuxJaQWDQg7295H4hBphv3IZg0boBKuwYpt4YXp6MZ5AmZQnU/tyMTlRpaSejg=="],
++
++    "content-disposition": ["content-disposition@2.0.1", "", {}, "sha512-e+H0ZXHSWYrENhQzw1LPuP4oF5MzVKmDU6d3hxlvaPEYLLg62MxtQNPRx4SYSuYJSBUgnQIG4HIN2tEtNv7Dog=="],
++
++    "content-type": ["content-type@1.0.5", "", {}, "sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA=="],
++
++    "cookie": ["cookie@0.7.2", "", {}, "sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w=="],
++
++    "cookie-signature": ["cookie-signature@1.2.2", "", {}, "sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg=="],
++
++    "cors": ["cors@2.8.6", "", { "dependencies": { "object-assign": "^4", "vary": "^1" } }, "sha512-tJtZBBHA6vjIAaF6EnIaq6laBBP9aq/Y3ouVJjEfoHbRBcHBAHYcMh/w8LDrk2PvIMMq8gmopa5D4V8RmbrxGw=="],
++
++    "cross-spawn": ["cross-spawn@7.1.2", "", { "dependencies": { "path-key": "^3.1.0", "shebang-command": "^2.0.0", "which": "^2.0.1" } }, "sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg=="],
++
++    "debug": ["debug@4.4.3", "", { "dependencies": { "ms": "^2.1.3" }, "peerDependencies": { "supports-color": "*" }, "optionalPeers": ["supports-color"] }, "sha512-RGwwWnwQvkVfavKVt22FGLw+xYSdzARwm0ru6DhTVA3umU5hZc28V3kO4stgYryrTlLpuvgI9GiijltAjNbcqA=="],
++
++    "depd": ["depd@2.0.0", "", {}, "sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw=="],
++
++    "dunder-proto": ["dunder-proto@1.0.1", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.1", "es-errors": "^1.3.0", "gopd": "^1.2.0" } }, "sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A=="],
++
++    "ee-first": ["ee-first@1.1.1", "", {}, "sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow=="],
++
++    "encodeurl": ["encodeurl@2.0.3", "", {}, "sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w=="],
++
++    "es-define-property": ["es-define-property@1.0.1", "", {}, "sha512-e3nRfgfUZ4rNGL232gUgX06QNyyez04KdjFrF+LTRoOXmrOgFKDg4BCdsjW8EnT69eqdYGmRpJwiPVYNrCaW3g=="],
++
++    "es-errors": ["es-errors@1.3.0", "", {}, "sha512-Zf5H2Kxt2xjTvbJvP2ZWLEICxA6j+hAmMzIlypy4xcBg1vKVnx89Wy0GbS+kf5cwCVFFzdCFh2XSCFNULS6csw=="],
++
++    "es-object-atoms": ["es-object-atoms@1.1.2", "", { "dependencies": { "es-errors": "^1.3.0" } }, "sha512-HWcBoN6NileqtSydK2FqHbS/LoDd2pqrnQHLyJzBj4kOp/ky2MWMN694xOfkK8/SnUsW2DH7EfyVlydKCsm1Zw=="],
++
++    "escape-html": ["escape-html@1.0.3", "", {}, "sha512-NiSupZ4OeuGwr68lGIeym/ksIZMJodUGOSCZ/FSnTxcrekbvqrgdUxlJOMpijaKZVjAJrWrGs/6Jy8OMuyj9ow=="],
++
++    "etag": ["etag@1.8.1", "", {}, "sha512-aIL5Fx7mawVa300al2BnEE4iNvo1qETxLrPI/o05L7z6go7fCw1J6EQmbK4FmJ2AS7kgVF/KEZWufBfdClMcPg=="],
++
++    "eventsource": ["eventsource@3.0.7", "", { "dependencies": { "eventsource-parser": "^3.0.1" } }, "sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA=="],
++
++    "eventsource-parser": ["eventsource-parser@3.1.2", "", {}, "sha512-/5t4SYyW9BKNYLq0xUpyZlEILwcKHo60oz4fQWIUuLiWuP1rCOfEj+yKX2Yby2dgwFW+Uz3mGPN+VUKIXq+FYA=="],
++
++    "express": ["express@5.3.0", "", { "dependencies": { "accepts": "^2.0.0", "body-parser": "^2.3.0", "content-disposition": "^2.0.1", "content-type": "^2.0.0", "cookie": "^0.7.1", "cookie-signature": "^1.2.1", "debug": "^4.4.0", "depd": "^2.0.0", "encodeurl": "^2.0.0", "escape-html": "^1.0.3", "etag": "^1.8.1", "finalhandler": "^2.1.0", "fresh": "^2.0.0", "http-errors": "^2.0.0", "merge-descriptors": "^2.0.0", "mime-types": "^3.0.0", "on-finished": "^2.4.1", "once": "^1.4.0", "parseurl": "^1.3.3", "proxy-addr": "^2.0.8", "qs": "^6.16.0", "range-parser": "^1.2.1", "router": "^2.2.0", "send": "^1.1.0", "serve-static": "^2.2.0", "statuses": "^2.0.1", "type-is": "^2.1.0", "vary": "^1.1.2" } }, "sha512-qCqy1xSoaugxOD4IVHb1ZWdkvCF2W3aE2okKouWj8VwJ+ztskSiXoBnCSJqfKT+cVPJhuJqe9YLbY425+Zh00g=="],
++
++    "express-rate-limit": ["express-rate-limit@8.7.6", "", { "dependencies": { "debug": "^4.4.3", "ip-address": "^10.2.0" }, "peerDependencies": { "express": ">= 4.11" } }, "sha512-dJhOEVq65pkGdDvM1sw/w8FbZTC+zvbfK53sW/7wXLnIaNw6p9lD9R5jz87T1XAyOKrxU8ICDlibW9VvlZ9p4Q=="],
++
++    "fast-deep-equal": ["fast-deep-equal@3.1.5", "", {}, "sha512-FtbypQDYF6ec2oKHa0VSv9i/6OLyorn5YhL0q72e4VVu8Inec6UaCbRBhvEVluXXr6JO3Y/612ajh9VnS1N2wQ=="],
++
++    "fast-uri": ["fast-uri@3.1.9", "", {}, "sha512-hS/0Wt3Ya043oKXs0sIxrMpKQITXhMLIrVAKKXi4gozGC9v7YRWVnXIZzjNPTO02M9BdxLCWqK1yRXgNziVyJQ=="],
++
++    "finalhandler": ["finalhandler@2.1.1", "", { "dependencies": { "debug": "^4.4.0", "encodeurl": "^2.0.0", "escape-html": "^1.0.3", "on-finished": "^2.4.1", "parseurl": "^1.3.3", "statuses": "^2.0.1" } }, "sha512-S8KoZgRZN+a5rNwqTxlZZePjT/4cnm0ROV70LedRHZ0p8u9fRID0hJUZQpkKLzro8LfmC8sx23bY6tVNxv8pQA=="],
++
++    "forwarded": ["forwarded@0.2.0", "", {}, "sha512-buRG0fpBtRHSTCOASe6hD258tEubFoRLb4ZNA6NxMVHNw2gOcwHo9wyablzMzOA5z9xA9L1KNjk/Nt6MT9aYow=="],
++
++    "fresh": ["fresh@2.0.0", "", {}, "sha512-Rx/WycZ60HOaqLKAi6cHRKKI7zxWbJ31MhntmtwMoaTeF7XFH9hhBp8vITaMidfljRQ6eYWCKkaTK+ykVJHP2A=="],
++
++    "function-bind": ["function-bind@1.1.2", "", {}, "sha512-7XHNxH7qX9xG5mIwxkhumTox/MIRNcOgDrxWsMt2pAr23WHp6MrRlN7FBSFpCpr+oVO0F744iUgR82nJMfG2SA=="],
++
++    "get-intrinsic": ["get-intrinsic@1.3.0", "", { "dependencies": { "call-bind-apply-helpers": "^1.0.2", "es-define-property": "^1.0.1", "es-errors": "^1.3.0", "es-object-atoms": "^1.1.1", "function-bind": "^1.1.2", "get-proto": "^1.0.1", "gopd": "^1.2.0", "has-symbols": "^1.1.0", "hasown": "^2.0.2", "math-intrinsics": "^1.1.0" } }, "sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ=="],
++
++    "get-proto": ["get-proto@1.0.1", "", { "dependencies": { "dunder-proto": "^1.0.1", "es-object-atoms": "^1.0.0" } }, "sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g=="],
++
++    "gopd": ["gopd@1.2.0", "", {}, "sha512-ZUKRh6/kUFoAiTAtTYPZJ3hw9wNxx+BIBOijnlG9PnrJsCcSjs1wyyD6vJpaYtgnzDrKYRSqf3OO6Rfa93xsRg=="],
++
++    "has-symbols": ["has-symbols@1.1.0", "", {}, "sha512-1cDNdwJ2Jaohmb3sg4OmKaMBwuC48sYni5HUw2DvsC8LjGTLK9h+eb1X6RyuOHe4hT0ULCW68iomhjUoKUqlPQ=="],
++
++    "hasown": ["hasown@2.0.4", "", { "dependencies": { "function-bind": "^1.1.2" } }, "sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A=="],
++
++    "hono": ["hono@4.13.28", "", {}, "sha512-LasKPaq2ZPkVTAOZj374th7lD1UXJx3Pl6dBmGzMi1KAoLd9JIiRABP8mlA3oKKF5JQmVD3EtBMUjVY6CtCwtw=="],
++
++    "http-errors": ["http-errors@2.0.1", "", { "dependencies": { "depd": "~2.0.0", "inherits": "~2.0.4", "setprototypeof": "~1.2.0", "statuses": "~2.0.2", "toidentifier": "~1.0.1" } }, "sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ=="],
++
++    "iconv-lite": ["iconv-lite@0.7.3", "", { "dependencies": { "safer-buffer": ">= 2.1.2 < 3.0.0" } }, "sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ=="],
++
++    "inherits": ["inherits@2.0.4", "", {}, "sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ=="],
++
++    "ip-address": ["ip-address@10.7.8", "", {}, "sha512-+8FnKCMojco38ZaIPeXH3tuGvPugGeu9qn3047/yst8m7wfd4B9H4rXTi9rD3hRTIQqYEj8EAea0MpBHR0m6Lg=="],
++
++    "ipaddr.js": ["ipaddr.js@1.9.1", "", {}, "sha512-0KI/607xoxSToH7GjN1FfSbLoU0+btTicjsQSWQlh/hZykN8KpmMf7uYwPW3R+akZ6R/w18ZlXSHBYXiYUPO3g=="],
++
++    "is-promise": ["is-promise@4.0.0", "", {}, "sha512-hvpoI6korhJMnej285dSg6nu1+e6uxs7zG3BYAm5byqDsgJNWwxzM6z6iZiAgQR4TJ30JmBTOwqZUw3WlyH3AQ=="],
++
++    "isexe": ["isexe@2.0.0", "", {}, "sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw=="],
++
++    "jose": ["jose@6.3.1", "", {}, "sha512-mk93iX+xGxYGLrE4ClUZQ7ejfBIr6BO8ZZJ0/sFHlMAA1lJJRkVTN1eOOf+OWHvX6d0yEAixxyPOE7P6oZhOEg=="],
++
++    "json-schema-traverse": ["json-schema-traverse@1.0.0", "", {}, "sha512-NM8/P9n3XjXhIZn1lLhkFaACTOURQXjWhV4BA/RnOv8xvgqtqpAX9IO4mRQxSx1Rlo4tqzeqb0sOlruaOy3dug=="],
++
++    "json-schema-typed": ["json-schema-typed@8.0.2", "", {}, "sha512-fQhoXdcvc3V28x7C7BMs4P5+kNlgUURe2jmUT1T//oBRMDrqy1QPelJimwZGo7Hg9VPV3EQV5Bnq4hbFy2vetA=="],
++
++    "math-intrinsics": ["math-intrinsics@1.1.0", "", {}, "sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g=="],
++
++    "media-typer": ["media-typer@1.1.1", "", {}, "sha512-yz3xRaG20c6/BOzvYoDaGtPmGscs7YivItZEEqe6GbwNfHuxu9YNmvnEkMzKldAGY4/80pRcQRZSEnhquk9XuQ=="],
++
++    "merge-descriptors": ["merge-descriptors@2.0.0", "", {}, "sha512-Snk314V5ayFLhp3fkUREub6WtjBfPdCPY1Ln8/8munuLuiYhsABgBVWsozAG+MWMbVEvcdcpbi9R7ww22l9Q3g=="],
++
++    "mime-db": ["mime-db@1.54.0", "", {}, "sha512-aU5EJuIN2WDemCcAp2vFBfp/m4EAhWJnUNSSw0ixs7/kXbd6Pg64EmwJkNdFhB8aWt1sH2CTXrLxo/iAGV3oPQ=="],
++
++    "mime-types": ["mime-types@3.0.2", "", { "dependencies": { "mime-db": "^1.54.0" } }, "sha512-Lbgzdk0h4juoQ9fCKXW4by0UJqj+nOOrI9MJ1sSj4nI8aI2eo1qmvQEie4VD1glsS250n15LsWsYtCugiStS5A=="],
++
++    "ms": ["ms@2.1.3", "", {}, "sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA=="],
++
++    "negotiator": ["negotiator@1.1.0", "", { "dependencies": { "content-type": "^2.1.0" } }, "sha512-NMPBRMJgiQHjbd8phG3Vebdx4kZ1H121rbl5IkMqeOsahptB9BKo/d7oJ3zTXqTgagn2bWlNSXkh0QUGM31RYg=="],
++
++    "object-assign": ["object-assign@4.1.1", "", {}, "sha512-rJgTQnkUnH1sFw8yT6VSU3zD3sWmu6sZhIseY8VX+GRu3P6F7Fu+JNDoXfklElbLJSnc3FUQHVe4cU5hj+BcUg=="],
++
++    "object-inspect": ["object-inspect@1.14.0", "", {}, "sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ=="],
++
++    "on-finished": ["on-finished@2.4.2", "", { "dependencies": { "ee-first": "1.1.1" } }, "sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ=="],
++
++    "once": ["once@1.4.0", "", { "dependencies": { "wrappy": "1" } }, "sha512-lNaJgI+2Q5URQBkccEKHTQOPaXdUxnZZElQTZY0MFUAuaEqe1E+Nyvgdz/aIyNi6Z9MzO5dv1H8n58/GELp3+w=="],
++
++    "parseurl": ["parseurl@1.3.3", "", {}, "sha512-CiyeOxFT/JZyN5m0z9PfXw4SCBJ6Sygz1Dpl0wqjlhDEGGBP1GnsUVEL0p63hoG1fcj3fHynXi9NYO4nWOL+qQ=="],
++
++    "path-key": ["path-key@3.1.1", "", {}, "sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q=="],
++
++    "path-to-regexp": ["path-to-regexp@8.4.2", "", {}, "sha512-qRcuIdP69NPm4qbACK+aDogI5CBDMi1jKe0ry5rSQJz8JVLsC7jV8XpiJjGRLLol3N+R5ihGYcrPLTno6pAdBA=="],
++
++    "pkce-challenge": ["pkce-challenge@5.0.2", "", {}, "sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA=="],
++
++    "proxy-addr": ["proxy-addr@2.0.8", "", { "dependencies": { "forwarded": "0.2.0", "ipaddr.js": "1.9.1" } }, "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ=="],
++
++    "qs": ["qs@6.17.2", "", { "dependencies": { "es-define-property": "^1.0.1", "side-channel": "^1.1.1" } }, "sha512-bvpC1/FAyCs9N4zOou5SfKHfyzEnDadNuspMmBKFU7enxU6Mx2DMtDhXavBs2G3SC1SpyDhJkOk5InIIMMEksw=="],
++
++    "range-parser": ["range-parser@1.3.0", "", {}, "sha512-hek2mFQpPuI4E1BBKrSto+BU3e3x4xuarsbiwr3+lf7p44juvFMV0XFWQAP3xUyqXA4RrXLIoaSUGbSt056ZMw=="],
++
++    "raw-body": ["raw-body@3.0.2", "", { "dependencies": { "bytes": "~3.1.2", "http-errors": "~2.0.1", "iconv-lite": "~0.7.0", "unpipe": "~1.0.0" } }, "sha512-K5zQjDllxWkf7Z5xJdV0/B0WTNqx6vxG70zJE4N0kBs4LovmEYWJzQGxC9bS9RAKu3bgM40lrd5zoLJ12MQ5BA=="],
++
++    "require-from-string": ["require-from-string@2.0.2", "", {}, "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw=="],
++
++    "router": ["router@2.3.0", "", { "dependencies": { "debug": "^4.4.0", "depd": "^2.0.0", "is-promise": "^4.0.0", "parseurl": "^1.3.3", "path-to-regexp": "^8.0.0" } }, "sha512-bpowRfGjEPe8t9R6fJIzhwmyCGAXwKvxBUsgJm+bJukwdcWmUXbMo7p22w7aYmQBPQTUMNqMV39YX0kMou3z8w=="],
++
++    "safer-buffer": ["safer-buffer@2.1.2", "", {}, "sha512-YZo3K82SD7Riyi0E1EQPojLz7kpepnSQI9IyPbHHg1XXXevb5dJI7tpyN2ADxGcQbHG7vcyRHk0cbwqcQriUtg=="],
++
++    "send": ["send@1.2.1", "", { "dependencies": { "debug": "^4.4.3", "encodeurl": "^2.0.0", "escape-html": "^1.0.3", "etag": "^1.8.1", "fresh": "^2.0.0", "http-errors": "^2.0.1", "mime-types": "^3.0.2", "ms": "^2.1.3", "on-finished": "^2.4.1", "range-parser": "^1.2.1", "statuses": "^2.0.2" } }, "sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ=="],
++
++    "serve-static": ["serve-static@2.2.1", "", { "dependencies": { "encodeurl": "^2.0.0", "escape-html": "^1.0.3", "parseurl": "^1.3.3", "send": "^1.2.0" } }, "sha512-xRXBn0pPqQTVQiC8wyQrKs2MOlX24zQ0POGaj0kultvoOCstBQM5yvOhAVSUwOMjQtTvsPWoNCHfPGwaaQJhTw=="],
++
++    "setprototypeof": ["setprototypeof@1.2.0", "", {}, "sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw=="],
++
++    "shebang-command": ["shebang-command@2.0.0", "", { "dependencies": { "shebang-regex": "^3.0.0" } }, "sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA=="],
++
++    "shebang-regex": ["shebang-regex@3.0.0", "", {}, "sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A=="],
++
++    "side-channel": ["side-channel@1.1.1", "", { "dependencies": { "es-errors": "^1.3.0", "object-inspect": "^1.13.4", "side-channel-list": "^1.0.1", "side-channel-map": "^1.0.1", "side-channel-weakmap": "^1.0.2" } }, "sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ=="],
++
++    "side-channel-list": ["side-channel-list@1.0.1", "", { "dependencies": { "es-errors": "^1.3.0", "object-inspect": "^1.13.4" } }, "sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w=="],
++
++    "side-channel-map": ["side-channel-map@1.0.1", "", { "dependencies": { "call-bound": "^1.0.2", "es-errors": "^1.3.0", "get-intrinsic": "^1.2.5", "object-inspect": "^1.13.3" } }, "sha512-VCjCNfgMsby3tTdo02nbjtM/ewra6jPHmpThenkTYh8pG9ucZ/1P8So4u4FGBek/BjpOVsDCMoLA/iuBKIFXRA=="],
++
++    "side-channel-weakmap": ["side-channel-weakmap@1.0.2", "", { "dependencies": { "call-bound": "^1.0.2", "es-errors": "^1.3.0", "get-intrinsic": "^1.2.5", "object-inspect": "^1.13.3", "side-channel-map": "^1.0.1" } }, "sha512-WPS/HvHQTYnHisLo9McqBHOJk2FkHO/tlpvldyrnem4aeQp4hai3gythswg6p01oSoTl58rcpiFAjF2br2Ak2A=="],
++
++    "sprintf-js": ["sprintf-js@1.1.3", "", {}, "sha512-Oo+0REFV59/rz3gfJNKQiBlwfHaSESl1pcGyABQsnnIfWOFt6JNj5gCog2U6MLZ//IGYD+nA8nI+mTShREReaA=="],
++
++    "statuses": ["statuses@2.0.2", "", {}, "sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw=="],
++
++    "toidentifier": ["toidentifier@1.0.1", "", {}, "sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA=="],
++
++    "type-is": ["type-is@2.1.0", "", { "dependencies": { "content-type": "^2.0.0", "media-typer": "^1.1.0", "mime-types": "^3.0.0" } }, "sha512-faYHw0anBbc/kWF3zFTEnxSFOAGUX9GFbOBthvDdLsIlEoWOFOtS0zgCiQYwIskL9iGXZL3kAXD8OoZ4GmMATA=="],
++
++    "unpipe": ["unpipe@1.0.0", "", {}, "sha512-pjy2bYhSsufwWlKwPc+l3cN7+wuJlK6uz0YdJEOlQDbl6jo/YlPi4mb8agUkVC8BF7V8NuzeyPNqRksA3hztKQ=="],
++
++    "vary": ["vary@1.1.2", "", {}, "sha512-BNGbWLfd0eUPabhkXUVm0j8uuvREyTh5ovRa/dyow/BqAbZJyC+5fU+IzQOzmAKzYqYRAISoRhdQr3eIZ/PXqg=="],
++
++    "which": ["which@2.0.2", "", { "dependencies": { "isexe": "^2.0.0" }, "bin": { "node-which": "./bin/node-which" } }, "sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA=="],
++
++    "wrappy": ["wrappy@1.0.2", "", {}, "sha512-l4Sp/DRseor9wL6EvV2+TuQn63dMkPjZ/sp9XkghTEbV9KlPS1xUsZ3u7/IQO4wxtcFB4bgpQPRcR3QCvezPcQ=="],
++
++    "yaml": ["yaml@1.10.3", "", {}, "sha512-vIYeF1u3CjlhAFekPPAk2h/Kv4T3mAkMox5OymRiJQB0spDP10LHvt+K7G9Ny6NuuMAb25/6n1qyUjAcGNf/AA=="],
++
++    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
++
++    "zod-to-json-schema": ["zod-to-json-schema@3.25.2", "", { "peerDependencies": { "zod": "^3.25.28 || ^4" } }, "sha512-O/PgfnpT1xKSDeQYSCfRI5Gy3hPf91mKVDuYLUHZJMiDFptvP41MSnWofm8dnCm0256ZNfZIM7DSzuSMAFnjHA=="],
++
++    "body-parser/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
++
++    "express/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
++
++    "negotiator/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
++
++    "type-is/content-type": ["content-type@2.1.0", "", {}, "sha512-mj7UPXE0jaqaOsukNZRUEfEi2AcL7C/vwmwcHV0O97eO1E1pxBZuyjlZrx5seTaNBg1U6+o35wpa35Qfcc+7ag=="],
++  }
++}
+diff --git a/planeo/receipts/deps/package.json b/planeo/receipts/deps/package.json
+new file mode 100644
+index 00000000..c5f5c06c
+--- /dev/null
++++ b/planeo/receipts/deps/package.json
+@@ -0,0 +1,8 @@
++{
++  "name": "planeo-receipt-lab",
++  "version": "1.0.0",
++  "private": true,
++  "dependencies": {
++    "@agent-custody/receipts": "0.21.4"
++  }
++}
+diff --git a/planeo/receipts/deps/requirements.txt b/planeo/receipts/deps/requirements.txt
+new file mode 100644
+index 00000000..e47d2607
+--- /dev/null
++++ b/planeo/receipts/deps/requirements.txt
+@@ -0,0 +1,68 @@
++agent-custody==0.21.4 --hash=sha256:36807d3e9b4332c13436189c215eba3fe133b32363f0e745984dda287ad01bab
++cffi==2.1.1 --hash=sha256:baed1e86cc735622097354b9d1281406caf42ff42a886d29faa8e8d1630333be \
++    --hash=sha256:ca82be1a1d406ecfe1d25dc16cb33488e5a16bf4438c9fb590484ea29d92478b \
++    --hash=sha256:5a59cc1c4442bc3d5c703bf720b51138d0bfc173618807c9ee2490a7541dd3d9 \
++    --hash=sha256:194cffa889098ced9976c3fc6340305e43f6303657d298da55366907c05c22d6 \
++    --hash=sha256:c8d2c9fd1f2d16f780d15127abb050d13d1a76c03a4bd87d7e4980e45e511e12 \
++    --hash=sha256:398aff33cee2767e3e781d2554c54bd0dff386bb437581e0d8011fde1a942ec1 \
++    --hash=sha256:3311ed60d36f83378794e1009ac6258bafbf81f7888b4caa7b35a521e3f95813 \
++    --hash=sha256:34e261f78cb6ceaaa36f42f2613f4380d94d9c759a9c73c769ee6e0247364632 \
++    --hash=sha256:c8c69575568085ba0b1b10c0249d779a214aea6f6522e949a0fc9fb0fcb449d0 \
++    --hash=sha256:f81b3b8f3d4e343550fa4baa0e479bba9f2d29ce9c2e9b51d1ce1718d7442fcf \
++    --hash=sha256:68e62fe11f30d5ca8289242866f0a5291402d8529ca2178ab8afc5c9694ae890 \
++    --hash=sha256:c1453022f490d2459a11819d83ad1d586e9ff65a12ac3e705ffebd46d3685dcf \
++    --hash=sha256:9d2055050ea716bd38b7f7f1579c275386646b4894c155a3e2f3cd62ed41b7c6 \
++    --hash=sha256:19ee6127ee34de7d83ce3d371ebc5ed91addbdcc39f9ab15ce4eb35a4e534971 \
++    --hash=sha256:f16c709686a78c727bbbf059f92b0bf41c6fc60deec706d2dc19f529175a6125 \
++    --hash=sha256:a931079504ecc49efed7744c476a5c343a92fabf66dec2db95edb1b2fdc770e2 \
++    --hash=sha256:d28630f5854ab07ab1fd4aba756de52326c82e6be15d414b12793f1975048b54 \
++    --hash=sha256:661c298b4821edebead0c91edd2b00374d67ad7c5a1f7a91d4442633b79d6a72 \
++    --hash=sha256:58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1 \
++    --hash=sha256:b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96 \
++    --hash=sha256:7750c6449dff7864bb9bb27ddfb0267756189201a3afc911d82b3caacd70dfc3 \
++    --hash=sha256:0beceaabe56af686895136a2de78db54ecd8e4046b236b8fd6d6cb61389e9bf2 \
++    --hash=sha256:49cbc70e6542d4ccccb936558d1064a8012541e78f821f955cff24e357776c94 \
++    --hash=sha256:51b31d1c98274844cfd7838ce00bfc27c7423a4dc00fc0772fc3331c2cc90676 \
++    --hash=sha256:fb92203a88b3d3053034db775110081c49d28be6551923805e039924093761e4 \
++    --hash=sha256:2ae64be792b8966f2c69538199728b290e34726562896df1e5dc8ffd8d8188e8 \
++    --hash=sha256:507a24c282e0f42f8ed737cf048572cbf580468da5555764a8331735e9c736b6 \
++    --hash=sha256:aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399 \
++    --hash=sha256:c26608d2222fb1e94487e4a387d85f13eb55d5ed725cb25a0c589ac4ee60e7bc \
++    --hash=sha256:4be96343e422f2dfcd12ab5c9f5aebe03f82f737c6bffeca6830b3875cb44aab \
++    --hash=sha256:937c0052c05a31ca1daf18de3158eed4dbfcb9cc107adbea227728d647be701e \
++    --hash=sha256:363e05fa78e15116c3c32c210ee36884fd6b9afa6d440e47112c3bd511d64cb6
++cryptography==51.0.1 --hash=sha256:bd30acaa76c9f3a0037cb2a9250558bf207b98b9fc97dc1322654986f8a789c2 \
++    --hash=sha256:51cc4746ce08b4c6eb6d923e2951e020f4caf4f42a9859a9e24a6fa9ca448536 \
++    --hash=sha256:aed7bd2c5880af4e8dca50e56433c2f796a024fd6320f6eec904e228fccecae9 \
++    --hash=sha256:ebbced27e4707c8871ba65533b3375a2686592f14a5e928d8006ecce8d548c95 \
++    --hash=sha256:da039a0be9bf0d9f45d9993dc73335791f254049fb0acedf83b8af86d6dd99d4 \
++    --hash=sha256:5aab91224c3816f77309554a2ffa0d00df12c335fee028e17d448678a2bd71c3 \
++    --hash=sha256:17805e0fa1d90997b0841d4091e7f96b333af9ad5807f6dfee3ea2e630f5ed54 \
++    --hash=sha256:890b7fa3558f189b2e23386f4465f43ba1271b94e15b5740b742b29317d4643b \
++    --hash=sha256:7c0ecac00bd3c9701f1c2c81e9c7e7a277522435fac7ae9bbefb89e9fa033679 \
++    --hash=sha256:752469503cefd78c5bf8a3fce5891c33e7a8599ea24975baf3a1625c965b72cc \
++    --hash=sha256:cb527240fde4208f58f70060afe969f8918d44c040b806fea33f61656364fc3e \
++    --hash=sha256:d5de04ef28dd58d97305f2f654da669357e47c60c8f2e4fdb2c5f7dd810e8f91 \
++    --hash=sha256:f5e4a92b9082051e025a19452879fb8007059a6b284830e02761ef01afd6981e \
++    --hash=sha256:cbb33b9310d5e7e6a7d3858f5f28d623086f30cecfa96f6907fa140c777384d7 \
++    --hash=sha256:6751dd8c1aedc60b4fe0bb2cac64cd09aace74025b0d3214c6a958e7ecf724d2 \
++    --hash=sha256:5d2e7fddfe039993a8603acb4f57638a0126705f1f04273325ae8f49cc8941a0 \
++    --hash=sha256:5ed059e81573cec7d19f9e98d64579e80350a4ba02d492d4c3de5a9cfd2a961d \
++    --hash=sha256:9eb8ff98ecf6e3e9e6e8b71bf0c5947d9d78fce1ef1ee4f170448d3b3576d733 \
++    --hash=sha256:3129a043c0e81426c840e6f0c2d7d90a7e316fe7eef4491338f3d78850d94fdc \
++    --hash=sha256:69553d93ce383972bd24714f54eed406a793c6d9e8fe2c0054f9d7d57aa0f43e \
++    --hash=sha256:8a16167d118419d8d0e1a1b9121259f29eed950cb850f09842f917f8e1922e04 \
++    --hash=sha256:2dee44de9454b6530a36f2eb8cc4945c4240b9c5684f6196b19500c5ab647fff \
++    --hash=sha256:1910e35b139d9521455c7883e17b07d11a47ecbf45c75abf31324e27b0987eae \
++    --hash=sha256:b5490f60ed5d4f30ac82248c09ed32fbf9c6db71d1bf71037063e4bbd7fce94f \
++    --hash=sha256:ac0637b46738379d47752aba8beeb081fb5872e185616037a9879d5c3bf9d1cd \
++    --hash=sha256:a9ce87e3b7c2c61e1372b350b2456e8944704f816fb1d9c16e884e783bf013e3 \
++    --hash=sha256:e144bf3a24ddf7aeec2310e9ffb56d55fc690e8a2e6f6c1b4bb6a565acc152ce \
++    --hash=sha256:0555f595f0c11827b2560d7f426cb8e7f149647fea4c51c459145864aca46d4c \
++    --hash=sha256:f6fd4281d300fcdae8e26c8de037ad750eebba51a167199542d3b231992945eb \
++    --hash=sha256:c7c16cd854c7f1108c32deec31d5339cfc776a913b3d6f76fc8a259db11d90d2 \
++    --hash=sha256:d22a62b50dd47cdc029f83a577a3323c93b68a7f739cc2dce48802e39b86f55c \
++    --hash=sha256:113c0b44fd338759c34f3abeb13e702f1eafba3208ab17657a837871ce6be955 \
++    --hash=sha256:1f4ade0139eedcecb3777744c75b200b1886ca5d039f817030f5b6f49fdc40b8
++pycparser==3.12 --hash=sha256:a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e
++rfc8785==0.1.4 --hash=sha256:520d690b448ecf0703691c76e1a34a24ddcd4fc5bc41d589cb7c58ec651bcd48
+diff --git a/planeo/receipts/events.jsonl b/planeo/receipts/events.jsonl
+new file mode 100644
+index 00000000..b223787a
+--- /dev/null
++++ b/planeo/receipts/events.jsonl
+@@ -0,0 +1,4 @@
++{"id":"vote-1","actor":"vote-principal","tool":"search","input":{"ticket":"VOTE-18"},"output":{"references":["V1","V2"]}}
++{"id":"vote-2","actor":"vote-k8s","tool":"kubernetes","input":{"ref":"V1"},"output":{"ready":true,"digest":null}}
++{"id":"vote-3","actor":"vote-github","tool":"github","input":{"ref":"V2"},"output":{"decision":"hold"}}
++{"id":"vote-4","actor":"vote-principal","tool":"deploy","status":"denied","input":{"ref":"V2"},"output":{"reason":"human review pending"}}
+diff --git a/planeo/receipts/gateway.py b/planeo/receipts/gateway.py
+new file mode 100644
+index 00000000..970a176f
+--- /dev/null
++++ b/planeo/receipts/gateway.py
+@@ -0,0 +1,157 @@
++"""Drive the upstream Agent Custody stdio gateway against the existing Friday MCP fixture."""
++import argparse
++import base64
++import hashlib
++import json
++import os
++import select
++import shutil
++import subprocess
++import sys
++from pathlib import Path
++from tempfile import TemporaryDirectory
++
++from agent_custody.verify import Trust, load_public_key, read_log, verify_bundle
++from receipt import Recorder, digest, load, parse, require, save, verify
++
++TEAMS = {"demo-website": ("Vote", "VOTE-18"), "demo-presentation": ("Shop", "SHOP-42")}
++
++
++def exchange(p, method, params, number=None):
++    body = dict(jsonrpc="2.0", method=method, params=params)
++    if number is not None:
++        body["id"] = number
++    print(json.dumps(body), file=p.stdin, flush=True)
++    if number is None:
++        return
++    require(select.select([p.stdout], [], [], 30)[0], f"timeout in {method}")
++    data = parse(p.stdout.readline())
++    require(data.get("id") == number and "result" in data, f"gateway RPC failed in {method}")
++    return data["result"]
++
++
++def probe(friday, crew, output):
++    name, ticket = TEAMS[crew]
++    tool = f"ask_{name}K8s"
++    caller = f"{name}Principal"
++    entry = friday.resolve() / "planeo/remote/mcp.mjs"
++    require(entry.is_file(), "missing Friday bridge")
++    cli = Path(sys.prefix) / "node/node_modules/.bin/agent-custody"
++    output = output.absolute()
++    output.mkdir(mode=0o700)
++    with TemporaryDirectory() as tmp:
++        private = Path(tmp)
++        env = {"HOME": tmp, "PATH": os.environ["PATH"]}
++
++        def configure(*args):
++            subprocess.run([cli, *args], cwd=tmp, stdout=subprocess.DEVNULL, check=True, env=env)
++
++        for signer in ["principal", "gateway"]:
++            configure("keygen", "--dir", tmp, "--name", signer)
++            shutil.copy(private / f"{signer}.pub", output)
++        trust = Trust(issuer=[load_public_key((private / "gateway.pub").read_bytes())],
++                      principal=[load_public_key((private / "principal.pub").read_bytes())])
++        configure("grant", "--key", "principal.key", "--principal", "lab-operator",
++                  "--agent", caller, "--scopes", tool, "--ttl-hours", "1", "--out", "grant.json")
++        policy = (f'permit(principal, action == Action::"{tool}", resource) '
++                  'when { context.args.action == "send" };')
++        (output / "policy.cedar").write_text(policy + "\n")
++        save(private / "gateway.json", {
++            "identity": {"keyFile": "gateway.key"},
++            "upstream": {"command": shutil.which("node"), "args": [str(entry), crew, "stub"]},
++            "grantFile": "grant.json", "trustedPrincipalKeys": ["principal.pub"],
++            "policyFile": str(output / "policy.cedar"),
++            "receiptsDir": str(output / "receipts"), "logFile": str(output / "log.jsonl"),
++        })
++        with subprocess.Popen([cli, "gateway", "--config", "gateway.json"], cwd=tmp, env=env,
++                              stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True) as process:
++            try:
++                exchange(process, "initialize", {"protocolVersion": "2025-11-25", "capabilities": {},
++                         "clientInfo": {"name": "planeo-lab", "version": "1"}}, 1)
++                exchange(process, "notifications/initialized", {})
++                listed = exchange(process, "tools/list", {}, 2)["tools"]
++                require([t["name"] for t in listed] == [tool], "scope did not filter to one tool")
++
++                def call(action, number):
++                    args = {"conversation": "demo", "action": action, "text": "Explain synthetic readiness."}
++                    return exchange(process, "tools/call", {"name": tool, "arguments": args}, number)
++
++                ok = call("send", 3)
++                require(not ok.get("isError") and ticket in json.dumps(ok), "allowed tool failed")
++                require(call("new", 4).get("isError"), "unexpected policy bypass")
++            finally:
++                process.stdin.close()
++                try:
++                    process.wait(timeout=5)
++                except subprocess.TimeoutExpired:
++                    process.terminate()
++
++    return inspect(crew, output, trust)
++
++
++def inspect(crew, output, trust=None):
++    name, ticket = TEAMS[crew]
++    caller, tool = f"{name}Principal", f"ask_{name}K8s"
++    pub = {key: (output / f"{key}.pub").read_bytes() for key in ("gateway", "principal")}
++    if trust is None:
++        # In offline mode these keys are candidates only. Require the externally pinned chain below.
++        trust = Trust(issuer=[load_public_key(pub["gateway"])], principal=[load_public_key(pub["principal"])])
++    policy_hash = hashlib.sha256((output / "policy.cedar").read_bytes()).hexdigest()
++    log = read_log(output / "log.jsonl")
++    require(len(log) == 2, "expected two gateway entries")
++    ordered = {}
++
++    outcomes = []
++    for path in (output / "receipts").glob("*.json"):
++        bundle = load(path)
++        report = verify_bundle(bundle, trust, log=log)
++        require(report.ok, f"gateway proof failed {report.failing}")
++        pred = parse(base64.b64decode(bundle["envelope"]["payload"]))["predicate"]
++        require(pred["agent"]["id"] == caller and pred["tool"]["name"] == tool, "unexpected identity")
++        require(pred["agent"]["provenance"] == "attested"
++                and pred["principal"]["provenance"] == "attested"
++                and pred["execution"]["provenance"] == "observed", "unexpected evidence class")
++        status = pred["execution"]["status"]
++        expected = "allow" if status == "executed" else "deny"
++        require(pred["policy"]["decision"] == expected and not pred["policy"]["errors"],
++                "unexpected policy result")
++        require(pred["policy"]["policyDigest"] == policy_hash, "unexpected policy")
++        require(pred["principal"]["id"] == "lab-operator", "unexpected operator")
++        outcomes.append(status)
++        leaf = bundle["inclusion"]["leafIndex"]
++        ordered[leaf] = {
++            "id": pred["receiptId"], "actor": caller, "status": status, "tool": tool,
++            "input": pred["request"]["args"], "output": pred["execution"],
++            "ticket": ticket, "observed_at": pred["timestamp"], "custody_bundle_sha256": digest(bundle),
++            "key_fingerprints": {k: hashlib.sha256(v).hexdigest() for k, v in pub.items()},
++        }
++    require(sorted(outcomes) == ["denied", "executed"], f"unexpected outcomes {outcomes}")
++    require(ordered[0]["status"] == "executed" and ordered[1]["status"] == "denied", "order mismatch")
++    return [ordered[0], ordered[1]]
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--friday", type=Path, help="Trusted location of the Friday fixture")
++    modes = parser.add_mutually_exclusive_group()
++    modes.add_argument("--seal", type=Path, help="Also seal the observed receipts, creating an external trust file")
++    modes.add_argument("--check", type=Path, help="Offline verification using the pinned external trust file")
++    parser.add_argument("--crew", choices=TEAMS, required=True)
++    parser.add_argument("--out", type=Path, required=True)
++    args = parser.parse_args()
++    chain = args.out / "chain"
++    if args.check:
++        require(not args.check.resolve().is_relative_to(args.out.resolve()), "trust must be external")
++        print(verify(chain, args.check, inspect(args.crew, args.out)))
++    else:
++        require(args.friday, "supply the trusted Friday fixture")
++        if args.seal:
++            require(not args.seal.resolve().is_relative_to(args.out.resolve()), "trust must be external")
++        rows = probe(args.friday, args.crew, args.out)
++        print(f"PASS {args.crew} only exposes {rows[0]['tool']}. Verified executed and denied receipts.")
++        if args.seal:
++            with Recorder("openexecution", chain, args.seal) as recorder:
++                for row in rows:
++                    recorder.append(row)
++            print(verify(chain, args.seal, rows))
+diff --git a/planeo/receipts/install.sh b/planeo/receipts/install.sh
+new file mode 100644
+index 00000000..48a1f8d8
+--- /dev/null
++++ b/planeo/receipts/install.sh
+@@ -0,0 +1,38 @@
++#!/usr/bin/env bash
++# Install experiment dependencies in a fresh private directory outside the checkout.
++set -euo pipefail
++umask 077
++dest="${1:?supply a new absolute directory for the receipt experiment}"
++[[ "$dest" == /* && ! -e "$dest" && ! -L "$dest" ]] || { echo "Expected a new absolute directory" >&2; exit 1; }
++src="$(cd "$(dirname "$0")" && pwd)"
++command -v bun >/dev/null
++node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'
++python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'
++mkdir -m 700 "$dest"
++python3 -m venv "$dest"
++"$dest/bin/python" -I -m pip install --only-binary=:all: --require-hashes -r "$src/deps/requirements.txt"
++# Upstream only ships the verifier in source. Fetch two pinned files without running setup.py.
++"$dest/bin/python" -I - <<'PY'
++from hashlib import sha256
++from pathlib import Path
++from sysconfig import get_path
++from urllib.request import urlopen
++
++pin = "4bcb061b2eb916920cdf9e3c702916746537f7a9"
++base = f"https://raw.githubusercontent.com/Open-Execution/openexecution-provenance-spec/{pin}/sdk/python/openexecution_verify"
++target = Path(get_path("purelib")) / "openexecution_verify"
++target.mkdir()
++for name, digest in {
++    "__init__.py": "4d99dc69390c15ed826c76089e3023e8c017e633af501f8edd6980e7825c4002",
++    "verify.py": "b57b343c96282c1bb36500ee3cb00c36d3d664cdc1608c4acbb8c29d9348d884",
++}.items():
++    with urlopen(f"{base}/{name}", timeout=45) as r:
++        data = r.read(100_000)
++    if sha256(data).hexdigest() != digest:
++        raise SystemExit("OpenExecution source checksum mismatch")
++    (target / name).write_bytes(data)
++PY
++mkdir "$dest/node"
++cp "$src/deps/package.json" "$src/deps/bun.lock" "$dest/node/"
++(cd "$dest/node" && bun install --ignore-scripts --frozen-lockfile)
++echo "Ready. Run $dest/bin/python $src/receipt.py --help"
+diff --git a/planeo/receipts/receipt.py b/planeo/receipts/receipt.py
+new file mode 100644
+index 00000000..6310a429
+--- /dev/null
++++ b/planeo/receipts/receipt.py
+@@ -0,0 +1,304 @@
++"""Offline experiment using Agent Custody receipts and OpenExecution manual chains."""
++
++import argparse
++import base64
++import hashlib
++import json
++import os
++import subprocess
++import sys
++from contextlib import ExitStack
++from datetime import datetime, timezone
++from pathlib import Path
++from tempfile import TemporaryDirectory
++from threading import Lock
++from uuid import UUID, uuid4
++
++import rfc8785
++from agent_custody.verify import Trust, load_public_key, read_log, verify_bundle
++from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
++from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
++from openexecution_verify import OpenExecutionVerifier
++
++MODES = ("custody", "openexecution", "combined")
++PROFILE = "planeo-lab/1"
++OE = OpenExecutionVerifier()
++
++
++def require(condition, reason):
++    if not condition:
++        raise ValueError(reason)
++
++
++def unique(pairs):
++    data = dict(pairs)
++    require(len(data) == len(pairs), "duplicate JSON key")
++    return data
++
++
++def parse(text):
++    return json.loads(text, object_pairs_hook=unique)
++
++
++def load(path):
++    require(not path.is_symlink() and path.is_file(), "missing or indirect file")
++    return parse(path.read_bytes())
++
++
++def save(path, value):
++    with path.open("xb") as f:
++        f.write(rfc8785.dumps(value) + b"\n")
++
++
++def digest(value):
++    return hashlib.sha256(rfc8785.dumps(value)).hexdigest()
++
++
++def now():
++    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
++
++
++def commit(event, run, seq):
++    require(isinstance(event, dict), "expected one object per event")
++    fields = {"id": event["id"], "actor": event["actor"], "tool": event.get("tool", "crew.step")}
++    for label in fields.values():
++        require(isinstance(label, str) and label.strip() and label.isprintable()
++                and len(label) <= 160, "invalid public label")
++    status = event.get("status", "executed")
++    if status == "ok":
++        status = "executed"
++    require(status in ("executed", "failed", "denied", "error"), "unknown status")
++    return dict(fields, run=run, seq=seq, status=status, profile=PROFILE,
++                input_sha256=digest(event["input"]), output_sha256=digest(event["output"]),
++                event_sha256=digest(event))
++
++
++def chain_event(entry, previous):
++    claim = entry["claim"]
++    attributes = dict(seq=claim["seq"], actor_id=claim["actor"], payload=entry, prev_hash=previous,
++                      event_type="tool_completed" if claim["status"] == "executed" else "tool_failed")
++    event_hash = digest(dict(attributes, timestamp=entry["at"]))
++    return dict(attributes, created_at=entry["at"], event_hash=event_hash)
++
++
++def certificate(run, events, resolved):
++    summaries = [dict(seq=e["seq"], event_type=e["event_type"], actor_id=e["actor_id"],
++                      sentiment="positive" if e["event_type"] == "tool_completed" else "negative")
++                 for e in events]
++    return dict(version="1.0", chain_id=run, chain_type="manual", origin_type="manual",
++                origin_id=run, artifact_type="execution_evidence", artifact_ref=run,
++                artifact_title="Planeo claimed execution log", event_count=len(events),
++                chain_hash=OE.compute_chain_hash([e["event_hash"] for e in events]), events=summaries,
++                chain_created_at=events[0]["created_at"], chain_resolved_at=resolved, issued_at=resolved)
++
++
++def custody_command(out, scratch):
++    return ["node", str(Path(__file__).with_name("custody.mjs")), sys.prefix, str(out), scratch]
++
++
++def verify_custody(out, anchor, rows):
++    trust = Trust(issuer=[load_public_key(anchor["custody"])])
++    root = out / "receipts"
++    require(root.is_dir() and not root.is_symlink(), "missing receipts")
++    names = {p.name for p in root.iterdir()}
++    log_file = out / "log.jsonl"
++    require(log_file.is_file() and not log_file.is_symlink(), "missing log")
++    log = read_log(str(log_file))
++    require(len(names) == len(rows) == len(log), "receipt or log count mismatch")
++    for i, row in enumerate(rows):
++        rid = row["receipt"]
++        require(str(UUID(rid)) == rid and rid + ".json" in names, "unknown receipt")
++        bundle = load(root / (rid + ".json"))
++        require(set(bundle) == {"envelope", "treeHead", "inclusion"}, "unexpected receipt structure")
++        report = verify_bundle(bundle, trust, log=log)
++        require(report.ok, f"Agent Custody verification failed at {i + 1}")
++        p = parse(base64.b64decode(bundle["envelope"]["payload"], validate=True))["predicate"]
++        claim = row["claim"]
++        require(bundle["inclusion"]["leafIndex"] == i and bundle["inclusion"]["treeSize"] == i + 1,
++                "receipt order mismatch")
++        require(p["receiptId"] == rid and p["agent"]["id"] == claim["actor"]
++                and p["tool"]["name"] == claim["tool"] and p["session"]["id"] == anchor["run"]
++                and p["session"]["toolUseId"] == claim["id"], "receipt identity mismatch")
++        require(p["execution"]["status"] == claim["status"] and
++                digest(p["request"]["args"]) == digest(claim), "receipt content mismatch")
++        if claim["status"] in ("executed", "failed"):
++            require(p["execution"]["result"] == {"sha256": claim["output_sha256"]},
++                    "output commitment mismatch")
++        require(row == dict(claim=claim, at=p["timestamp"], receipt=rid, receipt_sha256=digest(bundle)),
++                "receipt reference mismatch")
++
++
++def verify_oe(out, anchor, rows):
++    bundle = load(out / "openexecution.json")
++    require(bundle["public_key"] == anchor["openexecution"], "certificate key mismatch")
++    require(set(bundle) == {"certificate", "certificate_signature", "chain", "public_key"},
++            "unexpected certificate fields")
++    events = []
++    for row in rows:
++        previous = events[-1]["event_hash"] if events else "0" * 64
++        events.append(chain_event(row, previous))
++    expected = certificate(anchor["run"], events, bundle["certificate"]["issued_at"])
++    require(bundle["chain"] == {"events": events, "hash_algorithm": "sha256",
++                                "signature_algorithm": "ed25519"}, "chain event mismatch")
++    require(bundle["certificate"] == expected, "certificate summaries or final digest mismatch")
++    require(OE.verify_bundle(bundle)["valid"], "OpenExecution SDK verification failed")
++
++
++def verify(bundle, trust, events=None):
++    out, trust = Path(bundle), Path(trust)
++    require(not trust.resolve().is_relative_to(out.resolve()), "trust must be external")
++    anchor = load(trust)
++    mode = anchor["mode"]
++    require(mode in MODES and anchor["profile"] == PROFILE, "unknown trust profile")
++    rows = load(out / "index.json")
++    require(isinstance(rows, list) and len(rows) == anchor["count"] > 0, "wrong event count")
++    expected = {"index.json"}
++    if mode != "openexecution":
++        expected.update(["log.jsonl", "receipts"])
++        verify_custody(out, anchor, rows)
++    if mode != "custody":
++        expected.add("openexecution.json")
++        verify_oe(out, anchor, rows)
++    require({p.name for p in out.iterdir()} == expected, "unexpected bundle file")
++    seen = set()
++    if events is not None:
++        events = list(events)
++        require(len(events) == len(rows), "source count mismatch")
++    for seq, row in enumerate(rows, 1):
++        claim = row["claim"]
++        require(claim["profile"] == PROFILE and claim["run"] == anchor["run"]
++                and claim["seq"] == seq and claim["id"] not in seen, "unexpected sequence or run")
++        seen.add(claim["id"])
++        if events is not None:
++            require(digest(claim) == digest(commit(events[seq - 1], anchor["run"], seq)),
++                    f"source differs at event {seq}")
++    return {"verified": True, "mode": mode, "count": len(rows), "run": anchor["run"],
++            "source_compared": events is not None}
++
++
++class Recorder:
++    """An error must end the run. Only a successful context exit finalizes a trust file."""
++
++    def __init__(self, mode, out, trust):
++        require(mode in MODES, "unknown mode")
++        self.out, self.trust = Path(out).absolute(), Path(trust).absolute()
++        self.anchor = dict(run=str(uuid4()), profile=PROFILE, mode=mode)
++        self.custody = None
++        self.key = None
++        self.rows, self.ids = [], set()
++        self.lock, self.stack = Lock(), ExitStack()
++        self.active = False
++
++    def __enter__(self):
++        require(not self.trust.resolve().is_relative_to(self.out.resolve()), "trust must be external")
++        require(not self.trust.exists() and not self.trust.is_symlink(), "choose a new trust file")
++        require(self.trust.parent.is_dir(), "create the external trust directory first")
++        self.out.mkdir(mode=0o700)
++        try:
++            if self.anchor["mode"] != "openexecution":
++                scratch = self.stack.enter_context(TemporaryDirectory())
++                self.custody = subprocess.Popen(
++                    custody_command(self.out, scratch), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
++                    env={"PATH": os.environ["PATH"], "HOME": scratch}, text=True, encoding="utf-8")
++                self.stack.callback(self.close_custody)
++                self.anchor["custody"] = parse(self.custody.stdout.readline())["public_key"]
++            if self.anchor["mode"] != "custody":
++                self.key = Ed25519PrivateKey.generate()
++                self.anchor["openexecution"] = self.key.public_key().public_bytes(
++                    Encoding.PEM, PublicFormat.SubjectPublicKeyInfo).decode()
++            self.active = True
++            return self
++        except BaseException:
++            self.stack.close()
++            raise
++
++    def close_custody(self):
++        with self.custody as p:
++            p.stdin.close()
++            require(p.wait() == 0, "Agent Custody signer stopped with an error")
++
++    def append(self, event):
++        with self.lock:
++            require(self.active, "recorder inactive")
++            self.active = False
++            claim = commit(event, self.anchor["run"], len(self.rows) + 1)
++            require(claim["id"] not in self.ids, "duplicate event id")
++            self.ids.add(claim["id"])
++            row = dict(claim=claim, at=now())
++            if self.custody:
++                print(json.dumps(claim), file=self.custody.stdin, flush=True)
++                rid = parse(self.custody.stdout.readline())["receipt"]
++                require(str(UUID(rid)) == rid, "invalid receipt id")
++                bundle = load(self.out / "receipts" / (rid + ".json"))
++                predicate = parse(base64.b64decode(bundle["envelope"]["payload"]))["predicate"]
++                require(digest(predicate["request"]["args"]) == digest(claim), "signer returned wrong event")
++                row.update(receipt=rid, receipt_sha256=digest(bundle), at=predicate["timestamp"])
++            self.rows.append(row)
++            self.active = True
++            return dict(seq=claim["seq"], receipt=row.get("receipt"))
++
++    def __exit__(self, kind, value, tb):
++        with self.lock:
++            self.stack.close()
++            if kind is not None:
++                self.active = False
++                return
++            require(self.active and self.rows, "empty or failed run")
++            self.active = False
++            save(self.out / "index.json", self.rows)
++            if self.key:
++                events = []
++                for row in self.rows:
++                    events.append(chain_event(row, events[-1]["event_hash"] if events else "0" * 64))
++                cert = certificate(self.anchor["run"], events, now())
++                signature = self.key.sign(rfc8785.dumps(cert)).hex()
++                self.key = None
++                save(self.out / "openexecution.json", {
++                    "certificate": cert, "certificate_signature": signature,
++                    "public_key": self.anchor["openexecution"],
++                    "chain": {"hash_algorithm": "sha256", "signature_algorithm": "ed25519", "events": events}})
++            self.anchor["count"] = len(self.rows)
++            with TemporaryDirectory(dir=self.trust.parent) as scratch:
++                candidate = Path(scratch) / "trust.json"
++                save(candidate, self.anchor)
++                verify(self.out, candidate)
++                os.link(candidate, self.trust)
++
++
++def event_rows(name):
++    if name == "-":
++        for line in sys.stdin:
++            yield parse(line)
++    else:
++        with open(name, encoding="utf-8") as f:
++            for line in f:
++                yield parse(line)
++
++
++def main():
++    parser = argparse.ArgumentParser(description=__doc__)
++    commands = parser.add_subparsers(dest="op", required=True)
++    start = commands.add_parser("record")
++    start.add_argument("--mode", choices=MODES, required=True)
++    start.add_argument("--out", required=True)
++    start.add_argument("--events", required=True, help="JSONL file or - for stdin")
++    check = commands.add_parser("verify")
++    check.add_argument("--bundle", required=True)
++    check.add_argument("--events", help="Compare each commitment to the source JSONL")
++    for cmd in (start, check):
++        cmd.add_argument("--trust", required=True)
++    args = parser.parse_args()
++    if args.op == "record":
++        with Recorder(args.mode, args.out, args.trust) as recorder:
++            for event in event_rows(args.events):
++                print(json.dumps(recorder.append(event)), flush=True)
++    else:
++        print(json.dumps(verify(args.bundle, args.trust, event_rows(args.events) if args.events else None)))
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    try:
++        main()
++    except Exception as exc:
++        sys.exit(f"Receipt operation failed ({type(exc).__name__}): {exc}")
+diff --git a/planeo/receipts/test_receipts.py b/planeo/receipts/test_receipts.py
+new file mode 100644
+index 00000000..28105bdc
+--- /dev/null
++++ b/planeo/receipts/test_receipts.py
+@@ -0,0 +1,147 @@
++"""Local contract checks using real Agent Custody and OpenExecution verifiers."""
++
++import base64
++import json
++import os
++import subprocess
++import tempfile
++import unittest
++from copy import deepcopy
++from pathlib import Path
++from unittest.mock import patch
++
++from agent_custody.verify import Trust, load_public_key, read_log, verify_bundle
++
++from receipt import MODES, Recorder, custody_command, event_rows, load, parse, verify
++
++
++EVENTS = list(event_rows(Path(__file__).with_name("events.jsonl")))
++
++
++class Evidence(unittest.TestCase):
++    def setUp(self):
++        temp = tempfile.TemporaryDirectory()
++        self.addCleanup(temp.cleanup)
++        self.tmp = Path(temp.name)
++        self.out, self.trust = self.tmp / "run", self.tmp / "monitor.json"
++
++    def issue(self, mode="combined", events=EVENTS):
++        with Recorder(mode, self.out, self.trust) as recorder:
++            for event in events:
++                ack = recorder.append(event)
++                if mode != "openexecution":
++                    self.assertTrue((self.out / "receipts" / (ack["receipt"] + ".json")).is_file())
++                self.assertFalse(self.trust.exists())
++
++    def test_modes(self):
++        for mode in MODES:
++            with self.subTest(mode=mode):
++                self.out, self.trust = self.tmp / mode, self.tmp / (mode + ".json")
++                self.issue(mode)
++                report = verify(self.out, self.trust, EVENTS)
++                self.assertTrue(report["source_compared"])
++                self.assertEqual(report["count"], 4)
++                self.assertEqual(report["mode"], mode)
++                self.assertEqual((self.out / "openexecution.json").exists(), mode != "custody")
++                self.assertEqual((self.out / "receipts").is_dir(), mode != "openexecution")
++
++    def test_commitments(self):
++        original = [dict(EVENTS[0], private_metadata="DO_NOT_STORE", input="RAW_INPUT",
++                         output="RAW_OUTPUT", status="error"), dict(EVENTS[1], status="failed")]
++        self.issue(events=original)
++        self.assertTrue(verify(self.out, self.trust, original)["verified"])
++        for f in self.out.rglob("*"):
++            if f.is_file():
++                self.assertNotRegex(f.read_text(), r"RAW_INPUT|RAW_OUTPUT|DO_NOT_STORE|PRIVATE KEY")
++        for field in ("input", "output", "actor", "tool", "private_metadata", "status"):
++            changed = deepcopy(original)
++            changed[0][field] = "failed"
++            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "source differs"):
++                verify(self.out, self.trust, changed)
++
++    def test_anchor_substitution_or_truncation(self):
++        self.issue()
++        original = load(self.trust)
++        for bad in [{"run": "other"}, {"count": 3}, {"mode": "custody"},
++                    {"openexecution": original["custody"]}, {"custody": original["openexecution"]}]:
++            with self.subTest(change=list(bad)), self.assertRaises(ValueError):
++                self.trust.write_text(json.dumps(original | bad))
++                verify(self.out, self.trust)
++        self.trust.write_text(json.dumps(original))
++        rows = load(self.out / "index.json")
++        for changed in (rows[:-1], rows[::-1], rows[:1] * len(rows)):
++            (self.out / "index.json").write_text(json.dumps(changed))
++            with self.assertRaises(ValueError):
++                verify(self.out, self.trust)
++
++    def test_oe_certificate_signature(self):
++        self.issue("openexecution")
++        path = self.out / "openexecution.json"
++        data = load(path)
++        data["certificate_signature"] = "00" * 64
++        path.write_text(json.dumps(data))
++        with self.assertRaisesRegex(ValueError, "OpenExecution SDK"):
++            verify(self.out, self.trust)
++
++    def test_custody_dsse_signature(self):
++        self.issue("custody")
++        receipt = next((self.out / "receipts").glob("*.json"))
++        data = load(receipt)
++        data["envelope"]["signatures"][0]["sig"] = base64.b64encode(bytes(64)).decode()
++        receipt.write_text(json.dumps(data))
++        with self.assertRaisesRegex(ValueError, "Agent Custody"):
++            verify(self.out, self.trust)
++
++    def test_custody_log(self):
++        self.issue("custody")
++        path = self.out / "log.jsonl"
++        path.write_text("".join(reversed(path.read_text().splitlines(keepends=True))))
++        with self.assertRaisesRegex(ValueError, "Agent Custody"):
++            verify(self.out, self.trust)
++
++    def test_combined_cross_binding(self):
++        self.issue()
++        path = self.out / "openexecution.json"
++        data = load(path)
++        data["chain"]["events"][0]["payload"]["receipt_sha256"] = "0" * 64
++        path.write_text(json.dumps(data))
++        with self.assertRaisesRegex(ValueError, "chain event mismatch"):
++            verify(self.out, self.trust)
++
++    def test_no_trust_after_ambiguous_or_partial_input(self):
++        with self.assertRaises(ValueError):
++            parse('{"input":"first","input":"second"}')
++        with self.assertRaisesRegex(ValueError, "duplicate event"):
++            self.issue(events=[EVENTS[0], EVENTS[0]])
++        self.assertFalse(self.trust.exists())
++
++    def test_no_trust_after_runner_failure(self):
++        with self.assertRaisesRegex(RuntimeError, "interrupted"):
++            with Recorder("combined", self.out, self.trust) as signer:
++                signer.append(EVENTS[0])
++                raise RuntimeError("interrupted")
++        self.assertFalse(self.trust.exists())
++
++    def test_no_trust_after_signer_failure(self):
++        with patch("receipt.subprocess.Popen", side_effect=OSError("offline")):
++            with self.assertRaises(OSError):
++                self.issue()
++        self.assertFalse(self.trust.exists())
++
++    def test_cedar_gate(self):
++        self.out.mkdir()
++        out = subprocess.check_output([*custody_command(self.out, str(self.tmp)), "policy"],
++                                      env={"HOME": str(self.tmp), "PATH": os.environ["PATH"]}, text=True)
++        public, report = map(parse, out.splitlines())
++        self.assertEqual(report, {"calls": 1, "result": {"calls": 1}, "denied": True})
++        trust = Trust(issuer=[load_public_key(public["public_key"])])
++        log = read_log(self.out / "log.jsonl")
++        receipts = list((self.out / "receipts").glob("*.json"))
++        self.assertEqual(len(receipts), 2)
++        for path in receipts:
++            proof = verify_bundle(load(path), trust, log=log)
++            self.assertTrue(proof.ok, proof.failing)
++
++
++if __name__ == "__main__":
++    unittest.main()

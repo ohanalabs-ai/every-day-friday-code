@@ -1,0 +1,33 @@
+=== RUN   TestPlaneoDesk
+    planeo_desktop_test.go:59: rendered 01-board vote-principal
+    planeo_desktop_test.go:67: rendered 02-owner vote-k8s
+    planeo_desktop_test.go:70: rendered 03-confirm vote-k8s
+    planeo_desktop_test.go:75: rendered 04-shell vote-k8s
+    planeo_desktop_test.go:80: rendered 05-legion vote-k8s
+    planeo_desktop_test.go:92: rendered 06-plan vote-k8s
+    planeo_desktop_test.go:95: rendered 07-human vote-k8s
+    planeo_desktop_test.go:97: rendered 08-workspaces vote-k8s
+    planeo_desktop_test.go:103: rendered 09-memory vote-k8s
+    planeo_desktop_test.go:105: rendered 10-okf vote-k8s
+    planeo_desktop_test.go:107: rendered 11-graph vote-k8s
+    planeo_desktop_test.go:109: rendered 12-security vote-k8s
+    planeo_desktop_test.go:111: rendered 13-migration vote-k8s
+    planeo_desktop_test.go:113: rendered 14-impact vote-k8s
+    planeo_desktop_test.go:115: rendered 15-receipts vote-k8s
+    planeo_desktop_test.go:117: rendered 16-tools vote-k8s
+    planeo_desktop_test.go:119: rendered 17-routes vote-k8s
+    planeo_desktop_test.go:121: rendered 18-voice vote-k8s
+    planeo_desktop_test.go:124: rendered 19-video vote-k8s
+    planeo_desktop_test.go:126: rendered 20-cto org-cto
+    planeo_desktop_test.go:129: rendered 21-boutique shop-principal
+    planeo_desktop_test.go:144: rendered 22-boutique-plan shop-principal
+--- PASS: TestPlaneoDesk (3.50s)
+=== RUN   TestPlaneoScope
+--- PASS: TestPlaneoScope (0.00s)
+=== RUN   TestPlaneoMeeting
+--- PASS: TestPlaneoMeeting (0.00s)
+=== RUN   TestPlaneoOnboarding
+    planeo_desktop_test.go:187: requires two unauthenticated disposable agent sessions
+--- SKIP: TestPlaneoOnboarding (0.00s)
+PASS
+ok  	github.com/yetone/alma/desktop-native/internal/app	3.557s

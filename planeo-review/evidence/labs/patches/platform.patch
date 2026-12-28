@@ -1,0 +1,748 @@
+diff --git a/planeo/platform/PROVIDERS.md b/planeo/platform/PROVIDERS.md
+new file mode 100644
+index 00000000..8e8c07e0
+--- /dev/null
++++ b/planeo/platform/PROVIDERS.md
+@@ -0,0 +1,123 @@
++# Model routes and workstation identity
++
++## Isolated preflight
++
++Follow [the native pilot prerequisites](README.md). Use a clean partner OS account with no production logins, SSH agent, cloud variables, project hooks or package credentials. Compozy profiles share the OS login. Use one disposable root per route pair. The same provider overlay applies to both profiles and to the CTO's Codex process. Use separate machines or delegated gateway identities for real boundaries.
++
++Review the npm packages and their transitive dependencies before execution. The commands below pin the two top-level adapters. Retain the generated lockfile in the trusted build environment and use `npm ci --ignore-scripts` for repeats.
++
++```bash
++umask 077
++export ACP="$HOME/.local/planeo-acp"
++mkdir -p "$ACP"
++(cd "$ACP" && npm install --ignore-scripts --save-exact @agentclientprotocol/claude-agent-acp@0.120.1 @agentclientprotocol/codex-acp@2.18.0)
++export ADAPTERS="$ACP/node_modules/.bin"
++python3 planeo/platform/adapters.py "$ADAPTERS"
++```
++
++Both actual ACP v1 handshakes passed in isolated temporary homes with Node 24.22.3. Codex advertised `api-key` and `chat-gpt`. Claude returned an empty method list for this initialize request. It still uses the Claude Agent SDK. The probe sends no prompt, requests no account login and reads no operator configuration files. Only run vetted packages. An isolated HOME cannot protect the rest of the machine.
++
++## Select a pair
++
++Start a new PR 1 native pilot and stop it before adding model configuration. The following example selects direct Claude Code and direct Codex. To choose a different route, prepare the prerequisites below and add the matching flags to `provider_config.py`. Do this once per fresh pilot. Keep all `LAB_*` variables available before each start.
++
++```bash
++export NATIVE="$HOME/.planeo-provider-one"
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" init --native --port 43912
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" stop
++python3 planeo/platform/provider_config.py --bin "$ADAPTERS" > "$NATIVE/routes.toml"
++cat "$NATIVE/routes.toml" >> "$NATIVE/runtime/config.toml"
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" cli config validate --json
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" start
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" reopen
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" cli provider inspect claude --profile demo-website
++python3 "$PILOT/planeo/setup.py" --root "$NATIVE" cli provider inspect codex --profile demo-presentation
++```
++
++On **http://127.0.0.1:43912/** select the desired profile. Start a **fresh** session on a new worktree from Agents after changing providers. Existing sessions retain earlier selections. Verify the effective adapter, account, deployment, region and billing identity with one approved synthetic question and the provider's independent activity evidence. Stop on any mismatch. A generated model label does not verify routing. Keep the session terminal free of credentials. Native `session_env` declarations can also reach integrated terminal commands.
++
++## Account choices
++
++- **Direct.** Sign into the installed official Claude Code CLI and Codex CLI with the intended operator accounts, using `claude auth login` and `codex login`. Verify locally with `claude auth status` and `codex login status`. Do not copy a ChatGPT browser session or export refresh tokens. An interactive `claude --settings FILE` command is not an ACP server. The reviewed Claude ACP adapter accepts `CLAUDE_CONFIG_DIR` and reads user, project and local settings. It does not establish a dedicated per-session credential-file selector. Only use trusted projects.
++- **Claude on Bedrock.** Use `--claude bedrock --claude-model "$APPROVED_MODEL"` with the AWS steps below. The adapter selects Bedrock through an environment switch. Confirm that your model ID or inference profile is available in the selected region.
++- **Claude on Vertex.** Use `--claude vertex --claude-model "$APPROVED_MODEL"` with the GCP steps below. Never set both Bedrock and Vertex switches. The reviewed route function checks for a nonempty value, including the string `0`. Use an unset variable for the inactive switch.
++- **Codex on Bedrock.** For an approved Codex release with the Amazon Bedrock provider, prepare the AWS environment and a new private `LAB_CODEX_HOME` directory. Set `LAB_MODEL_PROVIDER=amazon-bedrock` and select `--codex bedrock --codex-model "$APPROVED_MODEL"`. Check adapter and endpoint support for that exact model before any paid turn. This route is a configuration experiment.
++- **Azure or local Ollama.** Follow the isolated Codex provider examples below.
++- **Gemini and Antigravity.** In a separate native pilot use Compozy's Agents view to create a new role using the built-in `gemini` or `agy` provider and approved `gemini --acp` or `agy acp` binary. Follow that provider's own sign-in instructions. Neither the GCP project nor ADC guarantees an Antigravity entitlement. No automated credentials or support for a custom Azure Claude route is claimed.
++
++## Alohomora
++
++Reviewed [ohanalabs-ai/alohomora at cdc6bffe](https://github.com/ohanalabs-ai/alohomora/tree/cdc6bffe31248e1701780f8c0e60cc7dba84760f/alohomora). Use the reviewed fork in a separate trusted environment. Use approved, nonproduction sections in `~/.alohomora/config.ini`. Replace all sample labels with partner-specific sandbox names. No credentials are needed for the default fixture test.
++
++**AWS.** [keys.py](https://github.com/ohanalabs-ai/alohomora/blob/cdc6bffe31248e1701780f8c0e60cc7dba84760f/alohomora/keys.py) writes STS fields and expiration under the configured destination profile in `~/.aws/credentials`. The Alohomora section and output profile can differ. The writer can rewrite the credentials file. Use a disposable OS account, `umask 077` and private file permissions. Keep any long-term source profile separate from the session destination.
++
++```bash
++umask 077
++alohomora --alohomora-profile partner-sandbox
++export LAB_AWS_PROFILE=partner-sandbox-session
++export LAB_AWS_REGION=us-west-2
++aws sts get-caller-identity --profile "$LAB_AWS_PROFILE"
++export LAB_CLAUDE_CONFIG_DIR="$HOME/.claude-bedrock-lab"
++mkdir -p -m 700 "$LAB_CLAUDE_CONFIG_DIR"
++export LAB_CLAUDE_CODE_USE_BEDROCK=1
++```
++
++Complete MFA only in the approved login flow. Check the returned identity privately. Use the output profile, never temporary AWS keys, in configuration. Refresh on expiry. The generated config passes `LAB_AWS_PROFILE` as `AWS_PROFILE` and similarly for the region and other switches.
++
++**Google.** Alohomora runs `gcloud auth login --configuration … --update-adc`. It checks account/domain and credential freshness when configured, then selects project and quota project. The login itself can already have changed local ADC if the identity check fails. Do not proceed after a mismatch. A quota-project warning can remain despite successful login.
++
++```bash
++alohomora gcp login partner --dry-run
++alohomora gcp login partner
++export LAB_GOOGLE_APPLICATION_CREDENTIALS="$HOME/.config/gcloud/application_default_credentials.json"
++export LAB_CLAUDE_CONFIG_DIR="$HOME/.claude-vertex-lab"
++mkdir -p -m 700 "$LAB_CLAUDE_CONFIG_DIR"
++export LAB_CLAUDE_CODE_USE_VERTEX=1
++export LAB_ANTHROPIC_VERTEX_PROJECT_ID=partner-sandbox
++export LAB_CLOUD_ML_REGION=us-east5
++```
++
++Confirm the actual ADC path from your own login. For an approved sandbox GKE check run `alohomora k8s --gke partner-sandbox`. The default file is `~/.local/state/planeo/ops/kube/partner-sandbox.yaml`. Verify its mode is 0600. The exec plugin obtains credentials dynamically. Do not distribute it to the agents. Use a read-only gateway identity. Local kind runs use their own kubeconfig and never need this step.
++
++## Azure and local providers for Codex
++
++Set `LAB_CODEX_HOME` to a new private directory outside the repository. Put only approved configuration in its `config.toml`. The adapter consumes `MODEL_PROVIDER`. Its API configuration must match the provider key. The following is a template for a deployment that supports Azure OpenAI v1 Responses and accepts an API key.
++
++```toml
++model_provider = "partner_azure"
++[model_providers.partner_azure]
++name = "Partner Azure"
++base_url = "https://REPLACE.openai.azure.com/openai/v1"
++wire_api = "responses"
++env_http_headers = { "api-key" = "AZURE_OPENAI_API_KEY" }
++requires_openai_auth = false
++```
++
++Use `export LAB_MODEL_PROVIDER=partner_azure` and `--codex azure --codex-model "$DEPLOYMENT_NAME"`. The fragment binds `AZURE_OPENAI_API_KEY` via `vault:providers/codex/azure` at user scope. After startup, pipe an approved secret manager's output directly to `python3 "$PILOT/planeo/setup.py" --root "$NATIVE" cli secret set providers/codex/azure --profile default --value-stdin`. Verify the binding in the launch profile before sending any prompt. A user binding is shared across profiles. Restrict this lab to one operator and one sandbox. Remove the credential afterwards with `secret rm providers/codex/azure --profile default`. Never put a key in the TOML. Enterprise Entra-only gateways need their own short-lived token exchange. A ChatGPT account does not confer Azure access.
++
++For an Ollama deployment supporting Responses, set `LAB_MODEL_PROVIDER=partner_local`, choose `--codex ollama --codex-model "$LOCAL_MODEL"` and use a separate configuration file.
++
++```toml
++model_provider = "partner_local"
++[model_providers.partner_local]
++name = "Local Ollama"
++base_url = "http://127.0.0.1:11434/v1"
++wire_api = "responses"
++requires_openai_auth = false
++```
++
++## Local skill smoke test
++
++Start a trusted local Responses-compatible llama.cpp server with a model named `model.gguf` and at least 12k context. Run this command with its actual loopback port. The script creates a private Codex home and one tiny synthetic skill, disables web search, memories and subagents and uses a read-only sandbox. It sends only a synthetic CODEOWNERS request.
++
++```bash
++CODEX_BIN="$ADAPTERS/codex" LAB_PORT=18982 SKILL_LAB="$HOME/.planeo-skill-one" bash planeo/platform/local-skill.sh
++```
++
++A real Codex CLI 0.180.0 run with this configuration selected GitHub Reviewer. It consumed 4,910 input and 17 output tokens with zero cache hits and added prose despite a name-only instruction. The 4k run failed because the prompt exceeded context. Treat incorrect answer formatting as a validation failure before any routing decision. One trial does not establish a performance advantage.
++
++## What is verified
++
++The two ACP handshakes passed. Compozy `config validate` accepted all 12 Claude/Codex route combinations using synthetic model labels. The Claude adapter's provider selector returned Anthropic, Bedrock and Vertex in isolated environment tests. Alohomora's GCP dry-run and account checks, GKE static-credential audit and AWS synthetic credential file write ran on disposable profiles. The AWS writer produced mode 0600 under `umask 077`. No cloud model call, browser login, tenant selection, deployed OAuth gateway or live Kubernetes access was exercised. Verify each externally before onboarding.
++
++Sources include [Compozy providers](https://compozy.com/docs/agents/providers), [Vault overrides](https://compozy.com/docs/profiles/credentials), [Claude ACP](https://www.npmjs.com/package/@agentclientprotocol/claude-agent-acp/v/0.120.1) and [Codex ACP](https://www.npmjs.com/package/@agentclientprotocol/codex-acp/v/2.18.0).
+diff --git a/planeo/platform/README.md b/planeo/platform/README.md
+new file mode 100644
+index 00000000..f3c0bee6
+--- /dev/null
++++ b/planeo/platform/README.md
+@@ -0,0 +1,78 @@
++# Crew tools in the original CompozyOS desktop
++
++Configure the same three read-only services on both crews. Each crew's five roles reference its profile definitions. The CTO gets no shared MCP references. A separate approved summary is the point of contact between crews. No UI changes or production login required.
++
++## Reproduce on a disposable workstation
++
++Use Python 3.11+, Git, Go 1.27.5 and the [PR 1 pilot](https://github.com/ohanalabs-ai/compozy/tree/9ce8dacebc8d075036b7603fde2b0fd172e94b23/planeo). This overlay is independent of the fork baseline. From this branch, if `planeo/setup.py` isn't already present, run `git fetch origin planeo/crew-lab` and `git worktree add --detach ../compozy-pilot 9ce8dacebc8d075036b7603fde2b0fd172e94b23`. Use `PILOT=../compozy-pilot` below. If you have both directories together, use `PILOT=.`.
++
++```bash
++export PILOT=../compozy-pilot
++export LAB="$HOME/.planeo-tools-1"
++export BIN="$HOME/.local/planeo-tools-bin"
++mkdir -p -m 700 "$BIN"
++(cd "$PILOT" && go build -o "$BIN/compozy" . && go build -o "$BIN/acpmock-driver" ./internal/testutil/acpmock/cmd/acpmock-driver)
++export PATH="$BIN:$PATH"
++python3 "$PILOT/planeo/setup.py" --root "$LAB" init --port 43911
++python3 planeo/platform/tools.py --root "$LAB" install
++python3 planeo/platform/tools.py --root "$LAB" verify
++```
++
++Optionally include `--bridge "$FRIDAY"` on `init` to retain the original five A2A tools explicitly on each Principal. This needs the reviewed Friday input and Node 22+. Use a fresh private root for every trial.
++
++Open **http://127.0.0.1:43911/**. Select the owning profile before opening Sessions. Inspect the Principal and the agent definition for each specialist. Check the session composer’s MCP list on the next message. A pending server entry is not an invocation. CLI diagnostics show the effective profile and tool IDs. Before relying on a changed policy, create a fresh session with the updated definition. Existing sessions may retain the original agent snapshot.
++
++```bash
++python3 "$PILOT/planeo/setup.py" --root "$LAB" cli agent info vote-k8s --workspace docker-voting-app-example --profile demo-website --json
++python3 "$PILOT/planeo/setup.py" --root "$LAB" cli mcp check shared-search --profile demo-website --scope profile --workspace docker-voting-app-example --json
++```
++
++For the **local fixture only**, the next command issues 30 individual, one-use approvals and invokes three tools per seeded session. Run it only on an isolated, trusted host. The Compozy CLI requires the short-lived approval token as a process argument. Never use this invocation test in a shared OS account. It is disabled on native or live profiles.
++
++```bash
++python3 planeo/platform/tools.py --root "$LAB" verify --exercise-fixtures
++```
++
++Expect six ready MCP services, ten profile roles with `3 native calls` and CTO exclusion. The real daemon handles the calls. No LLM is involved. Each fixture responds only for the exact ticket fixed by its launch binding. A cross-crew ticket, an extra target argument and an unknown write tool are all rejected. An approval-gated invocation without an operator grant was refused in the local rehearsal.
++
++| Profile service | Single callable name | Input | Scope |
++| --- | --- | --- | --- |
++| `shared-search` | `search_evidence` | `{"ticket":"VOTE-18"}` | Approved knowledge facts |
++| `shared-github` | `github_evidence` | Same | Synthetic repository and revision metadata |
++| `shared-kubernetes` | `kubernetes_evidence` | Same | Workload summary only |
++
++For Boutique use `SHOP-42`. An example normalized hosted tool ID is `mcp__shared_github__github_evidence`. This overlay gives the agents an explicit narrow hosted MCP allowlist. Their broader default native tool set is intentionally unavailable during this test. The operator can still use the session terminal. The original `deny-all` provider permission mode is unchanged. Native CLI operator calls and provider decisions are different trust paths.
++
++## Revert and compare
++
++```bash
++python3 planeo/platform/tools.py --root "$LAB" remove
++python3 "$PILOT/planeo/setup.py" --root "$LAB" verify
++python3 "$PILOT/planeo/setup.py" --root "$LAB" stop
++```
++
++Keep the checkout and interpreter paths stable. Each profile sidecar uses the absolute fixture script path. The local `shared-tools.json` file stores originals with private permissions for reversal. Do not share it. An edit to a managed file stops restoration before changes are applied. Inspect manually rather than replacing an edited file. This experiment expects original PR 1 profiles. Never point it at your daily Compozy home.
++
++## Enterprise endpoints
++
++Use the [provider and authentication guide](PROVIDERS.md) for the separate native lab. Replace all six placeholders in [routes.example.json](routes.example.json) with partner-owned, approved HTTPS MCP endpoints in a private file outside Git. Use distinct endpoints with OAuth 2.1 PKCE, automatic client registration and `search.read`, `github.read` or `kubernetes.read` scopes respectively. Each endpoint must publish **one** read-only, non-destructive tool with the name above. The gateway handles actual authorization, context binding and credentials. General GitHub and Kubernetes MCP servers do not implement this narrow contract automatically.
++
++```bash
++python3 planeo/platform/tools.py --root "$NATIVE" install --routes "$HOME/.config/partner/mcp-routes.json"
++for crew in demo-website demo-presentation; do
++  for service in shared-search shared-github shared-kubernetes; do
++    python3 "$PILOT/planeo/setup.py" --root "$NATIVE" cli mcp auth login "$service" --scope profile --profile "$crew"
++  done
++done
++python3 planeo/platform/tools.py --root "$NATIVE" verify
++```
++
++Review each endpoint's issuer, requested grants and operator account. Do not grant scope escalations. Use hosted MCP for HTTP and OAuth. Verification checks the server, catalog, active role definitions and session diagnostic policy. It does not invoke remote tools. Sign out with `mcp auth logout` for each scope before removal.
++
++Enforce repository allowlists with a read-only GitHub App installation. Limit Kubernetes to namespaced views of allowed deployments and service metadata. Exclude Secrets, exec, logs, port-forwarding and arbitrary namespace or API forwarding. Limit search to the authorized organization, repositories and approved observations. The crew identifier must come from the authenticated gateway. A shared profile on a single computer is a convenience layer, never an authorization boundary. Read-only hints, references and the operator's visible tool catalog alone do not prove policy enforcement.
++
++## Recorded trial
++
++On the pilot at `9ce8dace` the native fixture run passed 30 operator-mediated calls, 18 direct rejection cases per complete verification, plus the original PTY checks after reversal. Profiles included both existing Friday bridges. A targeted bootstrap evidence audit passed and the lab was stopped. The external role endpoints and paid provider calls remain untested. For real use require one signed invocation per route, verify input and output digests independently, and test tenant denial with an authorized synthetic identity. A profile cannot enforce that a provider's private shell commands pass through MCP.
++
++See [Compozy MCP](https://compozy.com/docs/configuration/mcp-json), [agent policy](https://compozy.com/docs/configuration/agent-md), and [profiles](https://compozy.com/docs/profiles).
+diff --git a/planeo/platform/adapters.py b/planeo/platform/adapters.py
+new file mode 100644
+index 00000000..35f8f68b
+--- /dev/null
++++ b/planeo/platform/adapters.py
+@@ -0,0 +1,58 @@
++"""Check installed ACP adapters. Only send initialize in an empty temporary home."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import select
++import signal
++import subprocess
++import tempfile
++import time
++
++
++def initialize(executable, home):
++    for subdir in (".codex", ".claude"):
++        (Path(home) / subdir).mkdir(mode=0o700)
++    env = {"PATH": os.environ["PATH"], "HOME": home, "CODEX_HOME": f"{home}/.codex",
++           "CLAUDE_CONFIG_DIR": f"{home}/.claude", "LANG": "en_US.UTF-8",
++           "DISABLE_TELEMETRY": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
++    proc = subprocess.Popen([executable], cwd=home, env=env, text=True, start_new_session=True,
++                            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
++    try:
++        request = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
++                   "params": {"protocolVersion": 1, "clientCapabilities": {},
++                              "clientInfo": {"name": "crew-check", "version": "1"}}}
++        print(json.dumps(request), file=proc.stdin, flush=True)
++        deadline = time.monotonic() + 30
++        while time.monotonic() < deadline:
++            if not select.select([proc.stdout], [], [], 1)[0]:
++                continue
++            line = proc.stdout.readline()
++            if not line:
++                break
++            response = json.loads(line)
++            if response.get("id") == 1:
++                result = response.get("result", {})
++                if result.get("protocolVersion") != 1:
++                    raise SystemExit(f"Unexpected initialize response from {executable.name}")
++                methods = [item["id"] for item in result.get("authMethods", [])]
++                print(executable.name, "ACP v1", result.get("agentInfo", {}), "auth IDs", methods)
++                return
++        raise SystemExit(f"No initialize response from {executable.name}")
++    finally:
++        proc.stdin.close()
++        try:
++            proc.wait(timeout=3)
++        except subprocess.TimeoutExpired:
++            os.killpg(proc.pid, signal.SIGTERM)
++            proc.wait(timeout=5)
++
++
++if __name__ == "__main__":
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("bin", type=Path, help="Trusted absolute directory containing the pinned adapters")
++    args = parser.parse_args()
++    for adapter in ("claude-agent-acp", "codex-acp"):
++        with tempfile.TemporaryDirectory() as scratch:
++            initialize(args.bin.absolute() / adapter, scratch)
+diff --git a/planeo/platform/fixture_mcp.py b/planeo/platform/fixture_mcp.py
+new file mode 100644
+index 00000000..4df44388
+--- /dev/null
++++ b/planeo/platform/fixture_mcp.py
+@@ -0,0 +1,70 @@
++"""Three read-only MCP fixtures. No network, disk, command execution or caller-selected tenant."""
++
++import json
++import sys
++
++# No customer repositories or live clusters. The trusted sidecar fixes both the crew and tool.
++FACTS = {
++    "demo-website": {
++        "ticket": "VOTE-18",
++        "search": "V1 reports readiness. V2 lacks a digest and SBOM.",
++        "github": "docker-voting-app-example has no supplied build revision.",
++        "kubernetes": "vote:demo reports Ready. Deployed image identity is unknown.",
++    },
++    "demo-presentation": {
++        "ticket": "SHOP-42",
++        "search": "S1 links checkout and payment. S2 lacks test results.",
++        "github": "Review demo-boutique-gitops and gcp-microservices-demo together.",
++        "kubernetes": "payment:demo is a checkout dependency. Candidate rollout unverified.",
++    },
++}
++
++
++def respond(crew, service, request):
++    facts = FACTS[crew]
++    ticket = facts["ticket"]
++    name = service + "_evidence"
++    method = request.get("method")
++    params = request.get("params", {})
++    if method == "initialize":
++        protocol = params.get("protocolVersion", "")
++        versions = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")
++        return {"protocolVersion": protocol if protocol in versions else versions[0],
++                "capabilities": {"tools": {}},
++                "serverInfo": {"name": "fixture-" + service, "version": "1.0.0"}}
++    if method == "ping":
++        return {}
++    if method == "tools/list":
++        return {"tools": [{
++            "name": name, "description": f"Read synthetic {service} evidence for {ticket}.",
++            "annotations": {"readOnlyHint": True, "destructiveHint": False, "openWorldHint": False},
++            "inputSchema": {"type": "object", "required": ["ticket"], "additionalProperties": False,
++                            "properties": {"ticket": {"type": "string", "enum": [ticket]}}},
++        }]}
++    if method == "tools/call":
++        if params.get("name") != name or params.get("arguments") != {"ticket": ticket}:
++            raise ValueError
++        return {"content": [{"type": "text", "text": f"Fixture · {ticket} · {facts[service]}"}],
++                "isError": False}
++    raise LookupError
++
++
++if __name__ == "__main__":
++    crew, service = sys.argv[1:]
++    if service not in ("search", "github", "kubernetes") or crew not in FACTS:
++        sys.exit("Unknown fixture binding")
++    for line in sys.stdin:
++        output = {"jsonrpc": "2.0", "id": None}
++        try:
++            request = json.loads(line)
++            if not isinstance(request, dict) or request.get("jsonrpc") != "2.0":
++                raise ValueError
++            if "id" not in request:
++                continue
++            output["id"] = request["id"]
++            output["result"] = respond(crew, service, request)
++        except LookupError:
++            output["error"] = {"code": -32601, "message": "Unknown method"}
++        except (ValueError, AttributeError, TypeError):
++            output["error"] = {"code": -32602, "message": "Invalid request or scope"}
++        print(json.dumps(output), flush=True)
+diff --git a/planeo/platform/local-skill.sh b/planeo/platform/local-skill.sh
+new file mode 100644
+index 00000000..041907f4
+--- /dev/null
++++ b/planeo/platform/local-skill.sh
+@@ -0,0 +1,38 @@
++#!/usr/bin/env bash
++# Operator supplies an existing trusted local Responses endpoint and a disposable new home.
++set -eu
++umask 077
++: "${LAB_PORT:?Local loopback port required}"
++: "${CODEX_BIN:?Absolute path to vetted Codex executable required}"
++: "${SKILL_LAB:?New private absolute directory outside the OS temporary directory required}"
++[[ "$LAB_PORT" =~ ^[1-9][0-9]{0,4}$ && "$LAB_PORT" -lt 65536 && "$SKILL_LAB" = /* && "$CODEX_BIN" = /* ]]
++mkdir -m 700 "$SKILL_LAB"
++mkdir -p "$SKILL_LAB/.codex/skills/choose-reviewer" "$SKILL_LAB/review"
++cat > "$SKILL_LAB/.codex/config.toml" <<EOF
++model_provider = "planeo_local"
++model = "model.gguf"
++sandbox_mode = "read-only"
++approval_policy = "never"
++model_context_window = 12000
++[analytics]
++enabled = false
++[model_providers.planeo_local]
++name = "Planeo loopback"
++base_url = "http://127.0.0.1:$LAB_PORT/v1"
++wire_api = "responses"
++requires_openai_auth = false
++request_max_retries = 0
++stream_max_retries = 0
++EOF
++cat > "$SKILL_LAB/.codex/skills/choose-reviewer/SKILL.md" <<'EOF'
++---
++name: choose-reviewer
++description: Choose the one reviewer responsible for a changed file.
++---
++For CODEOWNERS changes assign GitHub Reviewer. For Dockerfile changes assign Docker Reviewer. Choose one name and respond with that name only. Never invoke tools.
++EOF
++cd "$SKILL_LAB/review"
++printf '%s\n' 'Use $choose-reviewer. The pull request changes only .github/CODEOWNERS. Pick a single role. Reply with only its name.' |
++  env -i PATH="$PATH" HOME="$SKILL_LAB" CODEX_HOME="$SKILL_LAB/.codex" "$CODEX_BIN" exec \
++    --sandbox read-only --web-search disabled --no-read-memories --no-subagents \
++    --ephemeral --skip-git-repo-check --json -
+diff --git a/planeo/platform/provider_config.py b/planeo/platform/provider_config.py
+new file mode 100644
+index 00000000..2fb8b094
+--- /dev/null
++++ b/planeo/platform/provider_config.py
+@@ -0,0 +1,52 @@
++"""Print a pilot Compozy TOML fragment with pinned ACP commands and reference-only routing."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import sys
++
++
++def section(provider, executable, route, model, keys):
++    path = opts.bin.absolute() / executable
++    if not os.access(path, os.X_OK) or not re.fullmatch(r"[/a-zA-Z0-9_.-]+", str(path)):
++        sys.exit(f"Choose an installed {executable} in a trusted absolute path without spaces")
++    if route != "direct" and not model:
++        sys.exit(f"Supply the approved model or deployment ID via --{provider}-model")
++    lines = [f"[providers.{provider}]", "command = " + json.dumps(str(path)),
++             'auth_mode = "native_cli"', 'env_policy = "isolated"']
++    if keys:
++        lines.append(f"[providers.{provider}.session_env]")
++        for name in keys:
++            binding = "vault:providers/codex/azure" if name == "AZURE_OPENAI_API_KEY" else "env:LAB_" + name
++            lines.append(f"{name} = " + json.dumps(binding))
++    if model:
++        lines.extend([f"[providers.{provider}.models]", "default = " + json.dumps(model),
++                      f"[[providers.{provider}.models.curated]]", "id = " + json.dumps(model),
++                      "display_name = " + json.dumps(model)])
++    return "\n".join(lines)
++
++
++if __name__ == "__main__":
++    claude = {
++        "direct": [],
++        "bedrock": ["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_USE_BEDROCK", "AWS_PROFILE", "AWS_REGION"],
++        "vertex": ["CLAUDE_CONFIG_DIR", "CLAUDE_CODE_USE_VERTEX", "ANTHROPIC_VERTEX_PROJECT_ID",
++                   "CLOUD_ML_REGION", "GOOGLE_APPLICATION_CREDENTIALS"],
++    }
++    codex = {
++        "direct": [],
++        "azure": ["CODEX_HOME", "MODEL_PROVIDER", "AZURE_OPENAI_API_KEY"],
++        "ollama": ["CODEX_HOME", "MODEL_PROVIDER"],
++        "bedrock": ["CODEX_HOME", "MODEL_PROVIDER", "AWS_PROFILE", "AWS_REGION"],
++    }
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--bin", type=Path, required=True)
++    parser.add_argument("--claude", choices=claude, default="direct")
++    parser.add_argument("--codex", choices=codex, default="direct")
++    parser.add_argument("--claude-model")
++    parser.add_argument("--codex-model")
++    opts = parser.parse_args()
++    print(section("claude", "claude-agent-acp", opts.claude, opts.claude_model, claude[opts.claude]),
++          section("codex", "codex-acp", opts.codex, opts.codex_model, codex[opts.codex]), sep="\n\n")
+diff --git a/planeo/platform/routes.example.json b/planeo/platform/routes.example.json
+new file mode 100644
+index 00000000..497985e2
+--- /dev/null
++++ b/planeo/platform/routes.example.json
+@@ -0,0 +1,12 @@
++{
++  "demo-website": {
++    "search": "https://gateway.example.invalid/vote/search/mcp",
++    "github": "https://gateway.example.invalid/vote/github/mcp",
++    "kubernetes": "https://gateway.example.invalid/vote/kubernetes/mcp"
++  },
++  "demo-presentation": {
++    "search": "https://gateway.example.invalid/shop/search/mcp",
++    "github": "https://gateway.example.invalid/shop/github/mcp",
++    "kubernetes": "https://gateway.example.invalid/shop/kubernetes/mcp"
++  }
++}
+diff --git a/planeo/platform/tools.py b/planeo/platform/tools.py
+new file mode 100644
+index 00000000..88958ebd
+--- /dev/null
++++ b/planeo/platform/tools.py
+@@ -0,0 +1,269 @@
++"""Install or verify a reversible native CompozyOS MCP overlay on a fresh Planeo pilot."""
++
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import subprocess
++import sys
++import tempfile
++import time
++from urllib.parse import urlsplit
++
++CREWS = {
++    "demo-website": ("vote", "docker-voting-app-example", "VOTE-18"),
++    "demo-presentation": ("shop", "demo-boutique-gitops", "SHOP-42"),
++}
++ROLES = ("de", "principal", "k8s", "docker", "github")
++SERVICES = ("search", "github", "kubernetes")
++NAMES = {"shared-" + name for name in SERVICES}
++FIXTURE = Path(__file__).resolve().with_name("fixture_mcp.py")
++
++
++def require(ok, message):
++    if not ok:
++        raise SystemExit(message)
++
++
++def safe_file(path):
++    require(path == path.resolve(), f"Unexpected link at {path}")
++    if path.exists():
++        stat = path.stat()
++        require(path.is_file() and stat.st_uid == os.getuid() and not (stat.st_mode & 0o077),
++                f"Expected a user-owned private file at {path}")
++        return path.read_text()
++    return None
++
++
++def replace(path, data):
++    if data is None:
++        path.unlink(missing_ok=True)
++        return
++    with tempfile.NamedTemporaryFile("w", dir=path.parent, delete=False) as handle:
++        handle.write(data)
++    os.replace(handle.name, path)
++
++
++def sidecar(crew, service, routes):
++    if routes is None:
++        return {"command": sys.executable, "args": ["-I", str(FIXTURE), crew, service],
++                "home_policy": "isolated"}
++    url = routes[crew][service]
++    require(isinstance(url, str) and re.fullmatch(r"https://[A-Za-z0-9.-]+(?::[0-9]+)?/[-A-Za-z0-9_./]+", url)
++            and urlsplit(url).hostname and not urlsplit(url).hostname.endswith(".invalid"),
++            "Use approved absolute HTTPS MCP URLs without credentials, query or fragment")
++    return {"transport": "http", "url": url,
++            "auth": {"registration": "auto", "scopes": [service + ".read"]}}
++
++
++def desired(runtime, routes):
++    if routes is not None:
++        require(set(routes) == CREWS.keys() and all(set(r) == set(SERVICES) for r in routes.values()),
++                "Expected a search, github and kubernetes endpoint per crew")
++        require(len(set(url for r in routes.values() for url in r.values())) == 6,
++                "Supply a distinct authorized route for each crew and service")
++    files = {}
++    for crew, (prefix, _, _) in CREWS.items():
++        profile = runtime / "profiles" / crew
++        path = profile / "mcp.json"
++        old = safe_file(path)
++        config = json.loads(old) if old is not None else {"mcpServers": {}}
++        require(set(config) == {"mcpServers"} and set(config["mcpServers"]) <= {"crew-a2a"},
++                f"Expected a fresh pilot profile in {crew}")
++        for service in SERVICES:
++            config["mcpServers"]["shared-" + service] = sidecar(crew, service, routes)
++        files[path] = (old, json.dumps(config, indent=2) + "\n")
++        for role in ROLES:
++            alias = prefix + "-" + role
++            path = profile / "agents" / alias / "AGENT.md"
++            old = safe_file(path)
++            require(old and old.startswith(f"---\nname: {alias}\n"), f"Missing pilot role {alias}")
++            header, body = old[4:].split("\n---\n", 1)
++            lines = header.splitlines()
++            previous = [line for line in lines if line.startswith("mcp_servers:")]
++            require(len(previous) <= 1 and "permissions: deny-all" in lines, "Unexpected agent policy")
++            refs = json.loads(previous[0].split(":", 1)[1]) if previous else []
++            require(not refs or (role == "principal" and refs == [{"name": "crew-a2a", "reference": True}]),
++                    f"Inspect existing MCP permissions for {alias}")
++            refs.extend({"name": name, "reference": True} for name in sorted(NAMES))
++            lines = [line for line in lines if line not in previous]
++            require(not any(line.startswith(("tools:", "toolsets:", "deny_tools:")) for line in lines),
++                    f"Unexpected custom tools on {alias}")
++            lines.append("mcp_servers: " + json.dumps(refs))
++            allowed = [f"mcp__shared_{service}__{service}_evidence" for service in SERVICES]
++            if any(ref["name"] == "crew-a2a" for ref in refs):
++                allowed.append("mcp__crew_a2a__*")
++            lines.append("tools: " + json.dumps(allowed))
++            files[path] = (old, "---\n" + "\n".join(lines) + "\n---\n" + body)
++    return files
++
++
++def digest(text):
++    return hashlib.sha256(text.encode()).hexdigest() if text is not None else None
++
++
++def install(root, routes):
++    marker = root / "shared-tools.json"
++    require(safe_file(marker) is None, "Already installed. Verify or remove the existing overlay first.")
++    files = desired(root / "runtime", routes)
++    state = {"fixture": routes is None, "files": {
++        str(path.relative_to(root)): {"before": old, "after": digest(new)}
++        for path, (old, new) in files.items()}}
++    # Prepare every change first. Record originals locally before replacing any file.
++    with marker.open("x") as out:
++        json.dump(state, out, indent=2)
++    for path, (old, new) in files.items():
++        require(safe_file(path) == old, "Concurrent edit detected. Inspect shared-tools.json.")
++        replace(path, new)
++    print("Configured three servers per profile and ten explicit role ceilings. Run verify.")
++
++
++def inspect(root, restore):
++    marker = root / "shared-tools.json"
++    require(safe_file(marker), "No shared tools installed for this lab")
++    state = json.loads(marker.read_text())
++    files = []
++    for name, item in state["files"].items():
++        path = root / name
++        require(path.resolve().is_relative_to(root / "runtime" / "profiles"), "Invalid restore path")
++        current = safe_file(path)
++        if restore and current == item["before"]:
++            continue
++        require(digest(current) == item["after"], f"Local edit detected at {name}. Inspect before proceeding.")
++        files.append((path, item["before"]))
++    if restore:
++        for path, old in files:
++            replace(path, old)
++        marker.unlink()
++        print("Restored original agent definitions and MCP sidecars.")
++    return state["fixture"]
++
++
++def check_fixture(crew, service, ticket):
++    wrong = next(data[2] for name, data in CREWS.items() if name != crew)
++    binding = sidecar(crew, service, None)
++    tool = service + "_evidence"
++
++    def call(name, args):
++        return ("tools/call", {"name": name, "arguments": args})
++
++    probes = [
++        ("initialize", {"protocolVersion": "2025-11-25", "clientInfo": {"name": "lab", "version": "1"},
++                        "capabilities": {}}),
++        ("notifications/initialized", {}), ("tools/list", {}),
++        call(tool, {"ticket": ticket}), call(tool, {"ticket": wrong}),
++        call(tool, {"ticket": ticket, "cluster": "other"}), call("write", {"ticket": ticket}),
++    ]
++    lines = [json.dumps({"jsonrpc": "2.0", "method": method, "params": params,
++                         **({} if i == 1 else {"id": i})}) for i, (method, params) in enumerate(probes)]
++    out = subprocess.check_output([binding["command"], *binding["args"]], text=True,
++                                  input="\n".join(lines) + "\n", timeout=10, env={})
++    replies = {r["id"]: r for r in map(json.loads, out.splitlines())}
++    require(replies[2]["result"]["tools"][0]["name"] == tool
++            and ticket in replies[3]["result"]["content"][0]["text"]
++            and all(replies[i]["error"]["code"] == -32602 for i in (4, 5, 6)),
++            "Unexpected fixture response")
++
++
++def verify(root, fixture, exercise):
++    env = {k: v for k, v in os.environ.items() if not k.startswith("COMPOZY_")}
++    env["COMPOZY_HOME"] = str(root / "runtime")
++    env["COMPOZY_UDS_PATH"] = str(root / "runtime" / "daemon.sock")
++
++    def cli(*args):
++        data = subprocess.check_output(["compozy", *args, "--json"], env=env, cwd=root, timeout=60)
++        return json.loads(data)
++
++    sessions = cli("session", "list", "--all", "--all-profiles", "--all-workspaces")["sessions"]
++    for crew, (prefix, project, ticket) in CREWS.items():
++        target = ["--profile", crew, "--workspace", project]
++        for service in SERVICES:
++            name = "shared-" + service
++            check = cli("mcp", "check", name, "--scope", "profile", *target)
++            status = check["runtime_status"]
++            require(check["callable_in_sessions"] and status["state"] == "ready"
++                    and status["tool_count"] == 1, f"Inspect the single-tool projection for {crew}/{name}")
++            if fixture:
++                expected = sidecar(crew, service, None)
++                require(check.get("transport") == "stdio" and check.get("command") == expected["command"]
++                        and check["args"] == expected["args"] and check["home_policy"] == "isolated",
++                        f"Refusing unexpected fixture command for {name}")
++                check_fixture(crew, service, ticket)
++            print(crew, name, "ready", "fixture checks passed" if fixture else "discovery only")
++        for role in ROLES:
++            alias = prefix + "-" + role
++            for _ in range(20):
++                result = cli("agent", "info", alias, *target)
++                names = {s["name"] for s in result.get("mcp_servers", []) if s.get("reference")}
++                if NAMES <= names:
++                    break
++                time.sleep(0.2)
++            require(result.get("layer") == "profile" and result["permissions"] == "deny-all"
++                    and NAMES <= names and names - NAMES <= ({"crew-a2a"} if role == "principal" else set()),
++                    f"Unexpected agent binding for {alias}")
++            expected_ids = {f"mcp__shared_{service}__{service}_evidence" for service in SERVICES}
++            policy = expected_ids | ({"mcp__crew_a2a__*"} if "crew-a2a" in names else set())
++            require(set(result.get("tools", [])) == policy, f"Unexpected hosted allowlist on {alias}")
++            selected = [s for s in sessions if s["profile_name"] == crew and s["agent_name"] == alias
++                        and s.get("branch") == alias and s["workspace_id"] == result["workspace_id"]]
++            require(len(selected) == 1, f"Need exactly one seeded session for {alias}")
++            scope = [*target, "--session", selected[0]["id"]]
++            # Profile discovery can finish before the asynchronous catalog refresh.
++            for _ in range(25):
++                catalog = cli("tool", "list", *scope)["tools"]
++                if expected_ids <= {item["descriptor"]["tool_id"] for item in catalog}:
++                    break
++                time.sleep(0.2)
++            for tool in sorted(expected_ids):
++                info = cli("tool", "info", tool, *scope)["tool"]
++                desc = info["descriptor"]
++                require(desc["source"]["scope"] == "profile" and desc["access"] == "read"
++                        and desc["read_only"] and not desc["destructive"]
++                        and info["decision"]["visible_to_session"] and info["decision"]["callable"],
++                        f"Inspect scope and read-only availability of {tool} on {alias}")
++                if exercise:
++                    service = tool.split("__")[1].removeprefix("shared_")
++                    require(desc["description"] == f"Read synthetic {service} evidence for {ticket}."
++                            and info["decision"]["approval_required"], "Expected an approval-gated fixture")
++                    args = [tool, *scope, "--input", json.dumps({"ticket": ticket})]
++                    token = cli("tool", "approve", *args)["approval"]["approval_token"]
++                    # Never include one-shot tokens in logs or exception text.
++                    response = subprocess.run(["compozy", "tool", "invoke", *args, "--approval-token",
++                                               token, "--json"], env=env, cwd=root, capture_output=True)
++                    require(response.returncode == 0, f"Fixture invocation failed on {alias}")
++                    data = json.loads(response.stdout)
++                    require(data.get("status") == "completed" and "Fixture · " + ticket in data["result"]["preview"],
++                            f"Unexpected reply for {alias}")
++            print(crew, alias, *sorted(names), "3 native calls" if exercise else "read-only discovery")
++    cto = cli("agent", "info", "planeo-cto", "--profile", "planeo-org", "--workspace", "planeo.dev")
++    require(not NAMES.intersection(s["name"] for s in cto.get("mcp_servers", [])), "Unexpected CTO grant")
++    print("Verified 10 agent definitions and CTO exclusion. No model inference.")
++
++
++if __name__ == "__main__":
++    os.umask(0o077)
++    parser = argparse.ArgumentParser(description=__doc__)
++    parser.add_argument("--root", required=True, type=Path)
++    commands = parser.add_subparsers(dest="action", required=True)
++    commands.add_parser("install").add_argument("--routes", type=Path)
++    commands.add_parser("verify").add_argument("--exercise-fixtures", action="store_true")
++    commands.add_parser("remove")
++    opts = parser.parse_args()
++    root = opts.root.resolve()
++    require(root.is_dir() and root.stat().st_uid == os.getuid() and not (root.stat().st_mode & 0o077),
++            "Expected a private Planeo pilot home")
++    lab = json.loads(safe_file(root / "lab.json") or "{}")
++    require("native" in lab and "port" in lab, "Use a lab created by planeo/setup.py")
++    if opts.action == "install":
++        if opts.routes:
++            require(lab["native"], "External endpoints require a separate native pilot")
++        install(root, json.loads(opts.routes.read_text()) if opts.routes else None)
++    elif opts.action == "verify":
++        fixture = inspect(root, False)
++        require(not opts.exercise_fixtures or (fixture and not lab["native"]),
++                "One-shot approval exercise is only available on local ACP fixture labs")
++        verify(root, fixture, opts.exercise_fixtures)
++    else:
++        inspect(root, True)

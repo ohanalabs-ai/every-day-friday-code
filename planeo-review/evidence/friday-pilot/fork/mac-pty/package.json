@@ -1,0 +1,1 @@
+{"name":"planeo-macos-pty","private":true,"version":"1.0.0","dependencies":{"@homebridge/node-pty-prebuilt-multiarch":"npm:node-pty@1.1.0"}}

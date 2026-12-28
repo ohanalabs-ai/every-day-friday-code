@@ -1,0 +1,4 @@
+{"crew":"demo-website","ticket":"VOTE-18","tasks":[
+ {"id":"observed","need":"readiness","after":[],"brief":"V1 reports a ready workload. What does this establish?"},
+ {"id":"provenance","need":"image","after":[],"brief":"V2 lists vote:demo with no immutable digest. What is missing?"},
+ {"id":"trace","need":"pull-request","after":["observed","provenance"],"brief":"Can readiness and a mutable image identify the deployed source revision? Explain only."}]}

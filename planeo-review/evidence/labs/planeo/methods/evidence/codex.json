@@ -1,0 +1,22 @@
+{
+  "plain": {
+    "answer": "- github, k8s, docker",
+    "usage": {
+      "input_tokens": 4794,
+      "cached_input_tokens": 4303,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 9,
+      "reasoning_output_tokens": 0
+    }
+  },
+  "skill": {
+    "answer": "- github, docker",
+    "usage": {
+      "input_tokens": 5261,
+      "cached_input_tokens": 4430,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 5,
+      "reasoning_output_tokens": 0
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "demo-website": {
+    "search": "https://gateway.example.invalid/vote/search/mcp",
+    "github": "https://gateway.example.invalid/vote/github/mcp",
+    "kubernetes": "https://gateway.example.invalid/vote/kubernetes/mcp"
+  },
+  "demo-presentation": {
+    "search": "https://gateway.example.invalid/shop/search/mcp",
+    "github": "https://gateway.example.invalid/shop/github/mcp",
+    "kubernetes": "https://gateway.example.invalid/shop/kubernetes/mcp"
+  }
+}

@@ -1,0 +1,3 @@
+{"crew":"demo-presentation","ticket":"SHOP-42","tasks":[
+ {"id":"checkout","need":"service","after":[],"brief":"Checkout depends on payment. Assess the compatibility evidence required."},
+ {"id":"candidate","need":"provenance","after":[],"brief":"Check payment:candidate. Hold until human review."}]}

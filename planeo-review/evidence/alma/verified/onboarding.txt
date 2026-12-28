@@ -1,0 +1,4 @@
+=== RUN   TestPlaneoOnboarding
+--- PASS: TestPlaneoOnboarding (0.27s)
+PASS
+ok  	github.com/yetone/alma/desktop-native/internal/app	0.329s

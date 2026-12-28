@@ -1,0 +1,12 @@
+{
+  "method": "supervisor",
+  "reports": {
+    "observed": "[Fixture] VOTE-18 \u00b7 VoteK8s \u00b7 Request received. V2 lacks a digest and scan time. Explain only.",
+    "provenance": "[Fixture] VOTE-18 \u00b7 VoteDocker \u00b7 Request received. V2 lacks a digest and scan time. Explain only.",
+    "trace": "[Fixture] VOTE-18 \u00b7 VoteGitHub \u00b7 Request received. V2 lacks a digest and scan time. Explain only.",
+    "supervisor/checkpoint": "[Fixture] VOTE-18 \u00b7 VotePrincipal \u00b7 Request received. V2 lacks a digest and scan time. Explain only.",
+    "summary": "[Fixture] VOTE-18 \u00b7 VotePrincipal \u00b7 Request received. V2 lacks a digest and scan time. Explain only."
+  },
+  "events": 8,
+  "status": "awaiting_human"
+}

@@ -1,0 +1,77 @@
+category,vendor_label,backlog_id,planeo_state,source_url
+RMM,NinjaOne,PX02,candidate,https://www.roboshadow.com/integrations
+RMM,Datto RMM,PX02,candidate,https://www.roboshadow.com/integrations
+RMM,ConnectWise Automate,PX02,candidate,https://www.roboshadow.com/integrations
+MCP client,Claude,RS36,candidate,https://www.roboshadow.com/integrations
+MCP client,Grok,RS36,candidate,https://www.roboshadow.com/integrations
+MCP client,OpenAI,RS36,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,ConnectWise Manage,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Autotask PSA,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,HaloPSA,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Atera,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Syncro,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,SuperOps,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Kaseya BMS,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,N-able,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Pulseway,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,ServiceNow,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Jira,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Zendesk,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Freshdesk,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Freshservice,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,ServiceDesk Plus,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,Desk365,RS29,candidate,https://www.roboshadow.com/integrations
+PSA and ticketing,TopDesk,RS29,candidate,https://www.roboshadow.com/integrations
+Microsoft,Microsoft 365,RS11,candidate,https://www.roboshadow.com/integrations
+Microsoft,Microsoft Intune,RS10,candidate,https://www.roboshadow.com/integrations
+Microsoft,Azure Active Directory,RS11,candidate,https://www.roboshadow.com/integrations
+Microsoft,Azure MFA,RS09,candidate,https://www.roboshadow.com/integrations
+Microsoft,WinGet,RS23,candidate,https://www.roboshadow.com/integrations
+Remote support,Splashtop,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,AnyDesk,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,TeamViewer,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,ScreenConnect,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,BeyondTrust,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,Zoho Assist,PX05,candidate,https://www.roboshadow.com/integrations
+Remote support,Microsoft Remote Desktop,PX05,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Microsoft Defender,RS12,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,CrowdStrike,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,SentinelOne,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Bitdefender,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Sophos,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,ESET,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Webroot,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Malwarebytes,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Trend Micro,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Kaspersky,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,McAfee,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Norton,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Avast,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,AVG,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Avira,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Check Point,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Fortinet,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,WatchGuard,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Trellix,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Symantec,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Cortex,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Cybereason,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Cylance,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Deep Instinct,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Elastic,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Huntress,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Heimdal,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Cynet,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Comodo,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Panda,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Emsisoft,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,WithSecure,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Acronis,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Datto,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,HP Wolf Security,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,TotalAV,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,QuickHeal,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Defense.com,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,ShadowSpear,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Vipre,RS14,candidate,https://www.roboshadow.com/integrations
+Antivirus and EDR,Surfshark,RS14,candidate,https://www.roboshadow.com/integrations

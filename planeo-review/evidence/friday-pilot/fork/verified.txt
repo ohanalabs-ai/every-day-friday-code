@@ -1,0 +1,31 @@
+Planeo human-terminal pilot • Linux x64 • Node v24.22.3
+Friday fd4db7ec8cfbd3da5743e8d03af4777f9cde31cc + planeo-terminal.patch
+PASS TypeScript typecheck and targeted terminal suite
+✔ a pressed command is written at the prompt as letters only (2.22469ms)
+ℹ tests 31
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3432.486304
+PASS native PTY opened /bin/sh with terminal input and output
+✔ thread TUI retains Claude hooks and settings, with no unsupported Codex TUI (1.316754ms)
+✔ manual shell identity includes the lane, folder, account and room (1.157374ms)
+✔ reject wrong user, host, missing path, stale and sandbox targets (0.288094ms)
+✔ a local seat with no engine shows only its named agent folder (0.236606ms)
+PASS Main reads Bedrock, .jsons is absent from auto-discovery, pointer contains only the absolute path at mode 0600
+PASS added Claude account skips Main settings, added Codex account has a distinct login home
+PASS native adapter builds one --settings and includes the Friday hook plugin
+PASS arbitrary path with spaces, Foundry detection, invalid file refusal, guard protection and None reset
+No real credential, provider request or CLI login used.
+PASS after server restart • 3 teams / 11 Plan roles / 0 duplicate additions in preview
+PASS browser entry and authenticated HTML
+PASS import • 11 teammates / 3 skills / 6 workflows
+PASS real shell input, exact folders, separate PTYs, same-page resume, manual end and no saved human scrollback
+PASS --live printed a local link on an interactive terminal. Chromium loaded the empty pilot with a synthetic Bedrock settings pointer.
+PASS git apply --check also on 3b8d0a61d467ec6c93443caea0f54c3dadb433f2. No execution tests on that later revision.
+
+The crew browser test used dry agent starts and real local shells for VotePrincipal and VoteDocker.
+No real cloud login, model call, billing evidence, Claude transcript switch, macOS run, packaged desktop test, remote shell or durable session recovery verified.

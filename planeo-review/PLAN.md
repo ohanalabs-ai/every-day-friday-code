@@ -1,0 +1,50 @@
+# January partner choice and delivery plan
+
+## Decision for a rehearsal
+
+Lead with a **software factory that can explain and hold a risky release**. A partner should see a real human decision, the work behind it, and who owns the next step. Keep broad endpoint and network security coverage on the research roadmap. Start with application changes, provenance and remediation grounded in supplied evidence.
+
+| Trial | Research score | Simplest useful result | Cost and decisive limit |
+| --- | ---: | --- | --- |
+| Alma + Herdr | 69 | Select a card and see the owning terminal, crew briefing, board and evidence in one window. | Requires a maintained Go fork and Core install. Local pilot state is separate. Dependencies and live media need review. |
+| Friday | 63 | Show the workflow planner, parallel specialists, proposal and reviewer. | The shell, lab and routes need the combined fork. Some evidence is in a separate lab. Test the actual provider turn. |
+| Compozy | 57 | Demonstrate native sessions and worktrees with no desktop code changes. | Easiest configuration baseline. Profile ownership matters for terminal control. Additional native views remain open. |
+
+[Complete 20-feature rubric](criteria.js) · [Screenshot index](evidence/README.md) · [Mod shortlist](HERDR.md)
+
+The numbers reflect the weights in the matrix. The score favors desktop extensibility, continuous context and media. It is sensitive to those priorities. In a session focused on least customization, start with Compozy. For explaining workflow joins to engineering leadership, show Friday. No independent cold-start timing or partner preference has been measured. An incomplete Live voice, video or mobile test must stay visible even if reviewers like the design.
+
+## Ten-minute customer story
+
+| Time | Action | Success condition | Fallback |
+| --- | --- | --- | --- |
+| 0–1 min | Ask the Distinguished Engineer whether Vote can ship. | Reports readiness and missing release identity separately. | Use the typed demo record. Disclose scripted responses. |
+| 1–3 | Open the Principal’s plan, identify the Kubernetes and Docker work and the GitHub dependency. | Owner, repository and reason for each step are obvious. | Show Friday's graph. |
+| 3–5 | Choose the workload ticket. Confirm git status in its own terminal. | Folder and branch match the seat. An unconfirmed send does nothing. | Use Compozy in the owning profile. |
+| 5–7 | Request missing provenance and promote a reviewed observation. | A human can see the source and block handoff. | Use the signed records and the sample graph offline. |
+| 7–9 | Switch to Boutique, trace checkout to payment across two repositories, inspect the second review. | No previous pending command or private draft follows the switch. | Use the two-case screenshot comparison. |
+| 9–10 | Summarize the hold at organization level, agree on the next owner, ask what the partner would change. | No automatic deployment or meeting delivery. | Use the meeting agenda draft. |
+
+Never ask partners to share credentials for the rehearsal. Avoid showing private recordings or customer screens. Measure launch to first evidence, time to find the correct terminal, window changes, wrong-context actions, time to recover, completeness of the explanation and the final decision. Run both tickets in each product, reversing product order for the second reviewer. Enter the measurements and blockers in the interview. Suggested gate for the demo is two successful cold starts and both reviewers finishing the story without a wrong-seat send. Any incident involving credentials or crew data stops the live trial.
+
+## Research parity
+
+| Question | Shared result | Host integration and remaining work |
+| --- | --- | --- |
+| Can a Principal assemble a crew? | [24 local runs](evidence/verified/replay.txt) exercised 12 process choices on both tickets. Two approval controls and a missing-role check passed. | Alma invokes the planner in its native desk. Friday uses project MCP and the workflow UI. Compozy uses per-seat CLI grants. The graph shown by each UI is not guaranteed to update from every method. |
+| Do more agents win? | In the [prior small local model test](evidence/labs/planeo/methods/EVALUATION.md) single, fixed and selected reviewers each matched 2/12. Median times were 0.371, 0.768 and 0.596 seconds. | No speed or quality win established. Use single as baseline. Collect 30+ representative approved PRs. Randomize method and measure accepted results per minute, token cost, policy errors and rework. |
+| Can tools be shared safely? | [Claude / Friday and Codex profiles](evidence/verified/profiles.txt) matched. Each crew rejected four cross-scope calls. [Friday gate](evidence/verified/friday.txt) withheld unapproved entries and re-prompted for changes. | Project approval is distinct from per-call authorization. A server must derive tenant, crew, task and role from a verified identity. Never trust text tags or a worktree as a security boundary. |
+| Is a result verifiable? | Agent Custody and OpenExecution combined verification passed on eight Vote and five Boutique events. [Eleven tests](evidence/labs/planeo/receipts/test_receipts.py) exercised local verifier behavior. | Put policy and human decisions at the dispatch boundary. Sign inputs, tool definition, outcome and identity. Chain receipts for reviewers. Store independent trust anchors and account for unlogged actions. |
+| Can we review security evidence? | [52-item backlog](evidence/labs/planeo/security/backlog.csv), [comparison](evidence/labs/planeo/security/comparison.csv), [migration plan](evidence/labs/evidence/migration/plan.md) and [change impact](evidence/labs/evidence/migration/impact.json) travel together. | Treat the existing inventory, Graphify and impact evidence as inputs for defensive maintenance. Validate ownership, freshness, missing evidence and affected consumers. A software inventory alone cannot certify CMMC, FIPS or migration readiness. |
+| Is the remote path ready? | [Helm render](evidence/verified/render.txt) covered 105 objects and 30 roster resources. [The local cluster failed](evidence/verified/cluster.txt) because rootless Docker lacked delegated cgroups. | Follow the [kind runbook](evidence/labs/planeo/kind/README.md) on a supported machine. Require ten matching marker replies and negative controls. Acknowledgments do not demonstrate remote reasoning. |
+
+## Delivery sequence and exit tests
+
+1. **Host and trust.** Pin the chosen fork. Inspect dependency alerts and reachability, native updater, worktree hooks, plugin discovery, key access and renderer boundaries. GitHub reported 508 alerts including 14 critical on Alma's default branch at push. These are repository counts, not findings against a specific binary. Review before connecting external repositories. Package a reproducible Mac build and rerun on the actual demo machine.
+2. **Workspace identity.** Resolve organization → crew → repository set → immutable revisions → workspace → assigned role → terminal and agent session IDs. Keep a single capability catalog and scoped assignments. Persist task edges and reviewer decisions. Separate the CTO’s audited organization queries from the crew DE’s visibility and the Principal’s per-workspace dispatch. Verify revoked grants and redacted audit trails. Add a private browser per workspace with isolated cookies. Protect a Tailscale node using explicit pairing, device identity, outbound-only transport, revocation, local confirmation and no general shell tool.
+3. **Remote operation.** Use MCP for bounded search, source, cluster and review tools. Use A2A for lifecycle, status, cancellation, context ID and task ID. Forward correlation IDs and hash the authorized inputs. Show a waiting state and a recoverable timeout. Reject responses from the wrong context. On kind prove kagent / Substrate routing, then separately attest gVisor enforcement, namespace boundaries and restricted egress. Provide the [request-only skill](evidence/remote-skill/CONNECT.md) to the client. Public experiment logic is visible in the forks. Keep proprietary future policies on an access-controlled service.
+4. **Rekorda.** Record post-run observations with evidence references, revision and retention limits in private Hindsight banks. Require promotion into a shared OKF view. Import only reviewed typed nodes into Neo4j. Authorize source access again at query time. Store an independent graph per repository and revision. Join Boutique only through explicit service identifiers and retain origin on every edge. Benchmark a cold source-only answer, a fresh harness with scoped recall and a second role on the same ticket. Separate input, cached, output and retrieval costs. Reject stale evidence or missing citations. No token reduction is asserted.
+5. **Voice and meetings.** Start with a dedicated Sheepdog instance for a single crew. Use an approved OpenAI Live model ID confirmed on the target account. Check interruption, consent, captions, local mute, disconnect and redacted transcript retention. Do not infer Live API access from a ChatGPT login. Bind Tavus conversations to a short-lived meeting identity through a server-side broker. Give the participant a read-only scoped Rekorda proxy. Require invitation approval, participant disclosure, revocation and a human to release the summary. Test Pipecat / Daily, Zoom, Meet and Teams separately. A launch link alone is insufficient.
+6. **Mobile and extension release.** Test iPhone and Android browser pairing against a locked workstation, a changed network and a revoked device. Validate accessibility, background limits and no ambient microphone. Compare the [Herdr candidate queue](HERDR.md) with native ports. Require version pinning, permissions review, update controls and rollback before distributing an extension. Do not promise a native Android app or binary compatibility between Alma and Herdr App.
+
+The fast path for January is the local two-ticket walkthrough, followed by the least mature capability that actually passes its exit test. Keep the CTO and family narrative optional and use consented material only.
