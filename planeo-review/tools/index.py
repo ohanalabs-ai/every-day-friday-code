@@ -36,6 +36,11 @@ leads={
 'a8a0be2b01924dbc':(4,'Evaluate focused review beside a live terminal. Require a clean checkout and explicit human approval.'),
 'a89a263196ac6736':(4,'Browser view candidate. Check per-workspace cookie isolation, navigation restrictions and localhost origins.')}
 fetched={r['src']:r for r in json.loads((base/'reviewed.json').read_text())}
+studio=json.loads((base.parent/'studio/layouts.js').read_text().removeprefix('window.presets=').rstrip(';\n'))
+for item in studio:
+    rel=(item['path']+'/' if item['path'] else '')+'RECIPE.md'
+    key=f"https://raw.githubusercontent.com/{item['repo']}/{item['commit']}/{rel}"
+    fetched[key]=dict(digest=item['recipe'],file='layout-'+item['id'])
 rows=[]
 for kind in ('mods','layouts'):
     d=json.loads((base/(kind+'.json')).read_text())
@@ -58,19 +63,24 @@ for kind in ('mods','layouts'):
                 min(8,int(2*math.log2(1+a['stars']))),int(a['hasPreview'])*4,4*int(len(sha)==40),int(bool(record))*9,priority*5]
         rows.append(dict(id=rid,type=kind[:-1],name=name,repo=repo,blurb=desc,stars=a['stars'],date=a['pushedAt'][:10],
               url='https://github.com/'+repo+'/blob/'+(sha if len(sha)==40 else quote(a['defaultBranch']))+'/'+quote(rel,safe='/'),tags=tags,flags=flags,
-              score=sum(points),points=points,note=note,priority=priority,review=record.get('digest','')))
+              preview=a.get('previewUrl','') if re.fullmatch(r'https://assets\.herdr\.dev/previews/[a-f0-9]+\.png',a.get('previewUrl') or '') else '',score=sum(points),points=points,note=note,priority=priority,review=record.get('digest','')))
 assert len(set(x['id'] for x in rows))==len(rows)
 assert sum(bool(x['review']) for x in rows)==len(fetched)
 rows.sort(key=lambda a:(-a['score'],-a['priority'],a['repo'],a['name']))
 (base/'gallery.js').write_text('window.gallery='+json.dumps(rows,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c')+';\n')
-with (base/'ranking.csv').open('w',newline='') as f:
-    w=csv.writer(f)
-    fields='score type name repo tags flags date stars priority note url review'.split()
+def export(path,kind=''):
+  with (base/path).open('w',newline='') as f:
+    w=csv.writer(f,lineterminator='\n',quoting=csv.QUOTE_ALL)
+    fields='score type name repo tags flags date stars priority note url review preview blurb'.split()
     w.writerow(fields)
     for r in rows:
+        if kind and kind!=r["type"]:continue
         def safe(k):
             s=', '.join(r[k]) if isinstance(r[k],list) else str(r[k])
             return "'"+s if s.lstrip().startswith(('=','+','-','@')) else s
         w.writerow([safe(k) for k in fields])
+export('ranking.csv')
+export('all-layouts.csv','layout')
+export('all-mods.csv','mod')
 print(len(rows),'entries',len(fetched),'recipe digests',len(leads),'recommendations')
 for r in rows[:8]:print(r['score'],r['name'])

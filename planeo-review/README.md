@@ -2,7 +2,9 @@
 
 **Rehearse in Alma. Keep Compozy ready as the native fallback. Use Friday to show the delegation graph.** The decision is about which desktop tells a credible story to January design partners. No vote has been entered. All examples use synthetic tickets.
 
-[Every screenshot](evidence/README.md) · [Experiment and feature plan](PLAN.md) · [Herdr shortlist](HERDR.md) · [Scored catalog CSV](catalog/ranking.csv) · [Checks](evidence/verified/) · [Mobile interview](walkthrough/mobile-4.png)
+[Trial screenshots](evidence/README.md) · [Experiment and feature plan](PLAN.md) · [Herdr shortlist](HERDR.md) · [Scored catalog CSV](catalog/ranking.csv) · [Checks](evidence/verified/) · [Mobile interview](walkthrough/mobile-4.png)
+
+[Launch the native Herdr rehearsal](herdr/README.md) · [Customer layout interview](studio/README.md) · [Archify intelligence](intelligence/README.md) · [966 layouts](catalog/all-layouts.csv) · [1,941 mods](catalog/all-mods.csv)
 
 ![Overview of the three trials](walkthrough/01-overview.png)
 
@@ -17,11 +19,20 @@ python3 -m http.server 43971 --bind 127.0.0.1 --directory "$REVIEW"
 
 Open [the local interview](http://127.0.0.1:43971/) in your browser. Stop the server with Ctrl+C. No API, credentials, npm install or hosted data required. A standalone file is also supported. Build it with `python3 tools/standalone.py ../Planeo-Decision.html`. If your browser blocks local files or storage, use the loopback server above. Every screenshot is embedded in the standalone file. The original patches and lab code are in this folder.
 
-1. Open **Screenshots**. Filter by desktop and capture type. Pick two images using Set left and Set right. Click a screenshot for full size. Use the arrow keys or Escape. The 108 unique captures include 26 Alma / Sheepdog, 48 Friday and 34 Compozy. The evidence folder preserves 18 duplicates and the index maps their aliases. Eight additional screenshots document this selection app.
+1. Open **Screenshots**. Filter by desktop and capture type. Pick two images using Set left and Set right. Click a screenshot for full size. Use the arrow keys or Escape. The 108 unique captures include 26 Alma / Sheepdog, 48 Friday and 34 Compozy. The evidence folder preserves 18 duplicates and the index maps their aliases. Fourteen walkthrough captures document the selection app. The Layouts page has another seven native Herdr captures. Author previews are labeled separately.
 2. Open **Feature matrix**. The proposed grades use the evidence boundaries beside each row. Grade 3 means locally tested within the described scope, 2 partial, 1 proposed or indirect and 0 no evidence here. The weighted percentage is an editorial starting point. The score does not measure speed, product quality in general, readiness for production or customer sentiment.
 3. Select **Marcello** or **Santosh** in the top right. For each of 20 features pick a priority and rate all three experiences. Use ? for untested and Skip to exclude a feature. Include minutes, click counts and blockers in the notes. Save Herdr listings under the same reviewer.
 4. On separate laptops use **Export ballot**. Import the other JSON on one laptop and confirm the named replacement. Only that reviewer's entry changes. Reopen Decision, compare required gaps and export the joint report. The two reviewers have equal weight. Required means a score below 2 from the person marking it required vetoes that candidate. An incomplete ballot or one with only skipped items cannot pick a winner. Equal rounded totals require a further trial.
 5. Votes live in this browser origin only. The names are selectors without authentication. Export before changing ports, switching files or clearing storage. Keep ballots outside the repository. No network sync, server storage or automatic sending. The GitHub recipe links require Internet when explicitly opened.
+
+## Review a customer workspace
+
+- Open [Layouts](http://127.0.0.1:43971/#layouts). Ask which job matters, how much movement feels comfortable and how much information belongs on screen. Select one of ten candidates, nominate any other indexed layout and export the preference. Start each customer with **New interview**. No vote, consent or installation is implied.
+- Open [Archify](http://127.0.0.1:43971/#architecture). Explain the native architecture, the Alma PR, change impact, a Compozy bug and the Vote release hold from the supporting artifacts. Each view links back to its evidence by file and digest.
+- For real window switching use [the Herdr App instructions](herdr/README.md). A fresh-profile script creates two Principal shells and six synthetic status tabs. The native check retained all eight terminals through six layouts, a crew change and a window relaunch with Core still running. The browser cannot install mods. Alma does not load these Herdr App mods.
+- Run `python3 tools/verify_review.py` for an offline consistency check. Compare the archive to a trusted digest before running code.
+
+![Native Planeo status layout and switcher](herdr/screens/planeo.png)
 
 ## Rebuild a trial from the same evidence
 

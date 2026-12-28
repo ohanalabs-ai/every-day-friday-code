@@ -1,0 +1,151 @@
+{
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "person",
+      "type": "external",
+      "label": "Engineer",
+      "sublabel": "Human decision",
+      "pos": [
+        48,
+        239
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "alma",
+      "type": "frontend",
+      "label": "Alma Legion",
+      "sublabel": "Native Go desk",
+      "pos": [
+        314,
+        239
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "store",
+      "type": "database",
+      "label": "Local state",
+      "sublabel": "Roster and notes",
+      "pos": [
+        600,
+        56
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "hc",
+      "type": "backend",
+      "label": "Herdr Core",
+      "sublabel": "Named sessions",
+      "pos": [
+        600,
+        239
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "methods",
+      "type": "backend",
+      "label": "Principal",
+      "sublabel": "Scoped review",
+      "pos": [
+        600,
+        422
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "roles",
+      "type": "external",
+      "label": "Role shells",
+      "sublabel": "11 seats \u00b7 16 trees",
+      "pos": [
+        886,
+        239
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "proof",
+      "type": "security",
+      "label": "Receipts",
+      "sublabel": "Independent verify",
+      "pos": [
+        886,
+        422
+      ],
+      "size": [
+        166,
+        70
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "person",
+      "to": "alma",
+      "id": "link-1",
+      "label": "review"
+    },
+    {
+      "from": "alma",
+      "to": "store",
+      "id": "link-2",
+      "fromSide": "top",
+      "toSide": "left",
+      "label": "save"
+    },
+    {
+      "from": "alma",
+      "to": "hc",
+      "id": "link-3",
+      "label": "check seat"
+    },
+    {
+      "from": "alma",
+      "to": "methods",
+      "id": "link-4",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "label": "fixture"
+    },
+    {
+      "from": "hc",
+      "to": "roles",
+      "id": "link-5",
+      "label": "attach"
+    },
+    {
+      "from": "methods",
+      "to": "proof",
+      "id": "link-6",
+      "label": "sign"
+    }
+  ],
+  "schema_version": 1,
+  "meta": {
+    "title": "Planeo  /  Desktop architecture",
+    "output": "desk.html",
+    "visual_preset": "signal-flow"
+  }
+}

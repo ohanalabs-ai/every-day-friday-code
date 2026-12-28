@@ -1,6 +1,6 @@
 'use strict'
 const $=id=>document.getElementById(id), esc=x=>String(x??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))
-const people=['Marcello','Santosh'], names=['Overview','Feature matrix','Screenshots','Herdr gallery','Interview','Decision']
+const people=['Marcello','Santosh'], names=['Overview','Feature matrix','Screenshots','Herdr gallery','Interview','Decision','Layouts','Archify']
 const levels=['Open','Proposed','Partial','Tested'],importance=['Skip','Useful','Important','Required']
 const key='planeo-lab-v1',blank=()=>({votes:tests.map(()=>({w:null,r:[null,null,null],note:''})),pins:[]})
 let ballots=[blank(),blank()],who=0,view=0,step=0,query='',type='',tag='',p=0,filter='',scope='',term='',mode='',side=[0,shots.findIndex(x=>x.path.endsWith('/execution.png')&&x.label!=='Offline replay')],active=0
@@ -40,7 +40,7 @@ function overview(){
  <div class="grid">${products.map((n,i)=>`<article class="card"><div class="capture">${shot(heroes[i])}</div><div class="pad"><div class="bar"><h2>${n}</h2>${tagHtml(['Native pilot','Workflow lab','Native baseline'][i],'pill')}</div><p>${['Rehearse the crew story in one window. The board, human shell, evidence and briefing stay together.','Explain how a Principal delegates work. Show workflow joins, provider overlays and the reviewer checkpoint.','Start with the original session view. Inspect a worktree, read the specialist replies and use its native terminal.'][i]}</p></div><div class="foot bar"><div><span class="score">${score(i)}</span><span class="muted"> / 100 evidence</span></div>${btn('show:'+i,shots.filter(s=>s.product===n).length+' screens →','plain mini')}</div></article>`).join('')}</div>
  <div class="grid two"><div class="panel" style="margin:0"><span class="eyebrow">Rehearsal recommendation</span><h2>Start with Alma. Keep Compozy ready.</h2><p>Show a software team resolving missing release evidence. Use Friday to explain branching work. Keep live voice, Tavus and mobile off the promised feature list until the device and account tests pass.</p><p>Scores reflect the recorded research and stated priorities. No reviewer votes are prefilled.</p></div>
  <div class="panel" style="margin:0"><div class="bar"><h3>Reviewer progress</h3>${btn('go:5','Decision →','plain')}</div>${people.map((n,i)=>`<div style="margin-top:16px"><div class="bar"><strong>${n}</strong><span class="muted">${reviews[i]} of ${tests.length}</span></div>${meter(100*reviews[i]/tests.length)}</div>`).join('')}</div></div>
- <div class="panel bar"><div><h3>Herdr extension shortlist</h3><p>Explore ${gallery.length.toLocaleString('en-US')} listings, 35 recipe digests and 20 integration notes. Review permissions before installation.</p></div>${btn('go:3','Explore gallery →')}</div>`
+ <div class="panel bar"><div><h3>Herdr extension shortlist</h3><p>Explore ${gallery.length.toLocaleString('en-US')} listings and 45 pinned recipe digests. Review permissions before installation.</p></div>${btn('go:6','Layout interview')}${btn('go:7','Archify →','dark')}</div>`
 }
 function matrix(){
  return intro('Feature matrix','Each grade describes the demonstrated slice. A partial grade can mean a fixture, a workaround or an untested step.',btn('resume','Score these features →','dark'))+`<div class="row">${levels.map((l,i)=>grade(i)+' '+i).join(' · ')}</div>
@@ -80,5 +80,5 @@ function results(){
  <p>${esc(g.blurb)}</p>${g.note?`<div class="desc">${esc(g.note)}</div>`:''}
  <div class="row" style="margin-top:12px">${g.tags.map(x=>tagHtml(x)).join('')}</div>
  <details><summary>Score and permission hints</summary>In rubric order · ${g.points.join(' + ')}<br>Check · ${esc(g.flags.join(', ')||'No keyword match. Verify manually.')}<br>Repository push · ${g.date}<br>${g.review?('Recipe SHA-256 · '+g.review):'Metadata only'}</details></div>
- <div class="foot bar"><span class="muted">${g.note?'Integration note':'Screening only'}</span>${btn('pin:'+g.id,chosen.includes(g.id)?'★ Saved':'☆ Save',chosen.includes(g.id)?'sel mini':'mini')}</div></article>`).join('')}</div>`+(rows.length>18?nav:'')
+ <div class="foot bar">${g.preview?`<a href="${esc(g.preview)}" target="_blank" rel="noreferrer">Preview →</a>`:''}<span class="muted">${g.type==='layout'?btn('nominate:'+g.id,fit.nominee===g.id?'Nominated ✓':'Nominate','mini'):g.note?'Integration note':'Screening only'}</span>${btn('pin:'+g.id,chosen.includes(g.id)?'★ Saved':'☆ Save',chosen.includes(g.id)?'sel mini':'mini')}</div></article>`).join('')}</div>`+(rows.length>18?nav:'')
 }

@@ -1,0 +1,45 @@
+✔ a held split is started as proposed or done here, with nothing of the phone's own added (1.564637ms)
+✔ a linked thread's ask is answered with a choice, and nothing else of the group is the phone's (0.216136ms)
+✔ a model for the next message, and never what the agent may do (0.215364ms)
+✔ what it took before it still takes, as it was sent (0.219741ms)
+✔ only the kinds the phone's feed draws, in order (2.092571ms)
+✔ subagents and background commands come too, for the Background tasks sheet, without pushing messages out (0.372811ms)
+✔ the newest per lane, so a quiet lane keeps its own (0.170236ms)
+✔ tool output and arguments cut to what the phone shows, reasoning dropped, arguments still JSON (0.686804ms)
+✔ a page further back: one lane's shown events before a point, newest last, and whether there are more (0.392622ms)
+✔ a plan's steps reach the phone whole, each step's words cut short, for its plan strip (0.661566ms)
+✔ the cards agents draw come too, and what a step gave back to look at (Arun, 2026-11-21: visuals in the phone's chat) (0.210407ms)
+✔ Work's artifact calls keep their title and artifact, Friday's check keeps only its phase, and a taken-back message comes too (0.539883ms)
+✔ what lands while a chat is open is cut down as its first page is (1.013687ms)
+✔ the state a phone is sent leaves out what nothing on it reads (0.42472ms)
+✔ a held split reaches the phone by its threads' names and what each is for, never their briefs, and its answer after it (0.307042ms)
+✔ sealed for the phone's key only: it opens with that key, and a changed byte or another key fails (4.766348ms)
+✔ a phone's key and token are checked; the service is Friday's unless one is named or it is off (0.727456ms)
+✔ each wait is sent once to each phone, sealed with its own key; a phone Apple says is gone stops being sent to (2.271851ms)
+✔ a phone pairs with where its notifications go, can change it, and is sent nothing while phone access is off (99.327131ms)
+✔ a test notification goes to the phone that asked, sealed, at most once every ten seconds (0.842278ms)
+✔ a waiting question waits three minutes; a failure goes at once; a finished run starts no timer (1.436503ms)
+✔ when the timer fires, only what still waits goes, and only if it wasn't seen on the computer (1.491656ms)
+✔ quiet hours follow Away: nothing pushes while Away (0.349185ms)
+✔ Away quiets the crew's places only, never a coding session the person runs (N-020) (0.268995ms)
+✔ a finished task never pushes on its own: the batched done push is off until it is turned on (0.152129ms)
+✔ a mate's finished work is pushed only when its own switch is on; other sessions follow Settings (0.257447ms)
+✔ a batch told its own pace queues for a switched-on mate even when Settings is off, and drops it when off (0.847546ms)
+✔ the phone may ask only what the phone app needs (2.757383ms)
+✔ what is passed on carries nothing of who asked or from where (1.103061ms)
+✔ the addresses offered are this computer's network's and Tailscale's, never its own loopback or a public one (0.350558ms)
+✔ networks only this computer is on are left out: VM and container bridges, and a network's own address (0.395095ms)
+✔ a phone pairs once with the code on screen, gets a token, and is refused without it; a removed phone is refused (70.378333ms)
+✔ a phone removed, or access turned off, loses its open session socket at once; two turn-ons open one listener (23.069754ms)
+✔ adding a computer leaves phone access as it was: its code opens the listener, Cancel closes it, a phone stays refused (audit REST-1) (23.040149ms)
+✔ a certificate whose curve is spelled out, which no iPhone accepts, is found to be made again (4.623513ms)
+✔ no relay id or secret is made until phone access is on, and an unused one is removed (reported 2026-12-11) (23.858563ms)
+✔ without a certificate a computer's link names only Tailscale's name, never the .local one (19.928928ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6355.009853

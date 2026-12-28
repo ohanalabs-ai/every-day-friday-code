@@ -1,0 +1,10 @@
+ok architecture intelligence/src/desk.json (9 artifact checks; composition standard: 0 errors, 0 warnings)
+intelligence/views/desk.html
+ok architecture intelligence/src/pr.json (9 artifact checks; composition standard: 0 errors, 0 warnings)
+intelligence/views/pr.html
+ok architecture intelligence/src/impact.json (9 artifact checks; composition standard: 0 errors, 0 warnings)
+intelligence/views/impact.html
+ok sequence intelligence/src/bug.json (9 artifact checks; composition standard: 0 errors, 0 warnings)
+intelligence/views/bug.html
+ok sequence intelligence/src/handoff.json (9 artifact checks; composition standard: 0 errors, 0 warnings)
+intelligence/views/handoff.html

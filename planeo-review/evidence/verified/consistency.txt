@@ -1,0 +1,3 @@
+PASS 108 screenshot digests and 18 duplicate captures
+PASS 2,907 listings, 3 CSV exports, 45 recipe records, 12 variants, 7 native captures
+PASS five Archify diagram input, output and source evidence digests

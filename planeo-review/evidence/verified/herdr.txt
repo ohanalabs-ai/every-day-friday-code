@@ -1,0 +1,17 @@
+PASS main layout main 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS terminals layout terminals 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS planeo layout planeo 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS boutique layout planeo 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS office-full layout office-full 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS orrery layout orrery 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+PASS darkroom layout darkroom 2 spaces, 8 tabs, 8 pane and terminal IDs unchanged, status.errors empty
+Herdr App 0.1.21 on Linux virtual display, Herdr Core 0.1.23. Two principal shells with prepared text and six Python status-only role fixtures. No live inference.
+Installed copies of both Planeo mods passed herdr-app check. A reload warning reported stranded timer tasks. No long-run leak or uptime test.
+Native control enabled motion and changed the label to Pause motion. SHA-256 of RGB 180x40 at (460,12) from two shots separated by 0.43 seconds
+e03b6d15d1cf62550e80f4b45f9b4d71b9d2cb4f37edcad9b6a018d9f4f1fe83
+8c8caeada7969f8889eb400b1857b1f0e0dd01bc4153734f5079710d1db90df9
+Motion returned to disabled before capture. Reload warning also appears with selected gallery layouts.
+PASS install.py created a new private profile and refused overwrite.
+PASS rehearse.py rejected the welcome overlay and created both spaces after it closed.
+PASS clean profile rerun after setup across main, terminals, planeo and Boutique.
+PASS hc ls still showed 8 live terminals after closing the only window. Relaunch restored layout planeo, space, tab, pane and terminal identifiers with no reported status errors. Same host and live Core daemon, no reboot.

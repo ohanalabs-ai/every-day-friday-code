@@ -4,11 +4,13 @@
 
 [Public gallery](https://herdr.dev/gallery/) · [Mods](https://herdr.dev/gallery/?type=mods) · [Full ranking](catalog/ranking.csv) · [Recipe hashes](catalog/reviewed.json)
 
+[Customer interview and ten additional candidates](studio/README.md) · [Tested switcher](herdr/README.md) · [Full layouts CSV](catalog/all-layouts.csv) · [Full mods CSV](catalog/all-mods.csv) · [Architecture output](intelligence/README.md)
+
 ## What was searched
 
 The [gallery client](https://herdr.dev/live/gallery.js) uses two indexes. The [mods snapshot](https://assets.herdr.dev/mods/index.json) at 2026-12-28 04:30 UTC includes 1,941 listings. The [layout snapshot](https://assets.herdr.dev/layouts/index.json) at 2026-12-27 18:00 UTC includes 966. The downloaded versions are [mods.json](catalog/mods.json) and [layouts.json](catalog/layouts.json). These are separate generation times. The gallery publisher reports no truncation and skipped 252 mod and 58 layout source records. The coverage claim is all 2,907 published entries in these snapshots. It excludes skipped repositories, unlisted work, community posts and subsequent changes.
 
-The screening uses title and blurb for all entries. Thirty-five selected recipe files were fetched at the recorded revisions. The digest and source are retained. Twenty integration notes reflect targeted reading of recipes. This was not a full code audit or a runtime test of those mods. No remote preview image, installer or gallery code is loaded by the decision app.
+The screening uses title and blurb for all entries. Thirty-five initial recipes and [ten additional layouts](studio/layouts.js) were fetched at the recorded revisions. The 45 recipe digests are retained in the full CSV. Twenty original integration notes and the additional ten layout evaluations reflect targeted reading. Of those ten we launched Officetime, Orrery and Darkroom in a separate disposable Herdr App session. The decision app loads no remote images or gallery code automatically. Links to 2,730 online previews, including 915 layout previews, open only by request. Author thumbnails, native captures and source-only evaluations are identified separately.
 
 ## Score out of 100
 

@@ -1,0 +1,84 @@
+{
+  "diagram_type": "sequence",
+  "participants": [
+    {
+      "id": "human",
+      "label": "Reviewer",
+      "type": "external"
+    },
+    {
+      "id": "principal",
+      "label": "Principal",
+      "type": "backend"
+    },
+    {
+      "id": "k8s",
+      "label": "Kubernetes",
+      "type": "cloud"
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "type": "backend"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "type": "external"
+    }
+  ],
+  "messages": [
+    {
+      "from": "human",
+      "to": "principal",
+      "y": 178,
+      "label": "Review VOTE-18",
+      "variant": "emphasis"
+    },
+    {
+      "from": "principal",
+      "to": "k8s",
+      "y": 242,
+      "label": "2 \u00b7 review-observed",
+      "variant": "default"
+    },
+    {
+      "from": "principal",
+      "to": "docker",
+      "y": 306,
+      "label": "3 \u00b7 review-provenance",
+      "variant": "default"
+    },
+    {
+      "from": "principal",
+      "to": "github",
+      "y": 370,
+      "label": "5 \u00b7 review-trace",
+      "variant": "default"
+    },
+    {
+      "from": "principal",
+      "to": "human",
+      "y": 434,
+      "label": "7 \u00b7 Join the evidence",
+      "variant": "return"
+    },
+    {
+      "from": "principal",
+      "to": "human",
+      "y": 498,
+      "label": "8 \u00b7 Hold for human review",
+      "variant": "emphasis"
+    }
+  ],
+  "schema_version": 1,
+  "meta": {
+    "title": "VOTE-18  /  Specialist review",
+    "output": "handoff.html",
+    "visual_preset": "signal-flow",
+    "viewBox": [
+      1120,
+      660
+    ]
+  }
+}

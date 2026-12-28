@@ -85,7 +85,7 @@ with sync_playwright() as api:
     go('go:0')
     p.reload()
     p.set_viewport_size({'width':390,'height':844})
-    for i in range(6):
+    for i in range(8):
         go('go:'+str(i))
         assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),i
         if i in [0,4]:snap('mobile-'+str(i))
@@ -93,6 +93,45 @@ with sync_playwright() as api:
     p.evaluate("""async()=>{for(let i=0;i<shots.length;i++){
      let el=new Image();el.src=source(i);await el.decode()
     }}""")
+    p.goto(p.url.split('#')[0]+'#layouts')
+    go('go:6')
+    assert p.locator('article').count()==10
+    go('fit:goal:0')
+    go('fit:motion:0')
+    go('fit:density:2')
+    p.set_viewport_size({'width':1320,'height':1400})
+    snap('07-layouts')
+    assert p.locator('[data-act^="native:"]').count()==7
+    p.evaluate("Promise.all([...document.images].map(i=>{i.loading='eager';return i.decode()}))")
+    go('native:planeo')
+    assert 'native test' in p.locator('#zoom').inner_text()
+    go('close')
+    go('selectLayout:afterhours:afterhours-folders')
+    assert 'afterhours-folders' in p.locator('.cli').inner_text()
+    with p.expect_download() as info:go('saveFit')
+    import json
+    assert json.loads(info.value.path().read_text())['chosen']['layout']=='afterhours-folders'
+    p.reload()
+    assert 'afterhours-folders' in p.locator('.cli').inner_text()
+    go('allLayouts')
+    assert '966 entries' in p.locator('#results').inner_text()
+    assert p.evaluate('gallery.filter(g=>g.review).length')==45
+    assert p.evaluate('gallery.filter(g=>g.preview && g.type==="layout").length')==915
+    p.locator('[data-act^="nominate:"]').first.click()
+    assert 'extra gallery nomination' in p.locator('#main').inner_text().lower()
+    with p.expect_download() as info:go('saveFit')
+    report=json.loads(info.value.path().read_text())
+    assert report['galleryNomination']['requiresReview'] and report['chosen']['layout']=='afterhours-folders'
+    go('unnominate')
+    assert p.evaluate("layoutReport().galleryNomination===null")
+    go('go:7')
+    for j in range(5):
+        go('diagram:'+str(j))
+        frame=p.frame_locator('#diagramFrame')
+        frame.locator('svg').first.wait_for(state='attached')
+        p.wait_for_timeout(350)
+        assert frame.locator('svg').count()>0
+        p.screenshot(path=out/f'08-diagram-{j}.png')
     assert not errors,errors
-    print('PASS | 6 desktop and mobile pages | 108 images decoded | compare, shortlist, 2 voters, storage, transfer, veto, report')
+    print('PASS | 8 desktop and mobile pages | 108 images decoded | compare, shortlist, 2 voters, storage, transfer, veto, report | 10 layout profiles, 966 nominations eligible | 7 native Herdr captures | 5 diagrams')
     browser.close()

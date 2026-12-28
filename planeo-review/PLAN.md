@@ -7,12 +7,18 @@ Lead with a **software factory that can explain and hold a risky release**. A pa
 | Trial | Research score | Simplest useful result | Cost and decisive limit |
 | --- | ---: | --- | --- |
 | Alma + Herdr | 69 | Select a card and see the owning terminal, crew briefing, board and evidence in one window. | Requires a maintained Go fork and Core install. Local pilot state is separate. Dependencies and live media need review. |
-| Friday | 63 | Show the workflow planner, parallel specialists, proposal and reviewer. | The shell, lab and routes need the combined fork. Some evidence is in a separate lab. Test the actual provider turn. |
-| Compozy | 57 | Demonstrate native sessions and worktrees with no desktop code changes. | Easiest configuration baseline. Profile ownership matters for terminal control. Additional native views remain open. |
+| Friday | 65 | Show the workflow planner, parallel specialists, proposal and reviewer. | The shell, lab and routes need the combined fork. Some evidence is in a separate lab. Test the actual provider turn. |
+| Compozy | 59 | Demonstrate native sessions and worktrees with no desktop code changes. | Easiest configuration baseline. Profile ownership matters for terminal control. Additional native views remain open. |
 
 [Complete 20-feature rubric](criteria.js) · [Screenshot index](evidence/README.md) · [Mod shortlist](HERDR.md)
 
 The numbers reflect the weights in the matrix. The score favors desktop extensibility, continuous context and media. It is sensitive to those priorities. In a session focused on least customization, start with Compozy. For explaining workflow joins to engineering leadership, show Friday. No independent cold-start timing or partner preference has been measured. An incomplete Live voice, video or mobile test must stay visible even if reviewers like the design.
+
+## What to show before the demonstration
+
+Use the [layout interview](studio/README.md) to choose how to explain the work. Prioritize an attributed, visible terminal and a recoverable approval over visual customizations. Use the [separate Herdr App profile](herdr/README.md) to show that an operator can switch layouts while the shells live. Keep [Archify](intelligence/README.md) available as a shared output. For the ten-minute story, use Alma with the actual board and worktrees. Avoid implying that changing layouts moves a session between different products.
+
+Mobile evidence changed the desktop comparison. The stock Alma tree has iOS Legion UI in `ios-native/Alma/Legion/LegionHomeView.swift` and Android Legion API code in `android-native/app/src/main/java/me/yetone/alma/networking/LegionApi.kt`. Friday's `src/client/phone-app.ts` points to an iPhone companion and [37 phone checks](evidence/verified/friday-phone.txt) passed. Compozy documents an Expo client for both operating systems in `mobile/README.md`. Each gets one point for indirect evidence in the mobile row. We have no end-to-end Planeo phone test. Require a live device paired to the right session, revocation, screen lock, redacted notifications and recovery before presenting mobile continuity.
 
 ## Ten-minute customer story
 
@@ -46,5 +52,7 @@ Never ask partners to share credentials for the rehearsal. Avoid showing private
 4. **Rekorda.** Record post-run observations with evidence references, revision and retention limits in private Hindsight banks. Require promotion into a shared OKF view. Import only reviewed typed nodes into Neo4j. Authorize source access again at query time. Store an independent graph per repository and revision. Join Boutique only through explicit service identifiers and retain origin on every edge. Benchmark a cold source-only answer, a fresh harness with scoped recall and a second role on the same ticket. Separate input, cached, output and retrieval costs. Reject stale evidence or missing citations. No token reduction is asserted.
 5. **Voice and meetings.** Start with a dedicated Sheepdog instance for a single crew. Use an approved OpenAI Live model ID confirmed on the target account. Check interruption, consent, captions, local mute, disconnect and redacted transcript retention. Do not infer Live API access from a ChatGPT login. Bind Tavus conversations to a short-lived meeting identity through a server-side broker. Give the participant a read-only scoped Rekorda proxy. Require invitation approval, participant disclosure, revocation and a human to release the summary. Test Pipecat / Daily, Zoom, Meet and Teams separately. A launch link alone is insufficient.
 6. **Mobile and extension release.** Test iPhone and Android browser pairing against a locked workstation, a changed network and a revoked device. Validate accessibility, background limits and no ambient microphone. Compare the [Herdr candidate queue](HERDR.md) with native ports. Require version pinning, permissions review, update controls and rollback before distributing an extension. Do not promise a native Android app or binary compatibility between Alma and Herdr App.
+
+7. **Evidence and customer views.** Store a versioned layout preference separately from runtime identity. Permit only reviewed, installed layouts. Test terminal and approval continuity under each change, including reduced motion, keyboard navigation and instant return to the standard view. Require an Archify output linked to the right change, observed failure or architectural decision. See the [acceptance criteria](intelligence/README.md). Optional appearance studies come last.
 
 The fast path for January is the local two-ticket walkthrough, followed by the least mature capability that actually passes its exit test. Keep the CTO and family narrative optional and use consented material only.

@@ -45,7 +45,8 @@ function verdict(){
 function draw(top=false){
  $('nav').innerHTML=names.map((n,i)=>btn('go:'+i,n,view===i?'sel':'',view===i?'aria-current="page"':'')).join('')
  $('voter').innerHTML='<span class="avatar">'+people[who][0]+'</span>'+people[who]+' ⇄'
- $('main').innerHTML=[overview,matrix,screens,catalog,interview,verdict][view]()
+ $('main').innerHTML=[overview,matrix,screens,catalog,interview,verdict,studio,architecture][view]()
+ if(view===7)mountDiagram()
  if(view===2)pictures()
  if(view===3)results()
  if(top)window.scrollTo(0,0)
@@ -91,10 +92,11 @@ document.addEventListener('change',e=>{
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-act]')?.dataset.act
  if(!a)return
+ if(studioClick(a))return
  const [action,x,y]=a.split(':'),n=Number(x),b=ballots[who],v=b.votes[step]
  let top=false
  switch(action){
- case 'go':view=n;top=true;break
+ case 'go':view=n;try{history.replaceState(null,'',location.href.split('#')[0]+(n===7?'#architecture':n===6?'#layouts':''))}catch{}top=true;break
  case 'switch':who=1-who;notify('Reviewing as '+people[who]);break
  case 'who':who=n;break
  case 'resume':step=b.votes.findIndex(v=>!complete(v));if(step===-1)step=0;view=4;top=true;break
@@ -117,11 +119,13 @@ document.addEventListener('click',e=>{
  case 'rating':v.r[n]=Number(y);save();break
  case 'export':download('Planeo-'+people[who],bundle(who));return
  case 'import':$('file').click();return
- case 'report':download('Planeo-decision',{result:$('main').querySelector('.highlight h2').textContent,summary:[...document.querySelectorAll('.result')].map(e=>e.innerText),order:products,interviews:[bundle(0),bundle(1)],extensions:gallery.filter(g=>ballots.some(b=>b.pins.includes(g.id))).map(g=>[g.name,g.repo,g.url])});return
+ case 'report':download('Planeo-decision',{result:$('main').querySelector('.highlight h2').textContent,summary:[...document.querySelectorAll('.result')].map(e=>e.innerText),order:products,layoutPreference:layoutReport(),interviews:[bundle(0),bundle(1)],extensions:gallery.filter(g=>ballots.some(b=>b.pins.includes(g.id))).map(g=>[g.name,g.repo,g.url])});return
  default:return
  }
  draw(top)
  if(view===4&&innerWidth<1021)document.querySelector('aside .sel')?.scrollIntoView({inline:'center',block:'nearest'})
 })
-document.addEventListener('keydown',e=>{if($('zoom').open&&['ArrowRight','ArrowLeft'].includes(e.key))zoom(active+(e.key==='ArrowRight'?1:-1))})
+document.addEventListener('keydown',e=>{if($('zoom').open&&view!==6&&['ArrowRight','ArrowLeft'].includes(e.key))zoom(active+(e.key==='ArrowRight'?1:-1))})
+view=location.hash==='#architecture'?7:location.hash==='#layouts'?6:0
+window.addEventListener('hashchange',()=>{view=location.hash==='#architecture'?7:location.hash==='#layouts'?6:0;draw(true)})
 draw()

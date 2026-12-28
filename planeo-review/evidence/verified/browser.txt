@@ -1,1 +1,1 @@
-PASS | 6 desktop and mobile pages | 108 images decoded | compare, shortlist, 2 voters, storage, transfer, veto, report
+PASS | 8 desktop and mobile pages | 108 images decoded | compare, shortlist, 2 voters, storage, transfer, veto, report | 10 layout profiles, 966 nominations eligible | 7 native Herdr captures | 5 diagrams
