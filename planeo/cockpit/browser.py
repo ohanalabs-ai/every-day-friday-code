@@ -19,6 +19,7 @@ def smoke(page, url):
     page.set_default_timeout(14000)
     origin = url.split("/?")[0]
     page.route("**/*", lambda r: r.continue_() if r.request.url.startswith((origin + "/", "blob:", "data:")) else r.abort())
+    assert page.request.get(origin+"/api/planeo/evidence/vote").status != 200
     page.goto(url, wait_until="domcontentloaded")
     page.locator(".pc-root").wait_for()
 
@@ -94,6 +95,14 @@ def smoke(page, url):
     shot("human-review")
     click("Request changes")
     expect(page.locator(".pc-review-body")).to_contain_text("Changes requested")
+    click("Restart replay")
+    click("Play replay")
+    page.get_by_text("Request review",exact=True).wait_for(timeout=20000)
+    click("Request review")
+    reviewer.fill("demo-reviewer")
+    click("Ask")
+    click("Acknowledge")
+    expect(page.locator(".pc-review-body")).to_contain_text("Acknowledged locally")
     click("demo-website")
     expect(page.locator(".pc-now")).to_have_text("Investigate")
     click("Customize views")

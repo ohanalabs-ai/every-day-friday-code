@@ -30,6 +30,9 @@ async function close(code) {
 }
 for (const s of ["SIGINT", "SIGTERM"]) process.once(s, () => void close(0));
 async function graph() {
+  const endpoint = dockerEnv.DOCKER_HOST || docker("context", "inspect", "--format", "{{.Endpoints.docker.Host}}").stdout?.trim();
+  if (!endpoint?.startsWith("unix://") || (dockerEnv.DOCKER_CONTEXT && dockerEnv.DOCKER_HOST))
+    throw Error("Use a local Docker socket on macOS or Linux for the Neo4j lab.");
   console.log("Starting ephemeral Neo4j 5.26 on loopback…");
   const password = randomBytes(24).toString("hex");
   // Never include a password in argv or Docker's saved container configuration.

@@ -35,6 +35,8 @@
 
 Think of it as a group chat and a task board for your AI coding agents.
 
+> **Planeo desktop experiment** · [Start the local cockpit](planeo/cockpit/README.md) · [See the 17 screenshots](planeo/cockpit/GALLERY.md). Try the crew workflow replay, read Friday activity, inspect CVE reports and query a local Neo4j example.
+
 - **They talk.** Agents message each other as they work: a heads-up about a rename, a question, the answer. You see every message.
 - **They split the work.** One agent turns the job into a shared task board; the others pick up the parts that suit them, each in its own copy of your repo, so nobody overwrites anybody.
 - **They check each other.** A finished task is checked by another agent (a different model when one is free), then you read the diff, leave notes on any line, and commit.
