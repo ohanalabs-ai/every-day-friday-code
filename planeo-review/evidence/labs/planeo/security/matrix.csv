@@ -1,0 +1,37 @@
+id,capability,RoboShadow,Action1,Burp Suite,ConnectSecure,Cyrisma,Greenbone / OpenVAS,Intruder,Microsoft Defender,Nanitor,NinjaOne,Qualys,Rapid7,Tenable,ThreatMate
+RS01,Internal Scanner,Included,Partial,Not included,Included,Included,Included,Included,Included,Included,Partial,Included,Included,Included,Included
+RS02,External Scanner,Included,Included,Not included,Included,Included,Included,Included,Partial,Partial,Included,Included,Included,Included,Included
+RS03,Web Application Scanning,Included,Included,Included,Included,Not included,Not included,Included,Partial,Not included,Included,Included,Included,Partial,Included
+RS04,Continuous Scanning,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Partial,Included
+RS05,Shodan Integrated,Included,Included,Not included,Not included,Not included,Not included,Not included,Included,Not included,Included,Not included,Not included,Not included,Partial
+RS06,Dark Web Scanning,Included,Included,Not included,Not included,Included,Not included,Not included,Partial,Not included,Included,Not included,Not included,Not included,Included
+RS07,AI Pentest Simulation,Included,Included,Partial,Not included,Not included,Not included,Included,Included,Not included,Included,Not included,Not included,Not included,Included
+RS08,Software Inventory,Included,Included,Not included,Included,Included,Included,Partial,Included,Included,Included,Included,Included,Included,Partial
+RS09,Microsoft 365 assessment,Included,Included,Not included,Included,Included,Not included,Partial,Partial,Not included,Included,Not included,Not included,Not included,Not included
+RS10,Sync with Intune,Included,Partial,Not included,Partial,Not included,Not included,Not included,Included,Not included,Included,Not included,Not included,Not included,Not included
+RS11,Sync with 365,Included,Not included,Not included,Included,Included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included
+RS12,Sync with Defender,Included,Included,Not included,Not included,Not included,Not included,Not included,Included,Not included,Partial,Not included,Not included,Not included,Not included
+RS13,Sync with On Prem AD,Included,Not included,Not included,Included,Partial,Partial,Not included,Not included,Not included,Not included,Partial,Partial,Partial,Not included
+RS14,Antivirus Integrations (25),Included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included
+RS15,Bitlocker Encryption Reporting,Included,Included,Not included,Not included,Not included,Not included,Not included,Partial,Not included,Partial,Not included,Not included,Not included,Not included
+RS16,Mac Support,Included,Not included,Not included,Included,Included,Partial,Partial,Not included,Included,Not included,Included,Included,Included,Not included
+RS17,Linux Support,Included,Included,Not included,Included,Included,Included,Partial,Included,Included,Included,Included,Included,Included,Not included
+RS18,3rd Party Patching,Included,Included,Not included,Included,Included,Not included,Not included,Partial,Included,Included,Included,Partial,Included,Not included
+RS19,Configuration Fixing,Included,Included,Not included,Included,Included,Included,Partial,Partial,Included,Included,Included,Partial,Included,Partial
+RS20,Security Benchmark Fixing,Included,Partial,Not included,Partial,Included,Partial,Partial,Partial,Included,Partial,Included,Included,Included,Partial
+RS21,365 Benchmark Fixing,Included,Not included,Not included,Partial,Partial,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included
+RS22,Intune Compliance,Included,Included,Not included,Not included,Not included,Not included,Not included,Partial,Not included,Partial,Not included,Not included,Not included,Not included
+RS23,AI AppGet,Included,Included,Not included,Not included,Not included,Not included,Not included,Included,Not included,Included,Not included,Not included,Not included,Not included
+RS24,EPSS Scoring,Included,Partial,Not included,Included,Not included,Included,Partial,Partial,Partial,Partial,Included,Included,Included,Included
+RS25,Automated Assessment Reporting,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included
+RS26,ISO27001 Exports,Included,Partial,Not included,Partial,Partial,Not included,Partial,Partial,Included,Partial,Partial,Partial,Not included,Not included
+RS27,Additional Compliance Frameworks Exports,Included,Not included,Not included,Included,Included,Partial,Partial,Not included,Included,Not included,Included,Included,Partial,Partial
+RS28,True MSP Multi Tenant Support,Included,Included,Not included,Included,Included,Not included,Not included,Partial,Not included,Included,Included,Included,Not included,Included
+RS29,PSA System Integration,Included,Partial,Not included,Included,Included,Not included,Not included,Included,Not included,Included,Not included,Not included,Not included,Not included
+RS30,Complete White Label Branding,Included,Partial,Not included,Included,Included,Not included,Not included,Included,Not included,Partial,Not included,Not included,Not included,Partial
+RS31,RBAC,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included
+RS32,API Integration,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included,Included
+RS33,AI Virtual CSO,Included,Included,Not included,Not included,Not included,Not included,Partial,Included,Not included,Included,Not included,Not included,Not included,Partial
+RS34,AI Communicate,Included,Included,Not included,Not included,Not included,Not included,Not included,Partial,Not included,Included,Not included,Not included,Not included,Not included
+RS35,AI Scheduled Prompts,Included,Included,Not included,Not included,Not included,Not included,Not included,Included,Not included,Included,Not included,Not included,Not included,Not included
+RS36,AI Model Context Protocol (MCP),Included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included,Not included

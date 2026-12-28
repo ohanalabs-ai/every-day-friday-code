@@ -1,0 +1,469 @@
+id,group,capability,roboshadow_claim,competitor,competitor_claim,publisher,source_url
+RS01,Scan & discover,Internal Scanner,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS02,Scan & discover,External Scanner,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS03,Scan & discover,Web Application Scanning,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS04,Scan & discover,Continuous Scanning,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS05,Scan & discover,Shodan Integrated,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS06,Scan & discover,Dark Web Scanning,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS07,Scan & discover,AI Pentest Simulation,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS08,Scan & discover,Software Inventory,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS11,Microsoft & estate visibility,Sync with 365,Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS16,Microsoft & estate visibility,Mac Support,Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS17,Microsoft & estate visibility,Linux Support,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS18,Fix & harden,3rd Party Patching,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS19,Fix & harden,Configuration Fixing,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS20,Fix & harden,Security Benchmark Fixing,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS21,Fix & harden,365 Benchmark Fixing,Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS22,Fix & harden,Intune Compliance,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS23,Fix & harden,AI AppGet,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS29,Operate at scale,PSA System Integration,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS30,Operate at scale,Complete White Label Branding,Included,Action1,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS31,Operate at scale,RBAC,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS32,Operate at scale,API Integration,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS33,AI assistance,AI Virtual CSO,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS34,AI assistance,AI Communicate,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS35,AI assistance,AI Scheduled Prompts,Included,Action1,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Action1,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-action1
+RS01,Scan & discover,Internal Scanner,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS02,Scan & discover,External Scanner,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS03,Scan & discover,Web Application Scanning,Included,Burp Suite,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS04,Scan & discover,Continuous Scanning,Included,Burp Suite,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS05,Scan & discover,Shodan Integrated,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS06,Scan & discover,Dark Web Scanning,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS07,Scan & discover,AI Pentest Simulation,Included,Burp Suite,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS08,Scan & discover,Software Inventory,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS11,Microsoft & estate visibility,Sync with 365,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS16,Microsoft & estate visibility,Mac Support,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS17,Microsoft & estate visibility,Linux Support,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS18,Fix & harden,3rd Party Patching,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS19,Fix & harden,Configuration Fixing,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS20,Fix & harden,Security Benchmark Fixing,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS21,Fix & harden,365 Benchmark Fixing,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS22,Fix & harden,Intune Compliance,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS23,Fix & harden,AI AppGet,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Burp Suite,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS29,Operate at scale,PSA System Integration,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS30,Operate at scale,Complete White Label Branding,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS31,Operate at scale,RBAC,Included,Burp Suite,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS32,Operate at scale,API Integration,Included,Burp Suite,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS33,AI assistance,AI Virtual CSO,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS34,AI assistance,AI Communicate,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS35,AI assistance,AI Scheduled Prompts,Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Burp Suite,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-burp-suite
+RS01,Scan & discover,Internal Scanner,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS02,Scan & discover,External Scanner,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS03,Scan & discover,Web Application Scanning,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS04,Scan & discover,Continuous Scanning,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS05,Scan & discover,Shodan Integrated,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS06,Scan & discover,Dark Web Scanning,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS07,Scan & discover,AI Pentest Simulation,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS08,Scan & discover,Software Inventory,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS10,Microsoft & estate visibility,Sync with Intune,Included,ConnectSecure,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS11,Microsoft & estate visibility,Sync with 365,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS12,Microsoft & estate visibility,Sync with Defender,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS16,Microsoft & estate visibility,Mac Support,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS17,Microsoft & estate visibility,Linux Support,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS18,Fix & harden,3rd Party Patching,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS19,Fix & harden,Configuration Fixing,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS20,Fix & harden,Security Benchmark Fixing,Included,ConnectSecure,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS21,Fix & harden,365 Benchmark Fixing,Included,ConnectSecure,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS22,Fix & harden,Intune Compliance,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS23,Fix & harden,AI AppGet,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,ConnectSecure,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS29,Operate at scale,PSA System Integration,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS30,Operate at scale,Complete White Label Branding,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS31,Operate at scale,RBAC,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS32,Operate at scale,API Integration,Included,ConnectSecure,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS33,AI assistance,AI Virtual CSO,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS34,AI assistance,AI Communicate,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS35,AI assistance,AI Scheduled Prompts,Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,ConnectSecure,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-connectsecure
+RS01,Scan & discover,Internal Scanner,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS02,Scan & discover,External Scanner,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS03,Scan & discover,Web Application Scanning,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS04,Scan & discover,Continuous Scanning,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS05,Scan & discover,Shodan Integrated,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS06,Scan & discover,Dark Web Scanning,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS07,Scan & discover,AI Pentest Simulation,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS08,Scan & discover,Software Inventory,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS11,Microsoft & estate visibility,Sync with 365,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Cyrisma,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS16,Microsoft & estate visibility,Mac Support,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS17,Microsoft & estate visibility,Linux Support,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS18,Fix & harden,3rd Party Patching,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS19,Fix & harden,Configuration Fixing,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS20,Fix & harden,Security Benchmark Fixing,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS21,Fix & harden,365 Benchmark Fixing,Included,Cyrisma,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS22,Fix & harden,Intune Compliance,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS23,Fix & harden,AI AppGet,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Cyrisma,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS29,Operate at scale,PSA System Integration,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS30,Operate at scale,Complete White Label Branding,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS31,Operate at scale,RBAC,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS32,Operate at scale,API Integration,Included,Cyrisma,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS33,AI assistance,AI Virtual CSO,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS34,AI assistance,AI Communicate,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS35,AI assistance,AI Scheduled Prompts,Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Cyrisma,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-cyrisma
+RS01,Scan & discover,Internal Scanner,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS02,Scan & discover,External Scanner,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS03,Scan & discover,Web Application Scanning,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS04,Scan & discover,Continuous Scanning,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS05,Scan & discover,Shodan Integrated,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS06,Scan & discover,Dark Web Scanning,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS07,Scan & discover,AI Pentest Simulation,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS08,Scan & discover,Software Inventory,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS11,Microsoft & estate visibility,Sync with 365,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Greenbone / OpenVAS,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS16,Microsoft & estate visibility,Mac Support,Included,Greenbone / OpenVAS,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS17,Microsoft & estate visibility,Linux Support,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS18,Fix & harden,3rd Party Patching,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS19,Fix & harden,Configuration Fixing,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS20,Fix & harden,Security Benchmark Fixing,Included,Greenbone / OpenVAS,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS21,Fix & harden,365 Benchmark Fixing,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS22,Fix & harden,Intune Compliance,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS23,Fix & harden,AI AppGet,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Greenbone / OpenVAS,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS29,Operate at scale,PSA System Integration,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS30,Operate at scale,Complete White Label Branding,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS31,Operate at scale,RBAC,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS32,Operate at scale,API Integration,Included,Greenbone / OpenVAS,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS33,AI assistance,AI Virtual CSO,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS34,AI assistance,AI Communicate,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS35,AI assistance,AI Scheduled Prompts,Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Greenbone / OpenVAS,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-greenbone-openvas
+RS01,Scan & discover,Internal Scanner,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS02,Scan & discover,External Scanner,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS03,Scan & discover,Web Application Scanning,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS04,Scan & discover,Continuous Scanning,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS05,Scan & discover,Shodan Integrated,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS06,Scan & discover,Dark Web Scanning,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS07,Scan & discover,AI Pentest Simulation,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS08,Scan & discover,Software Inventory,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS11,Microsoft & estate visibility,Sync with 365,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS16,Microsoft & estate visibility,Mac Support,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS17,Microsoft & estate visibility,Linux Support,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS18,Fix & harden,3rd Party Patching,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS19,Fix & harden,Configuration Fixing,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS20,Fix & harden,Security Benchmark Fixing,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS21,Fix & harden,365 Benchmark Fixing,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS22,Fix & harden,Intune Compliance,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS23,Fix & harden,AI AppGet,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS29,Operate at scale,PSA System Integration,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS30,Operate at scale,Complete White Label Branding,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS31,Operate at scale,RBAC,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS32,Operate at scale,API Integration,Included,Intruder,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS33,AI assistance,AI Virtual CSO,Included,Intruder,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS34,AI assistance,AI Communicate,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS35,AI assistance,AI Scheduled Prompts,Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Intruder,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-intruder
+RS01,Scan & discover,Internal Scanner,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS02,Scan & discover,External Scanner,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS03,Scan & discover,Web Application Scanning,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS04,Scan & discover,Continuous Scanning,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS05,Scan & discover,Shodan Integrated,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS06,Scan & discover,Dark Web Scanning,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS07,Scan & discover,AI Pentest Simulation,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS08,Scan & discover,Software Inventory,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS11,Microsoft & estate visibility,Sync with 365,Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS16,Microsoft & estate visibility,Mac Support,Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS17,Microsoft & estate visibility,Linux Support,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS18,Fix & harden,3rd Party Patching,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS19,Fix & harden,Configuration Fixing,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS20,Fix & harden,Security Benchmark Fixing,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS21,Fix & harden,365 Benchmark Fixing,Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS22,Fix & harden,Intune Compliance,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS23,Fix & harden,AI AppGet,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS29,Operate at scale,PSA System Integration,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS30,Operate at scale,Complete White Label Branding,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS31,Operate at scale,RBAC,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS32,Operate at scale,API Integration,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS33,AI assistance,AI Virtual CSO,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS34,AI assistance,AI Communicate,Included,Microsoft Defender,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS35,AI assistance,AI Scheduled Prompts,Included,Microsoft Defender,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Microsoft Defender,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-microsoft-defender
+RS01,Scan & discover,Internal Scanner,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS02,Scan & discover,External Scanner,Included,Nanitor,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS03,Scan & discover,Web Application Scanning,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS04,Scan & discover,Continuous Scanning,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS05,Scan & discover,Shodan Integrated,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS06,Scan & discover,Dark Web Scanning,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS07,Scan & discover,AI Pentest Simulation,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS08,Scan & discover,Software Inventory,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS11,Microsoft & estate visibility,Sync with 365,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS16,Microsoft & estate visibility,Mac Support,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS17,Microsoft & estate visibility,Linux Support,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS18,Fix & harden,3rd Party Patching,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS19,Fix & harden,Configuration Fixing,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS20,Fix & harden,Security Benchmark Fixing,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS21,Fix & harden,365 Benchmark Fixing,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS22,Fix & harden,Intune Compliance,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS23,Fix & harden,AI AppGet,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Nanitor,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS29,Operate at scale,PSA System Integration,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS30,Operate at scale,Complete White Label Branding,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS31,Operate at scale,RBAC,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS32,Operate at scale,API Integration,Included,Nanitor,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS33,AI assistance,AI Virtual CSO,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS34,AI assistance,AI Communicate,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS35,AI assistance,AI Scheduled Prompts,Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Nanitor,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-nanitor
+RS01,Scan & discover,Internal Scanner,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS02,Scan & discover,External Scanner,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS03,Scan & discover,Web Application Scanning,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS04,Scan & discover,Continuous Scanning,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS05,Scan & discover,Shodan Integrated,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS06,Scan & discover,Dark Web Scanning,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS07,Scan & discover,AI Pentest Simulation,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS08,Scan & discover,Software Inventory,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS10,Microsoft & estate visibility,Sync with Intune,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS11,Microsoft & estate visibility,Sync with 365,Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS12,Microsoft & estate visibility,Sync with Defender,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS16,Microsoft & estate visibility,Mac Support,Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS17,Microsoft & estate visibility,Linux Support,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS18,Fix & harden,3rd Party Patching,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS19,Fix & harden,Configuration Fixing,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS20,Fix & harden,Security Benchmark Fixing,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS21,Fix & harden,365 Benchmark Fixing,Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS22,Fix & harden,Intune Compliance,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS23,Fix & harden,AI AppGet,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS29,Operate at scale,PSA System Integration,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS30,Operate at scale,Complete White Label Branding,Included,NinjaOne,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS31,Operate at scale,RBAC,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS32,Operate at scale,API Integration,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS33,AI assistance,AI Virtual CSO,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS34,AI assistance,AI Communicate,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS35,AI assistance,AI Scheduled Prompts,Included,NinjaOne,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,NinjaOne,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-ninjaone
+RS01,Scan & discover,Internal Scanner,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS02,Scan & discover,External Scanner,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS03,Scan & discover,Web Application Scanning,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS04,Scan & discover,Continuous Scanning,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS05,Scan & discover,Shodan Integrated,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS06,Scan & discover,Dark Web Scanning,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS07,Scan & discover,AI Pentest Simulation,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS08,Scan & discover,Software Inventory,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS11,Microsoft & estate visibility,Sync with 365,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Qualys,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS16,Microsoft & estate visibility,Mac Support,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS17,Microsoft & estate visibility,Linux Support,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS18,Fix & harden,3rd Party Patching,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS19,Fix & harden,Configuration Fixing,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS20,Fix & harden,Security Benchmark Fixing,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS21,Fix & harden,365 Benchmark Fixing,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS22,Fix & harden,Intune Compliance,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS23,Fix & harden,AI AppGet,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Qualys,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS29,Operate at scale,PSA System Integration,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS30,Operate at scale,Complete White Label Branding,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS31,Operate at scale,RBAC,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS32,Operate at scale,API Integration,Included,Qualys,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS33,AI assistance,AI Virtual CSO,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS34,AI assistance,AI Communicate,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS35,AI assistance,AI Scheduled Prompts,Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Qualys,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-qualys
+RS01,Scan & discover,Internal Scanner,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS02,Scan & discover,External Scanner,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS03,Scan & discover,Web Application Scanning,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS04,Scan & discover,Continuous Scanning,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS05,Scan & discover,Shodan Integrated,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS06,Scan & discover,Dark Web Scanning,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS07,Scan & discover,AI Pentest Simulation,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS08,Scan & discover,Software Inventory,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS11,Microsoft & estate visibility,Sync with 365,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Rapid7,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS16,Microsoft & estate visibility,Mac Support,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS17,Microsoft & estate visibility,Linux Support,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS18,Fix & harden,3rd Party Patching,Included,Rapid7,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS19,Fix & harden,Configuration Fixing,Included,Rapid7,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS20,Fix & harden,Security Benchmark Fixing,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS21,Fix & harden,365 Benchmark Fixing,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS22,Fix & harden,Intune Compliance,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS23,Fix & harden,AI AppGet,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Rapid7,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS29,Operate at scale,PSA System Integration,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS30,Operate at scale,Complete White Label Branding,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS31,Operate at scale,RBAC,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS32,Operate at scale,API Integration,Included,Rapid7,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS33,AI assistance,AI Virtual CSO,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS34,AI assistance,AI Communicate,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS35,AI assistance,AI Scheduled Prompts,Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Rapid7,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-rapid7
+RS01,Scan & discover,Internal Scanner,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS02,Scan & discover,External Scanner,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS03,Scan & discover,Web Application Scanning,Included,Tenable,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS04,Scan & discover,Continuous Scanning,Included,Tenable,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS05,Scan & discover,Shodan Integrated,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS06,Scan & discover,Dark Web Scanning,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS07,Scan & discover,AI Pentest Simulation,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS08,Scan & discover,Software Inventory,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS10,Microsoft & estate visibility,Sync with Intune,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS11,Microsoft & estate visibility,Sync with 365,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS12,Microsoft & estate visibility,Sync with Defender,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,Tenable,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS16,Microsoft & estate visibility,Mac Support,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS17,Microsoft & estate visibility,Linux Support,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS18,Fix & harden,3rd Party Patching,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS19,Fix & harden,Configuration Fixing,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS20,Fix & harden,Security Benchmark Fixing,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS21,Fix & harden,365 Benchmark Fixing,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS22,Fix & harden,Intune Compliance,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS23,Fix & harden,AI AppGet,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,Tenable,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS29,Operate at scale,PSA System Integration,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS30,Operate at scale,Complete White Label Branding,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS31,Operate at scale,RBAC,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS32,Operate at scale,API Integration,Included,Tenable,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS33,AI assistance,AI Virtual CSO,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS34,AI assistance,AI Communicate,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS35,AI assistance,AI Scheduled Prompts,Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,Tenable,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-tenable
+RS01,Scan & discover,Internal Scanner,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS02,Scan & discover,External Scanner,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS03,Scan & discover,Web Application Scanning,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS04,Scan & discover,Continuous Scanning,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS05,Scan & discover,Shodan Integrated,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS06,Scan & discover,Dark Web Scanning,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS07,Scan & discover,AI Pentest Simulation,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS08,Scan & discover,Software Inventory,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS09,Microsoft & estate visibility,Microsoft 365 assessment,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS10,Microsoft & estate visibility,Sync with Intune,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS11,Microsoft & estate visibility,Sync with 365,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS12,Microsoft & estate visibility,Sync with Defender,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS13,Microsoft & estate visibility,Sync with On Prem AD,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS14,Microsoft & estate visibility,Antivirus Integrations (25),Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS15,Microsoft & estate visibility,Bitlocker Encryption Reporting,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS16,Microsoft & estate visibility,Mac Support,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS17,Microsoft & estate visibility,Linux Support,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS18,Fix & harden,3rd Party Patching,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS19,Fix & harden,Configuration Fixing,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS20,Fix & harden,Security Benchmark Fixing,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS21,Fix & harden,365 Benchmark Fixing,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS22,Fix & harden,Intune Compliance,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS23,Fix & harden,AI AppGet,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS24,"Prioritise, report & comply",EPSS Scoring,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS25,"Prioritise, report & comply",Automated Assessment Reporting,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS26,"Prioritise, report & comply",ISO27001 Exports,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS27,"Prioritise, report & comply",Additional Compliance Frameworks Exports,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS28,Operate at scale,True MSP Multi Tenant Support,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS29,Operate at scale,PSA System Integration,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS30,Operate at scale,Complete White Label Branding,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS31,Operate at scale,RBAC,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS32,Operate at scale,API Integration,Included,ThreatMate,Included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS33,AI assistance,AI Virtual CSO,Included,ThreatMate,Partial,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS34,AI assistance,AI Communicate,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS35,AI assistance,AI Scheduled Prompts,Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate
+RS36,AI assistance,AI Model Context Protocol (MCP),Included,ThreatMate,Not included,RoboShadow,https://www.roboshadow.com/compare/roboshadow-vs-threatmate

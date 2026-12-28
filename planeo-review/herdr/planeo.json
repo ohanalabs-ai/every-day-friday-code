@@ -1,0 +1,10 @@
+{
+  "id":"root", "type":"column", "theme":"graphite", "background":"#101b20",
+  "gap":6, "padding":[8,8], "font_size":15,
+  "colors":{"background":"#111c21","chrome":"#1c2d33","foreground":"#e6f3f0","muted":"#abbec3","terminal_foreground":"#f3f6fc","hover":"#345057","accent":"#aae9ca"},
+  "children":[
+    {"id":"signals","type":"block","size":{"px":50},"content":{"mod":"planeo-status"}},
+    {"id":"sessions","type":"block","size":{"px":38},"window_drag":true,"content":{"mod":"terminals-bar"}},
+    {"id":"desk","type":"block","content":{"tab":"active","pane":{"lone":true,"gap":8,"radius":10,"background":"#111c21","header":{"content":{"mod":"terminals-pane"},"height":34},"focus":{"width":1,"color":"#74b5aa"}}}}
+  ]
+}

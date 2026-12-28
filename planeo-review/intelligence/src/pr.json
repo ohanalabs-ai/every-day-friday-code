@@ -1,0 +1,159 @@
+{
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "entry",
+      "type": "external",
+      "label": "main.go",
+      "sublabel": "CLI flag",
+      "pos": [
+        48,
+        78
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "legion",
+      "type": "external",
+      "label": "lg_page.go",
+      "sublabel": "Legion button",
+      "pos": [
+        48,
+        320
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "state",
+      "type": "backend",
+      "label": "Pilot state",
+      "sublabel": "planeo_state.go",
+      "pos": [
+        318,
+        198
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "added"
+    },
+    {
+      "id": "view",
+      "type": "frontend",
+      "label": "Workspace",
+      "sublabel": "planeo_view.go",
+      "pos": [
+        604,
+        198
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "added"
+    },
+    {
+      "id": "brief",
+      "type": "frontend",
+      "label": "Briefing",
+      "sublabel": "planeo_brief.go",
+      "pos": [
+        886,
+        78
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "added"
+    },
+    {
+      "id": "panels",
+      "type": "frontend",
+      "label": "Panels",
+      "sublabel": "planeo_pages.go",
+      "pos": [
+        886,
+        320
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "added"
+    },
+    {
+      "id": "tests",
+      "type": "security",
+      "label": "Native tests",
+      "sublabel": "Desktop test file",
+      "pos": [
+        605,
+        440
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "added"
+    }
+  ],
+  "connections": [
+    {
+      "from": "entry",
+      "to": "state",
+      "id": "link-1",
+      "fromSide": "right",
+      "toSide": "top"
+    },
+    {
+      "from": "legion",
+      "to": "state",
+      "id": "link-2",
+      "fromSide": "right",
+      "toSide": "bottom"
+    },
+    {
+      "from": "state",
+      "to": "view",
+      "id": "link-3",
+      "label": "render"
+    },
+    {
+      "from": "view",
+      "to": "brief",
+      "id": "link-4",
+      "fromSide": "top",
+      "toSide": "left"
+    },
+    {
+      "from": "view",
+      "to": "panels",
+      "id": "link-5",
+      "fromSide": "right",
+      "toSide": "left"
+    },
+    {
+      "from": "tests",
+      "to": "view",
+      "id": "link-6",
+      "variant": "dashed",
+      "label": "exercise"
+    }
+  ],
+  "schema_version": 1,
+  "meta": {
+    "title": "Alma PR 1  /  Native changes",
+    "output": "pr.html",
+    "visual_preset": "signal-flow"
+  }
+}

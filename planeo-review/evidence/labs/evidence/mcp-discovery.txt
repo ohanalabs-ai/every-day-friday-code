@@ -1,0 +1,2 @@
+demo-website MCP discovery {'configured': True, 'initialized': True, 'state': 'ready', 'probe': 'succeeded', 'tool_count': 5, 'protocol_version': '2025-11-25'}
+demo-presentation MCP discovery {'configured': True, 'initialized': True, 'state': 'ready', 'probe': 'succeeded', 'tool_count': 5, 'protocol_version': '2025-11-25'}

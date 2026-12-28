@@ -1,0 +1,10 @@
+{
+  "method": "parallel",
+  "reports": {
+    "checkout": "[Fixture] SHOP-42 \u00b7 ShopK8s \u00b7 Request received. S2 lacks provenance and checkout tests. Human review required.",
+    "candidate": "[Fixture] SHOP-42 \u00b7 ShopDocker \u00b7 Request received. S2 lacks provenance and checkout tests. Human review required.",
+    "summary": "[Fixture] SHOP-42 \u00b7 ShopPrincipal \u00b7 Request received. S2 lacks provenance and checkout tests. Human review required."
+  },
+  "events": 5,
+  "status": "awaiting_human"
+}

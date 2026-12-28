@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "focusable": true,
+  "palette": [
+    {"title":"Planeo · Layouts and architecture","group":"Planeo","command":"pane.split","args":{"direction":"right","mod":"planeo-views"},"words":"archify cockpit switcher crew"}
+  ]
+}

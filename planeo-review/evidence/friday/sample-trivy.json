@@ -1,0 +1,12 @@
+{
+ "SchemaVersion": 2,
+ "ArtifactName": "Training data only. No installed software was scanned.",
+ "Results": [
+  {"Target":"training only","Vulnerabilities":[
+    {"VulnerabilityID":"CVE-2021-44228","PkgName":"log4j-core","InstalledVersion":"2.14.1","Severity":"CRITICAL"},
+    {"VulnerabilityID":"CVE-2023-44487","PkgName":"nghttp2","InstalledVersion":"1.56.0","Severity":"HIGH"},
+    {"VulnerabilityID":"CVE-2023-38545","PkgName":"curl","InstalledVersion":"8.3.0","Severity":"HIGH"},
+    {"VulnerabilityID":"CVE-2023-44487","PkgName":"golang.org/x/net","InstalledVersion":"v0.15.0","Severity":"HIGH"}
+  ]}
+ ]
+}

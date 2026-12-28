@@ -1,0 +1,14 @@
+{
+  "crew": "demo-website",
+  "ticket": "VOTE-18",
+  "execution": "remote",
+  "agents": {
+    "VoteDE": "distinguished-engineer",
+    "VotePrincipal": "principal-engineer",
+    "VoteK8s": "kubernetes-engineer",
+    "VoteDocker": "docker-engineer",
+    "VoteGitHub": "github-engineer"
+  },
+  "namespace": "demo-website-lab",
+  "protocol": "a2a-1.0"
+}

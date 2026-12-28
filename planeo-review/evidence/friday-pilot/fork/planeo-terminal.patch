@@ -1,0 +1,265 @@
+diff --git a/src/client/SessionView.tsx b/src/client/SessionView.tsx
+index 543b4e0e6a1c4cb4aa3e475895ebb089435fa2b1..39ee49221c1d9f005a88325c7f6cf6cf63398786 100644
+--- a/src/client/SessionView.tsx
++++ b/src/client/SessionView.tsx
+@@ -88,6 +88,7 @@ import type { Streaming } from "../step-words.js";
+ import { ALL, AgentsContext, agentKey, agentsStore, focusAgent, focusedAgent, jumpToNeeds, nextKey, openedAt, setColumns, syncAddress, useAgents, useColumns, useFocusedAgent, useSeen } from "./agentFocus.js";
+ import { AGENT_DRAG, closeColumn, dropAgent, evenWidths, fitColumns, maxColumns, pickInColumn, resizeAt, unreadByLane } from "./agentNav.js";
+ import { agentLook, laneLabel } from "./handoff-ui.js";
++import { HumanTerminal } from "./human-terminal.js";
+ import { ChatOrTerminal, showTerminal, terminalLane, terminalShown } from "./thread-terminal.js";
+ import { hubOf } from "../agents-hub.js";
+ import { clearDiffRequest, readDiffRequest, showDiffSoon } from "./focusDiff.js";
+@@ -1346,6 +1347,9 @@ export function SessionView({
+               {!replaying && (Object.values(state.engines).some((e) => e.workspace) || !!state.options.parent || !!state.workspaceGone) && <Suspense fallback={null}><WorkspaceHead state={state} sid={sid} identity={identity ?? null} invite={invite} /></Suspense>}
+               {/* In Code's column: the chat's checkpoints and rewind, for the column's bar and history menu (Arun, 2026-11-19, wave 4). */}
+               {!replaying && <HandoverBanner state={state} me={me} />}
++              {!replaying && isLocal() && me.role === "owner" && !state.workspaceGone && (
++                <HumanTerminal key={sid} state={state} me={me.id} focus={focused === ALL ? "" : focused} />
++              )}
+               {!replaying && isLocal() && !state.options.team && <Suspense fallback={null}><TicketStrip sid={sid} identity={identity} /></Suspense>}
+               {/* "Remember these for Kit?": a crew mate's decisions offered to its memory once its run is over (Code and Crew, connected,
+                   2026-11-13). Loaded only when something here was marked as decided. */}
+diff --git a/src/client/Terminal.tsx b/src/client/Terminal.tsx
+index cfd8b2df3a48386db70ce70f4bc9da7fa82464d6..f1b43d8024fd6ddba8fe304fd3319308b1b3b83a 100644
+--- a/src/client/Terminal.tsx
++++ b/src/client/Terminal.tsx
+@@ -559,6 +559,7 @@ function keepScreen(id: string, text: string): void {
+   screens.set(id, text.slice(-KEEP_HERE));
+ }
+ function storeScreen(id: string): void {
++  if (id.startsWith("human-")) return; // Manual work stays out of the browser’s saved scrollback.
+   // A tab closed a moment ago is forgotten for good: its shell's unmounting otherwise wrote an empty entry back.
+   if (!screens.has(id)) return;
+   try {
+@@ -589,6 +590,14 @@ function forgetScreen(id: string): void {
+  * draw and shouldn't carry the code for one.
+  */
+ /** `run`: a line typed into a new shell once it starts (a sign-in's command); not into one it finds still running. */
++export function HumanPane({ id, cwd }: { id: string; cwd: string }) {
++  return <LocalShell id={id} cwd={cwd} onOutput={() => {}} />;
++}
++export function endHumanPane(id: string) {
++  hereTerminalApi().kill(id);
++  drawnHere.delete(id);
++  forgetScreen(id);
++}
+ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }: { id: string; cwd?: string; run?: string; /** `run` typed once the shell has printed its prompt (or after two seconds), not ahead of it: typed ahead, the shell echoed the line twice, before its prompt and after. */ afterPrompt?: boolean; onOutput: (text: string) => void; onOpenFile?: (path: string, line?: number) => void }) {
+   const host = useRef<HTMLDivElement>(null);
+   const [err, setErr] = useState("");
+@@ -605,7 +614,7 @@ function LocalShell({ id, cwd, run, afterPrompt = false, onOutput, onOpenFile }:
+   told.current = onOutput;
+ 
+   useEffect(() => {
+-    const api = shellFor(id);
++    const api = id.startsWith("human-") ? hereTerminalApi() : shellFor(id);
+     const el = host.current;
+     if (!api || !el) return;
+     let dead = false;
+diff --git a/src/client/human-target.ts b/src/client/human-target.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..c70ac81aedfdd5d641463f81dd8ea52af7779a35
+--- /dev/null
++++ b/src/client/human-target.ts
+@@ -0,0 +1,29 @@
++import { codeThread } from "../orchestration.js";
++import type { SessionState } from "../session/projection.js";
++
++type Seat = {lane: string; m: {name:string; tool:string; folder:string; machine?:string; projects?:string[]}};
++export interface HumanTarget { lane:string; name:string; tool:string; cwd:string; origin:string; key:string }
++const absolute = (s: string) => /^(?:\/|[a-z]:[\\/])/i.test(s) && !/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(s);
++
++/** Only the local owner can use a manual shell. Never substitute this computer for a sandbox or a remote agent. */
++export function humanTargets(s: SessionState, me:string, seats:Seat[], focus:string, away:boolean): HumanTarget[] {
++  if (!me || s.ownerId !== me || s.workspaceGone || away || (!s.options.team && !codeThread(s))) return [];
++  const found: HumanTarget[] = [];
++  const byLane = new Map(seats.map(x=>[x.lane,x.m]));
++  const lanes = s.options.team ? [...byLane.keys()] : Object.keys(s.engines);
++  for (const lane of lanes) {
++    if (focus && lane !== focus) continue;
++    const e = s.engines[lane], m = byLane.get(lane);
++    if (m?.machine || e?.computer || e?.sandbox || (e && (e.hostId !== me || !e.online))) continue;
++    if (!e && !m) continue;
++    // Unstarted seats can use their own local agent folder. Never guess a repo when no checkout has been confirmed.
++    const cwd = e ? e.cwd : m!.folder;
++    if (!cwd || !absolute(cwd)) continue;
++    const tool = e?.tool || m?.tool || "friday";
++    const name = m?.name || s.lanes.find(x => x.id === lane)?.name || s.mainName || tool;
++    const origin = e ? "Agent start directory" : "Agent folder · no active checkout";
++    const key = JSON.stringify([s.id,me,lane,cwd,tool,e?.account?.id || "",e?.branch || ""]);
++    found.push({lane,name,tool,cwd,origin,key});
++  }
++  return found;
++}
+diff --git a/src/client/human-terminal.css b/src/client/human-terminal.css
+new file mode 100644
+index 0000000000000000000000000000000000000000..37edafc7d4ee254ed490837465ffd1d3afe86bb3
+--- /dev/null
++++ b/src/client/human-terminal.css
+@@ -0,0 +1,15 @@
++.human-dock { margin: 4px 16px 6px; border: 1px solid var(--border); background: var(--bg); color: var(--ink); border-radius: 10px; overflow: hidden; flex: none; }
++.human-dock.expanded { display: flex; flex-direction: column; height: clamp(185px,34vh,420px); max-height: 50%; }
++.human-line { display: flex; align-items: center; gap: 10px; font: 500 12px/1.4 var(--font); padding: 5px 8px; }
++.human-line button,.human-line select { display: inline-flex; align-items: center; gap: 5px; padding: 4px 8px; color: inherit; background: var(--bg); border: 1px solid var(--border); font: inherit; border-radius: 6px; cursor: pointer; }
++.human-line button:hover {background: color-mix(in srgb,var(--ink) 6%,transparent);}
++.human-line select { max-width: 40%; }
++.human-open { white-space: nowrap; }
++.human-open span { font: bold 13px monospace; color: #288d81; }
++.human-path { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; flex:1; color:var(--text-muted); font: 11px/1.4 monospace; }
++.human-body { border-top:1px solid var(--border); flex:1; min-height:0; display:flex; flex-direction:column; padding:6px 12px 8px; background:var(--code-bg); }
++.human-body .term-shell,.human-body .term-shell-host { flex:1; min-height:0; height:100%; position:relative; }
++.human-note { color:var(--text-muted); font: 12px/1.4 var(--font); padding-bottom:5px; }
++@media(max-width:680px){.human-line{flex-wrap:wrap;gap:4px}.human-path{flex-basis:100%}.human-dock{margin-inline:6px}}
++.sv-main.with-mate-pill > .human-dock { margin-top: 54px; }
++.sv-main.tc-docked > .human-dock { margin-right: calc(var(--tc-side) + 324px); }
+diff --git a/src/client/human-terminal.tsx b/src/client/human-terminal.tsx
+new file mode 100644
+index 0000000000000000000000000000000000000000..4c699e378d5e7775d03ce98fb6a13ecafc773b1a
+--- /dev/null
++++ b/src/client/human-terminal.tsx
+@@ -0,0 +1,66 @@
++import { lazy, Suspense, useEffect, useState } from "react";
++import type { SessionState } from "../session/projection.js";
++import { driverLane } from "../orchestration.js";
++import { currentMachine } from "./local.js";
++import { matesIn, team, useTeamVersion } from "./Teammates.js";
++import { hereTerminalApi, onScreenDrop } from "./remoteTerminal.js";
++import { humanTargets } from "./human-target.js";
++import "./human-terminal.css";
++
++const Pane = lazy(()=>import("./Terminal.js").then(m=>({default:m.HumanPane})));
++// IDs live in this page. Hiding a pane leaves its shell attached to the same local connection.
++const sessions = new Map<string,string>();
++const fresh = () => "human-" + crypto.randomUUID();
++
++export function HumanTerminal({state,me,focus}:{state:SessionState;me:string;focus:string}) {
++  useTeamVersion();
++  const seats = state.options.team ? matesIn(state.id) : [];
++  const away = !!currentMachine() || !!(state.options.team && (team as {elsewhere?:string}|null)?.elsewhere);
++  const targets = humanTargets(state,me,seats,focus,away);
++  const [chosen,choose] = useState("");
++  const [visible,show] = useState("");
++  const [notice,say] = useState("");
++  const suggested = state.options.team ? state.lead : driverLane(state);
++  const target = targets.find(t=>t.lane===chosen) ?? targets.find(t=>t.lane===suggested) ?? targets[0];
++  const key = target?.key;
++  const id = key && sessions.get(key);
++  const open = !!id && visible===key;
++  useEffect(()=>{ show(""); say(""); },[key]);
++  useEffect(()=>{
++    if (!id || !key) return;
++    const close = (msg:string) => {
++      if (sessions.get(key)===id) sessions.delete(key);
++      show(""); say(msg);
++    };
++    const off = hereTerminalApi().onExit(who=>{if(who===id) close("Shell ended");});
++    const drop = onScreenDrop(()=>close("Connection lost. Open a new shell."));
++    return ()=>{off();drop();};
++  },[id,key]);
++  if(!target) return null;
++  const toggle=()=>{
++    if(open) return show("");
++    if(!sessions.has(target.key)) sessions.set(target.key,fresh());
++    say(""); show(target.key);
++  };
++  return <section className={"human-dock"+(open?" expanded":"")} aria-label="Manual terminal">
++    <div className="human-line">
++      <button className="human-open" type="button" onClick={toggle} aria-expanded={open}>
++        <span aria-hidden="true">&gt;_</span> {open?"Hide terminal":id?"Resume terminal":"Human terminal"}
++      </button>
++      {targets.length>1 ? <select aria-label="Terminal agent" value={target.lane} onChange={e=>{show(""); choose(e.target.value);}}>
++        {targets.map(t=><option key={t.lane} value={t.lane}>{t.name} · {t.tool}</option>)}
++      </select> : <strong>{target.name} · {target.tool}</strong>}
++      <span title={target.origin+" · "+target.cwd} className="human-path">{target.cwd}</span>
++      {notice && <span role="status">{notice}</span>}
++      {open && <button type="button" onClick={()=>{
++        if(!window.confirm("End the human shell for "+target.name+"? Running commands can stop.")) return;
++        sessions.delete(target.key); show("");
++        void import("./Terminal.js").then(m=>m.endHumanPane(id));
++      }}>End shell</button>}
++    </div>
++    {open && <div className="human-body">
++      <div className="human-note">Local user shell · {target.origin} · You type and run commands. No output sent to chat.</div>
++      <Suspense fallback={<span>Opening terminal…</span>}><Pane key={id} id={id} cwd={target.cwd}/></Suspense>
++    </div>}
++  </section>;
++}
+diff --git a/src/runner/terminals.ts b/src/runner/terminals.ts
+index 85945b5c73b3e956c9ad3d0a2c72100804ba67bd..6ea407067d158042718400bce30dcd37226b5d0d 100644
+--- a/src/runner/terminals.ts
++++ b/src/runner/terminals.ts
+@@ -87,6 +87,10 @@ export function loadPty(say: (text: string) => void): Promise<PtySpawn | null> {
+     const shipped = process.env.FRIDAY_PTY_BASE;
+     const here = from(import.meta.url) ?? (shipped ? from(shipped) : null) ?? from(path.join(OWN_MODULES, "package.json"));
+     if (here) return here;
++    if (process.env.FRIDAY_NO_PTY_INSTALL === "1") {
++      say("Native PTY unavailable. Using basic input. Automatic package installation disabled.\r\n");
++      return null;
++    }
+     say("\r\nSetting up this machine's terminal (once, about half a minute)…\r\n");
+     const ok = await new Promise<boolean>((resolve) => {
+       const npm = spawnChild(process.platform === "win32" ? "npm.cmd" : "npm", ["install", "--no-save", "--no-audit", "--no-fund", "--prefix", OWN_MODULES, `${PTY_PACKAGE}@${PTY_VERSION}`], {
+diff --git a/src/terminal-view.ts b/src/terminal-view.ts
+index 73cade0a85763f9183a03c36a014e8ea61ba6589..3bb5d51ac7f09f2d64a77a6c44094757c3401b78 100644
+--- a/src/terminal-view.ts
++++ b/src/terminal-view.ts
+@@ -1,6 +1,3 @@
+-/**
+- * The Chat / Terminal switch on a coding thread (client/thread-terminal.tsx, engine/lane-terminal.ts). Off since the day it came
+- * (Arun, 2026-12-22: "get rid of the terminal view for now its not important to us"): no switch, no command, none opened. What a
+- * terminal left open by an earlier Friday still has to tell is read as before (runner/lane-screen.ts recover).
+- */
+-export const TERMINAL_VIEW: boolean = false;
++/** Planeo pilot. Only eligible local Claude drivers advertise screen capability.
++ * Keep all existing ownership, sandbox, hook and single-writer checks. */
++export const TERMINAL_VIEW: boolean = true;
+diff --git a/test/human-terminal.test.ts b/test/human-terminal.test.ts
+new file mode 100644
+index 0000000000000000000000000000000000000000..f76bd544e8845342540cebc5552e50d95480bd72
+--- /dev/null
++++ b/test/human-terminal.test.ts
+@@ -0,0 +1,44 @@
++import test from "node:test";
++import assert from "node:assert/strict";
++import { humanTargets } from "../src/client/human-target.js";
++import { TERMINAL_VIEW } from "../src/terminal-view.js";
++import { hasScreen, screenArgs } from "../src/runner/screen-args.js";
++import type { SessionState } from "../src/session/projection.js";
++import type { TurnSpec } from "../src/runner/adapters.js";
++
++const sample = (extra={})=>({
++  id:"vote", ownerId:"local", options:{}, lanes:[{id:"x",name:"VotePrincipal"}],
++  engines:{x:{hostId:"local",online:true,cwd:"/repo A",tool:"claude",...extra},y:{hostId:"local",online:true,cwd:"/repo B",tool:"codex"}}
++} as unknown as SessionState);
++const targets=(s:SessionState)=>humanTargets(s,"local",[],"x",false);
++
++test("thread TUI retains Claude hooks and settings, with no unsupported Codex TUI",()=>{
++  assert.equal(TERMINAL_VIEW,true);
++  assert.ok(hasScreen("claude"));
++  assert.ok(!hasScreen("codex"));
++  const args=screenArgs({mode:"plan",ownSettings:{file:"/trusted/settings.json",plugin:"/guard"}} as TurnSpec,{settingsFile:"/trusted/settings.json",fresh:"fixture"});
++  assert.equal(args.filter(x=>x==="--settings").length,1);
++  assert.equal(args[args.indexOf("--settings")+1],"/trusted/settings.json");
++  assert.equal(args[args.indexOf("--plugin-dir")+1],"/guard");
++  assert.equal(args[args.indexOf("--permission-mode")+1],"plan");
++});
++test("manual shell identity includes the lane, folder, account and room",()=>{
++  const all=humanTargets(sample(),"local",[],"",false);
++  assert.deepEqual(all.map(t=>t.cwd),["/repo A","/repo B"]);
++  assert.notEqual(all[0]!.key,all[1]!.key);
++  assert.notEqual(all[0]!.key,targets(sample({cwd:"/repo B"}))[0]!.key);
++  assert.notEqual(all[0]!.key,targets(sample({account:{id:"work"}}))[0]!.key);
++  assert.notEqual(all[0]!.key,targets({...sample(),id:"shop"})[0]!.key);
++});
++test("reject wrong user, host, missing path, stale and sandbox targets",()=>{
++  assert.deepEqual(humanTargets(sample(),"visitor",[],"x",false),[]);
++  assert.deepEqual(humanTargets(sample(),"local",[],"x",true),[]);
++  for(const swap of [{hostId:"other"},{online:false},{sandbox:{}},{computer:"remote"},{cwd:""},{cwd:"relative"},{cwd:"/tmp/x\nb"}])
++    assert.deepEqual(targets(sample(swap)),[]);
++});
++test("a local seat with no engine shows only its named agent folder",()=>{
++  const state={...sample(),options:{team:true},engines:{}} as SessionState;
++  const seat={lane:"x",m:{folder:"/demo/VotePrincipal",name:"VotePrincipal",tool:"claude",projects:["/not-confirmed"]}};
++  assert.equal(humanTargets(state,"local",[seat],"",false)[0]?.cwd,seat.m.folder);
++  assert.deepEqual(humanTargets(state,"local",[{...seat,m:{...seat.m,machine:"other"}}],"",false),[]);
++});

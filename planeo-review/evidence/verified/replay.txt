@@ -1,0 +1,28 @@
+methods/test_methods.py ['Ran 10 tests'] PASS
+security/test_review.py ['Ran 2 tests'] PASS
+receipts/test_receipts.py ['Ran 11 tests'] PASS
+VOTE-18 auto 8 events | human pending
+VOTE-18 single 3 events | human pending
+VOTE-18 fixed 6 events | human pending
+VOTE-18 parallel 6 events | human pending
+VOTE-18 sequence 6 events | human pending
+VOTE-18 handoff 6 events | human pending
+VOTE-18 supervisor 8 events | human pending
+VOTE-18 network 9 events | human pending
+VOTE-18 debate 10 events | human pending
+VOTE-18 critique 9 events | human pending
+VOTE-18 approval 7 events | human pending
+VOTE-18 router 9 events | human pending
+SHOP-42 auto 5 events | human pending
+SHOP-42 single 3 events | human pending
+SHOP-42 fixed 6 events | human pending
+SHOP-42 parallel 5 events | human pending
+SHOP-42 sequence 5 events | human pending
+SHOP-42 handoff 5 events | human pending
+SHOP-42 supervisor 6 events | human pending
+SHOP-42 network 7 events | human pending
+SHOP-42 debate 8 events | human pending
+SHOP-42 critique 8 events | human pending
+SHOP-42 approval 6 events | human pending
+SHOP-42 router 7 events | human pending
+PASS | 24 local A2A stub runs | 2 consent controls | missing role blocked | no live model or cluster

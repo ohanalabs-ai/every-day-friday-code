@@ -1,0 +1,541 @@
+diff --git a/planeo/kind/README.md b/planeo/kind/README.md
+new file mode 100644
+index 00000000..0435dfad
+--- /dev/null
++++ b/planeo/kind/README.md
+@@ -0,0 +1,57 @@
++# Run two crews on public kind, kagent and Substrate
++
++This is a disposable **transport test** for a partner laptop. No Planeo repository, credentials, remote model or production kubeconfig is needed. The [kagent](https://github.com/kagent-dev/kagent/releases/tag/v1.0.2) development installer supplies the database, pod certificates, snapshot infrastructure, controller and Substrate. The fixture uses the Go ADK with [mockllm](https://github.com/kagent-dev/mockllm) on the cluster network. The model name is a test label. The only intended responses are fixed acknowledgements. The public stack uses development defaults, including local controller access. Keep it on a single-user workstation with loopback networking, disposable data and no external ingress. Never expose this controller to the Internet.
++
++## 1. Preview without a cluster
++
++Use a recent Bash, Python 3.11+, curl, shasum and Helm 3.19 on Linux or macOS (amd64 or arm64). Install on a trusted workstation. Allow downloads from GitHub, GHCR, Docker Hub, the Go module proxy and your Python mirror. Use the root of the checkout or extracted handoff. Choose fresh, absolute, user-owned locations. The script downloads the kagent 1.0.2 CLI and checks its platform SHA-256 on every use. Inspect the installer and chart sources before deploying.
++
++```bash
++umask 077
++export PLANEOLAB_STATE="$(mktemp -d "$HOME/.planeo-kind.XXXXXXXX")"
++python3 -m venv "$PLANEOLAB_STATE/venv"
++source "$PLANEOLAB_STATE/venv/bin/activate"
++python3 -m pip install PyYAML jsonschema
++bash planeo/kind/partner.sh render
++```
++
++Keep the state path for every later step. Inspect `plan.*/export`, the six Helm renders, `model.json` and `agents.json` in it. Expect **105 objects** across kagent CRDs, Substrate CRDs, pod certificates, atelet, Substrate and kagent (8, 3, 6, 7, 52, 29). The final line validates **30 more resources** against the v1alpha3 schemas. The script checks the model endpoint, gVisor worker image and sandbox class. It never installs on render. The four fixture resources are separate. Chart versions are pinned by tag. Mirror and verify digests before a controlled deployment.
++
++## 2. Start the local cluster
++
++Use a local Docker daemon with functioning delegated cgroups and a Unix socket, kind 0.33.0 and kubectl matching Kubernetes 1.37. Select the intended local Docker context. Leave remote Docker, BUILDKIT_HOST and BUILDX_BUILDER overrides unset. Reserve enough CPU, RAM and disk for the single Linux node, workers, PostgreSQL and images. A desktop VM may need more resources. Avoid production sign-ins for this experiment. Confirm `kind get clusters` has no `planeo-lab`.
++
++```bash
++docker info
++kind version
++kubectl version --client
++kind get clusters
++bash planeo/kind/partner.sh up
++bash planeo/kind/partner.sh status
++bash planeo/kind/partner.sh test
++```
++
++`up` creates only `kind-planeo-lab`, writes a separate kubeconfig and pins the kube-system UID. It builds the public mockllm v0.1.0 fixture, loads it into kind, installs kagent 1.0.2 and Substrate 1.1.0-rc.5, checks for the pool and model, then server-validates and applies the roster. Each crew gets one Harness, AgentTemplate and Agent per DE, Principal, GitHub, Kubernetes and Docker role. Harnesses have distinct snapshot prefixes. Match `Ready 10` to the current generation. `test` manages its own short-lived loopback port-forward and sends two A2A 1.0 SendMessage requests per agent. Expect ten PASS lines, identical context within each pair and **different** task IDs. Acknowledgements alone do not show memory, model quality, tool execution, tenant isolation or actual kernel confinement.
++
++```bash
++bash planeo/kind/partner.sh call demo-website kubernetes-engineer
++bash planeo/kind/partner.sh call demo-presentation principal-engineer
++```
++
++These calls accept only roster members and derive the fixed ticket and marker on the host. Expect JSON containing `marker_only: true`, a task ID and `FIXTURE ACK VOTE-18/kubernetes-engineer` or `FIXTURE ACK SHOP-42/principal-engineer`. An optional `bash planeo/kind/partner.sh forward` opens 127.0.0.1:18943 for manual local inspection until Ctrl+C. Neither test nor call requires this port.
++
++## 3. Diagnose and remove
++
++For startup errors, inspect only the lab. If the installation failed after ownership was recorded, fix image access or resources and use `bash planeo/kind/partner.sh resume`. The installer will rerun on that owned lab. Preserve evidence on failure. Do not override cluster identity, a stale readiness condition or a refusal to install.
++
++```bash
++kubectl --kubeconfig "$PLANEOLAB_STATE/kubeconfig" --context kind-planeo-lab get pods -A
++kubectl --kubeconfig "$PLANEOLAB_STATE/kubeconfig" --context kind-planeo-lab -n kagent get agents.api.kagent.dev
++kubectl --kubeconfig "$PLANEOLAB_STATE/kubeconfig" --context kind-planeo-lab -n kagent get workerpools.ate.dev kagent-default -o yaml
++```
++
++On a successful smoke test, verify that Docker still points to your disposable local daemon, check `status` again and save any results. **Only when intentionally deleting this disposable cluster**, run `kind delete cluster --name planeo-lab --kubeconfig "$PLANEOLAB_STATE/kubeconfig"`. State, downloaded images and logs are retained. Use a fresh directory next time.
++
++## Verified boundary
++
++The six actual charts rendered and 30 roster objects passed local schema checks. The real mockllm binary recognized all ten markers locally. Synthetic transport tests covered paired context reuse, task changes, one explicitly rejected request retry, stale status, port-forward cleanup and state checks. The cloud Docker daemon lacked delegated cgroups, so live cluster creation, image availability across architectures, admission, readiness, gVisor execution and actual A2A remain to be confirmed on a workstation. Do not count this as a successful cluster run. Compare the separate private infrastructure runbook in the original pilot only when access is authorized. This public path uses the bundled development database and synthetic model.
+diff --git a/planeo/kind/check.py b/planeo/kind/check.py
+new file mode 100644
+index 00000000..b395b2da
+--- /dev/null
++++ b/planeo/kind/check.py
+@@ -0,0 +1,197 @@
++"""Validate a public installer export, or verify a real loopback A2A round trip."""
++from contextlib import contextmanager
++import http.client
++import json
++import os
++from pathlib import Path
++import re
++import select
++import signal
++import subprocess
++import sys
++import time
++import uuid
++
++from roster import crews, roles, roster
++
++
++def require(ok, reason):
++    if not ok:
++        raise SystemExit(reason)
++
++
++def render(state, run):
++    import yaml
++    from jsonschema import Draft4Validator
++    releases = {
++        "kagent-crds": "kagent", "substrate-crds": "ate-system",
++        "substrate-podcert": "podcertificate-controller-system",
++        "substrate-atelet": "ate-system", "substrate": "ate-system", "kagent": "kagent",
++    }
++    schemas = {}
++    for release, ns in releases.items():
++        family = release.split("-")[0]
++        version = "1.0.2" if family == "kagent" else "1.1.0-rc.5"
++        chart = f"oci://ghcr.io/kagent-dev/{family}/helm/{release}"
++        cmd = ["helm", "template", release, chart, "--version", version, "--kube-version", "1.37.0",
++               "--namespace", ns, "-f", run / "export/values" / (release + ".yaml")]
++        text = subprocess.check_output(cmd, text=True)
++        (run / (release + ".yaml")).write_text(text)
++        docs = [d for d in yaml.safe_load_all(text) if d]
++        require(docs, release)
++        print(release, len(docs), "objects")
++        if release == "kagent-crds":
++            for d in docs:
++                for v in d["spec"]["versions"]:
++                    if v["name"] == "v1alpha3":
++                        schemas[d["spec"]["names"]["kind"]] = v["schema"]["openAPIV3Schema"]
++        if release == "kagent":
++            model = next(d for d in docs if d["kind"] == "ModelConfig")
++            require(model["metadata"]["name"] == "default-model-config", "unexpected model")
++            endpoint = model["spec"].get("openAI", {})
++            require(model["spec"]["provider"] == "OpenAI" and
++                    endpoint.get("baseUrl") == "http://mockllm.lab-model.svc.cluster.local:8090/v1" and
++                    endpoint.get("apiFormat") == "chatCompletions", "mock model not selected")
++            pool = next(d for d in docs if d["kind"] == "WorkerPool")
++            require(pool["metadata"]["name"] == "kagent-default" and
++                    pool["spec"]["workerImage"] == "ghcr.io/kagent-dev/substrate/ateworker-gvisor:v1.1.0-rc.5" and
++                    [c["name"] for c in pool["spec"]["sandboxClasses"]] == ["gvisor"], "pool mismatch")
++    objects = json.loads((state / "agents.json").read_text())["items"]
++    require(len(objects) == 30 and objects == list(roster()), "unexpected roster")
++    for obj in objects:
++        # Translate the one POSIX whitespace class in the Go schema to Python regex syntax.
++        schema = json.loads(json.dumps(schemas[obj["kind"]]).replace("[:space:]", r"\\s"))
++        Draft4Validator(schema).validate(obj)
++    print("PASS 30 resources against the rendered v1alpha3 schemas. No cluster contacted.")
++
++
++def ready():
++    expected = {o["metadata"]["name"] for o in roster() if o["kind"] == "Agent"}
++    agents = json.load(sys.stdin)["items"]
++    require(len(agents) == len(expected) and {o["metadata"]["name"] for o in agents} == expected,
++            "Unexpected or missing agents")
++    for agent in agents:
++        meta = agent["metadata"]
++        generation = meta.get("generation")
++        require(meta.get("namespace") == "kagent" and not meta.get("deletionTimestamp") and
++                type(generation) is int and generation > 0 and
++                any(c.get("type") == "Ready" and c.get("status") == "True" and
++                    c.get("observedGeneration") == generation
++                    for c in agent.get("status", {}).get("conditions", [])),
++                meta["name"] + " is not ready for its current generation")
++    print("Ready", len(expected))
++
++
++@contextmanager
++def forward():
++    # kubectl selects the port atomically. Never reuse a pre-existing listener.
++    cmd = ["kubectl", "--kubeconfig", os.environ["KUBECONFIG"], "--context", "kind-planeo-lab",
++           "-n", "kagent", "port-forward", "--address", "127.0.0.1", "service/kagent-controller", ":8083"]
++    with subprocess.Popen(cmd, stdout=subprocess.PIPE) as proc:
++        try:
++            require(select.select([proc.stdout], [], [], 45)[0], "port-forward startup timed out")
++            line = proc.stdout.readline().strip()
++            bound = re.fullmatch(rb"Forwarding from 127\.0\.0\.1:([0-9]+) -> 8083", line)
++            require(bound and proc.poll() is None, "kubectl failed to bind the lab port")
++            yield proc, int(bound[1])
++        finally:
++            if proc.poll() is None:
++                proc.terminate()
++                try:
++                    proc.wait(timeout=5)
++                except subprocess.TimeoutExpired:
++                    proc.kill()
++                    proc.wait()
++
++
++def rejected(error):
++    """The only retryable rejection in kagent's HTTP e2e client (A2A Go v2.7)."""
++    if not isinstance(error, dict) or error.get("code") != -32004:
++        return False
++    details = error.get("data")
++    return isinstance(details, list) and any(
++        isinstance(d, dict) and d.get("@type") == "type.googleapis.com/google.rpc.ErrorInfo" and
++        d.get("domain") == "a2a-protocol.org" and isinstance(d.get("metadata"), dict) and
++        d["metadata"].get("reason") == "KAGENT_SEND_NOT_ACCEPTED" for d in details)
++
++
++def request(tunnel, route, payload):
++    proc, port = tunnel
++    deadline = time.monotonic() + 30
++    while True:
++        require(proc.poll() is None, "lab port-forward exited")
++        conn = http.client.HTTPConnection("127.0.0.1", port, timeout=180)
++        try:
++            conn.request("POST", route, json.dumps(payload),
++                         {"Content-Type": "application/json", "Accept": "application/json", "A2A-Version": "1.0"})
++            response = conn.getresponse()
++            require(response.status == 200, f"A2A HTTP {response.status}")
++            raw = response.read(1024 * 1024 + 1)
++            require(len(raw) <= 1024 * 1024, "oversized A2A response")
++            data = json.loads(raw)
++        except (ValueError, OSError, http.client.HTTPException) as exc:
++            raise SystemExit("A2A transport or decoding failed: " + type(exc).__name__) from None
++        finally:
++            conn.close()
++        require(proc.poll() is None, "lab port-forward exited")
++        require(isinstance(data, dict) and data.get("jsonrpc") == "2.0" and
++                data.get("id") == payload["id"], "invalid A2A response envelope")
++        if "error" not in data:
++            require(isinstance(data.get("result"), dict), "missing A2A result")
++            return data["result"]
++        require("result" not in data and rejected(data["error"]), "A2A request failed")
++        require(time.monotonic() < deadline, "kagent did not accept the request within 30s")
++        time.sleep(0.5)
++
++
++def invoke(tunnel, crew, role, marker, context=None):
++    """Only the isolated public lab. No bearer, production URLs or arbitrary input."""
++    require(crew in crews and role in roles, "unknown role")
++    mid = str(uuid.uuid4())
++    msg = {"role": "ROLE_USER", "messageId": mid, "parts": [{"text": marker}]}
++    if context:
++        msg["contextId"] = context
++    payload = {"jsonrpc": "2.0", "method": "SendMessage", "id": mid, "params": {"message": msg}}
++    result = request(tunnel, f"/agents/kagent/{crew}-{role}/", payload)
++    task = result.get("task", result)
++    require(isinstance(task, dict) and isinstance(task.get("status"), dict), "missing A2A task status")
++    status = task["status"]
++    require(status.get("state") in ("TASK_STATE_COMPLETED", "COMPLETED"), "task incomplete")
++    artifacts = task.get("artifacts", [])
++    require(isinstance(artifacts, list), "invalid A2A artifacts")
++    require(any(isinstance(p, dict) and p.get("text") == "FIXTURE ACK " + marker
++                for item in artifacts + [status.get("message")] if isinstance(item, dict)
++                and isinstance(item.get("parts"), list) for p in item["parts"]), "no fixture acknowledgement")
++    require(all(isinstance(task.get(k), str) and task[k].strip() and task[k].isprintable()
++                for k in ("contextId", "id")), "invalid task or context ID")
++    return task["contextId"], task["id"]
++
++
++def smoke():
++    with forward() as tunnel:
++        for crew, ticket in crews.items():
++            for role in roles:
++                marker = ticket + "/" + role
++                context, first = invoke(tunnel, crew, role, marker)
++                again, second = invoke(tunnel, crew, role, marker, context)
++                require(context == again and first != second, "unexpected context or task reuse")
++                print(crew, role, "PASS", context, first, second)
++
++
++if __name__ == "__main__":
++    if sys.argv[1] == "render":
++        render(Path(sys.argv[2]), Path(sys.argv[3]))
++    elif sys.argv[1] == "ready":
++        ready()
++    elif sys.argv[1] == "call":
++        crew, role = sys.argv[2:]
++        require(crew in crews and role in roles, "unknown lab target")
++        marker = crews[crew] + "/" + role
++        with forward() as tunnel:
++            context, task = invoke(tunnel, crew, role, marker)
++            print(json.dumps(dict(text="FIXTURE ACK " + marker, contextId=context, taskId=task, marker_only=True)))
++    elif sys.argv[1] == "smoke":
++        signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
++        smoke()
++    else:
++        raise SystemExit("Expected ready, smoke or render")
+diff --git a/planeo/kind/cluster.yaml b/planeo/kind/cluster.yaml
+new file mode 100644
+index 00000000..33484ce4
+--- /dev/null
++++ b/planeo/kind/cluster.yaml
+@@ -0,0 +1,7 @@
++kind: Cluster
++apiVersion: kind.x-k8s.io/v1alpha4
++networking:
++  apiServerAddress: "127.0.0.1"
++nodes:
++  - role: control-plane
++    image: kindest/node:v1.37.0@sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+diff --git a/planeo/kind/mock/Dockerfile b/planeo/kind/mock/Dockerfile
+new file mode 100644
+index 00000000..1845afdf
+--- /dev/null
++++ b/planeo/kind/mock/Dockerfile
+@@ -0,0 +1,6 @@
++FROM golang:1.25-alpine@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59 AS builder
++RUN CGO_ENABLED=0 GOBIN=/bin/out go install github.com/kagent-dev/mockllm/cmd/mockllm@v0.1.0
++FROM scratch
++COPY --from=builder /bin/out/mockllm /mockllm
++USER 65532:65532
++ENTRYPOINT ["/mockllm", "--config", "/fixture/config.json"]
+diff --git a/planeo/kind/model.yaml b/planeo/kind/model.yaml
+new file mode 100644
+index 00000000..25a05e4c
+--- /dev/null
++++ b/planeo/kind/model.yaml
+@@ -0,0 +1,16 @@
++providers:
++  openAI:
++    model: gpt-4.1-mini
++    config:
++      baseUrl: http://mockllm.lab-model.svc.cluster.local:8090/v1
++      apiFormat: chatCompletions
++substrateWorkerPool:
++  create: true
++  name: kagent-default
++  sandboxClass: gvisor
++harnesses:
++  enabled: true
++  claude:
++    enabled: false
++  codex:
++    enabled: false
+diff --git a/planeo/kind/partner.sh b/planeo/kind/partner.sh
+new file mode 100644
+index 00000000..aac26e97
+--- /dev/null
++++ b/planeo/kind/partner.sh
+@@ -0,0 +1,128 @@
++#!/usr/bin/env bash
++# Disposable local cluster only. No private checkout, model key or running Planeo service required.
++set -euo pipefail
++umask 077
++dir="$(cd "$(dirname "$0")" && pwd)"
++state="${PLANEOLAB_STATE:-$HOME/.local/state/planeo-kind-lab}"
++[[ "$state" = /* && "$state" != *:* && "$state" != *$'\n'* ]] || {
++    echo 'Choose a single absolute state directory without colons or newlines.' >&2; exit 2
++}
++python3 - "$state" <<'PY'
++import os
++from pathlib import Path
++import sys
++
++state = Path(sys.argv[1])
++state.mkdir(parents=True, exist_ok=True, mode=0o700)
++info = state.lstat()
++if state.is_symlink() or info.st_uid != os.getuid() or info.st_mode & 0o077:
++    raise SystemExit("Choose a private, non-symlink lab directory owned by you (mode 0700).")
++for name in ("kubeconfig", "owned", "agents.json", "model.json", "kagent", "kagent.tmp"):
++    path = state / name
++    if path.is_symlink() or (path.exists() and (not path.is_file() or path.stat().st_nlink != 1)):
++        raise SystemExit("Unexpected file or link in lab state: " + name)
++PY
++# kagent spawns Helm separately. Do not inherit cluster/credential overrides.
++for key in "${!HELM_KUBE@}"; do unset "$key"; done
++unset KUBERNETES_SERVICE_HOST KUBERNETES_SERVICE_PORT KUBERNETES_MASTER
++export KIND_EXPERIMENTAL_PROVIDER=docker
++name=planeo-lab
++export KUBECONFIG="$state/kubeconfig"
++export HELM_CACHE_HOME="$state/helm/cache" HELM_CONFIG_HOME="$state/helm/config" HELM_DATA_HOME="$state/helm/data"
++unset HELM_REGISTRY_CONFIG HELM_REPOSITORY_CONFIG HELM_REPOSITORY_CACHE HELM_NAMESPACE
++export OPENAI_API_KEY=offline-lab-placeholder
++k() { kubectl --kubeconfig "$KUBECONFIG" --context "kind-$name" "$@"; }
++local_docker() {
++    local endpoint="${DOCKER_HOST:-}"
++    if [[ -n "${BUILDKIT_HOST:-}${BUILDX_BUILDER:-}" || ( -n "$endpoint" && "$endpoint" != unix:///* ) ]]; then
++        echo 'Unset remote Docker and custom builder overrides before using this lab.' >&2; exit 1
++    fi
++    if [[ -z "$endpoint" || -n "${DOCKER_CONTEXT:-}" ]]; then
++        endpoint="$(docker context inspect --format '{{.Endpoints.docker.Host}}')"
++    fi
++    [[ "$endpoint" == unix:///* ]] || { echo 'Select a local Docker Unix socket.' >&2; exit 1; }
++}
++check_cluster() {
++    local_docker
++    [[ -s "$state/owned" && -s "$KUBECONFIG" ]] || { echo 'No recorded lab.' >&2; exit 1; }
++    [[ "$(kubectl config current-context)" == "kind-$name" ]]
++    kind get kubeconfig --name "$name" | cmp -s - "$KUBECONFIG" || { echo 'Cluster identity changed.' >&2; exit 1; }
++    [[ "$(k config view --minify -o jsonpath='{.clusters[0].cluster.server}')" =~ ^https://127\.0\.0\.1:[0-9]+$ ]]
++    [[ "$(k get namespace kube-system -o jsonpath='{.metadata.uid}')" == "$(cat "$state/owned")" ]]
++}
++cli() {
++    local os arch target hash
++    os="$(uname -s | tr '[:upper:]' '[:lower:]')"
++    case "$(uname -m)" in x86_64) arch=amd64;; arm64|aarch64) arch=arm64;; *) exit 2;; esac
++    target=kagent-$os-$arch
++    case "$target" in
++        kagent-darwin-amd64) hash=5817df641eec5bd4c8792b82fc43bbd30c97c0616e22e1fd793d27cfdefa142a;;
++        kagent-darwin-arm64) hash=01fdea62bde489cd36a8d2b100a8ec7361958718be43f9e2773cf6a818fe47d9;;
++        kagent-linux-amd64) hash=48f647fbb50fe478a8eebf8ad3fb8d16af3f432480e08906144e013c24ae8c2b;;
++        kagent-linux-arm64) hash=22c85a900d37a4bfb9657ac6517a81d8dd157bb4ce5457ce00cf84b605161af4;;
++        *) exit 2;;
++    esac
++    if [[ ! -f "$state/kagent" ]]; then
++        curl -fsSL --retry 2 "https://github.com/kagent-dev/kagent/releases/download/v1.0.2/$target" -o "$state/kagent.tmp"
++        echo "$hash  $state/kagent.tmp" | shasum -a 256 -c -
++        mv "$state/kagent.tmp" "$state/kagent"
++    fi
++    echo "$hash  $state/kagent" | shasum -a 256 -c - >/dev/null
++    chmod 700 "$state/kagent"
++    "$state/kagent" --config "$dir/public.yaml" "$@"
++}
++generate() {
++    python3 "$dir/roster.py" agents > "$state/agents.json"
++    python3 "$dir/roster.py" model > "$state/model.json"
++    cli config validate
++}
++install_lab() {
++    check_cluster
++    generate
++    docker build -t planeo.local/mockllm:v0.1.0 "$dir/mock"
++    kind load docker-image --name "$name" planeo.local/mockllm:v0.1.0
++    k apply -f "$state/model.json"
++    k -n lab-model rollout status deployment/mockllm --timeout=3m
++    cli install --profile minimal
++    check_cluster
++    k -n kagent get workerpools.ate.dev kagent-default
++    k -n kagent get modelconfigs.api.kagent.dev default-model-config
++    k apply --dry-run=server -f "$state/agents.json"
++    k apply -f "$state/agents.json"
++    k -n kagent wait --for=condition=Ready agents.api.kagent.dev -l lab=planeo --timeout=15m
++    k -n kagent get agents.api.kagent.dev -l lab=planeo -o json | python3 "$dir/check.py" ready
++}
++case "${1:-status}" in
++    render)
++        generate
++        run="$(mktemp -d "$state/plan.XXXXXXXX")"
++        cli install --profile minimal --dry-run --output-dir "$run/export"
++        python3 "$dir/check.py" render "$state" "$run"
++        ;;
++    up)
++        for bin in kubectl kind docker curl shasum helm python3; do command -v "$bin" >/dev/null; done
++        local_docker
++        generate
++        clusters="$(kind get clusters)"
++        if [[ -e "$KUBECONFIG" || -e "$state/owned" ]] || grep -qx "$name" <<<"$clusters"; then
++            echo 'Existing cluster or state. Inspect and use resume only for the owned lab.' >&2; exit 1
++        fi
++        kind create cluster --name "$name" --config "$dir/cluster.yaml" --kubeconfig "$KUBECONFIG" --wait 5m
++        k get namespace kube-system -o jsonpath='{.metadata.uid}' > "$state/owned"
++        install_lab
++        ;;
++    resume) install_lab ;;
++    status) check_cluster; k -n kagent get agents.api.kagent.dev -l lab=planeo -o json | python3 "$dir/check.py" ready ;;
++    forward) check_cluster; k -n kagent port-forward --address 127.0.0.1 service/kagent-controller 18943:8083 ;;
++    call)
++        check_cluster
++        k -n kagent get agents.api.kagent.dev -l lab=planeo -o json | python3 "$dir/check.py" ready >&2
++        exec python3 "$dir/check.py" call "${2:-}" "${3:-}"
++        ;;
++    test)
++        check_cluster
++        k -n kagent get agents.api.kagent.dev -l lab=planeo -o json | python3 "$dir/check.py" ready
++        exec python3 "$dir/check.py" smoke
++        ;;
++    *) echo 'Choose render, up, resume, status, forward, call or test.' >&2; exit 2 ;;
++esac
+diff --git a/planeo/kind/public.yaml b/planeo/kind/public.yaml
+new file mode 100644
+index 00000000..9641dc3f
+--- /dev/null
++++ b/planeo/kind/public.yaml
+@@ -0,0 +1,15 @@
++connection:
++  namespace: kagent
++  timeout: 900s
++install:
++  defaultModelProvider: OpenAI
++  kagent:
++    repository: oci://ghcr.io/kagent-dev/kagent/helm
++    version: 1.0.2
++    valuesFiles: [model.yaml]
++  substrate:
++    repository: oci://ghcr.io/kagent-dev/substrate/helm
++    version: 1.1.0-rc.5
++  podCertificate:
++    repository: oci://ghcr.io/kagent-dev/substrate/helm
++    version: 1.1.0-rc.5
+diff --git a/planeo/kind/roster.py b/planeo/kind/roster.py
+new file mode 100644
+index 00000000..c3299ad1
+--- /dev/null
++++ b/planeo/kind/roster.py
+@@ -0,0 +1,67 @@
++"""Emit Kubernetes lists for the public kagent development installer."""
++import json
++import sys
++
++crews = {"demo-website": "VOTE-18", "demo-presentation": "SHOP-42"}
++roles = {
++    "distinguished-engineer": "Report the evidence and gaps. Escalate decisions to the operator.",
++    "principal-engineer": "Return scoped assignments and human review requirements.",
++    "github-engineer": "Check the supplied pull request evidence only.",
++    "kubernetes-engineer": "Distinguish a readiness signal from workload identity.",
++    "docker-engineer": "Check the supplied image identity and build evidence.",
++}
++
++
++def roster():
++    for crew, ticket in crews.items():
++        for role, brief in roles.items():
++            name = f"{crew}-{role}"
++            for kind, spec in [
++                ("Harness", {"kagent": {}, "substrate": {
++                    "workerPoolRef": {"name": "kagent-default"},
++                    "snapshotPolicy": {"location": f"s3://ate-snapshots/planeo-lab/{name}"}}}),
++                ("AgentTemplate", {"description": f"{ticket} {role}",
++                                   "systemPrompt": f"{ticket}. {brief} No changes or external calls.",
++                                   "modelConfig": {"name": "default-model-config"}}),
++                ("Agent", {"harnessRef": {"name": name}, "template": {"ref": {"name": name}}}),
++            ]:
++                yield {"apiVersion": "api.kagent.dev/v1alpha3", "kind": kind,
++                       "metadata": {"name": name, "namespace": "kagent",
++                                    "labels": {"lab": "planeo", "crew": crew}}, "spec": spec}
++
++
++def model():
++    ns = "lab-model"
++    yield {"apiVersion": "v1", "kind": "Namespace", "metadata": {"name": ns}}
++    identity = {"namespace": ns, "name": "mockllm"}
++    labels = {"app": "mockllm"}
++    rules = []
++    for ticket in crews.values():
++        for role in roles:
++            marker = f"{ticket}/{role}"
++            rules.append({
++                "name": marker.replace("/", "-"),
++                "match": {"match_type": "contains", "message": {"role": "user", "content": marker}},
++                "response": {"id": "chatcmpl-demo", "object": "chat.completion", "created": 1760313600,
++                             "model": "gpt-4.1-mini", "choices": [{"index": 0, "finish_reason": "stop",
++                             "message": {"role": "assistant", "content": f"FIXTURE ACK {marker}"}}],
++                             "usage": {"prompt_tokens": 5, "completion_tokens": 4, "total_tokens": 9}}})
++    yield {"apiVersion": "v1", "kind": "ConfigMap", "metadata": identity,
++           "data": {"config.json": json.dumps({"listen_addr": "0.0.0.0:8090", "openai": rules})}}
++    container = {"name": "mockllm", "image": "planeo.local/mockllm:v0.1.0", "imagePullPolicy": "Never",
++                 "securityContext": {"allowPrivilegeEscalation": False, "readOnlyRootFilesystem": True,
++                                     "capabilities": {"drop": ["ALL"]}},
++                 "readinessProbe": {"tcpSocket": {"port": 8090}},
++                 "volumeMounts": [{"name": "config", "mountPath": "/fixture", "readOnly": True}]}
++    pod = {"automountServiceAccountToken": False, "containers": [container],
++           "securityContext": {"runAsNonRoot": True, "seccompProfile": {"type": "RuntimeDefault"}},
++           "volumes": [{"name": "config", "configMap": {"name": "mockllm"}}]}
++    yield {"apiVersion": "apps/v1", "kind": "Deployment", "metadata": identity, "spec": {
++        "selector": {"matchLabels": labels}, "template": {"metadata": {"labels": labels}, "spec": pod}}}
++    yield {"apiVersion": "v1", "kind": "Service", "metadata": identity,
++           "spec": {"selector": labels, "ports": [{"name": "http", "port": 8090}]}}
++
++
++if __name__ == "__main__":
++    objects = {"model": model, "agents": roster}[sys.argv[1]]()
++    print(json.dumps({"apiVersion": "v1", "kind": "List", "items": list(objects)}, indent=2))

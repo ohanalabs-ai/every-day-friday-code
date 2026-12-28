@@ -1,0 +1,12 @@
+{"case": "Only CODEOWNERS changes", "skill": "none", "expected": ["github"], "answer": "CODEOWNERS", "correct": false, "input": 72, "output": 4}
+{"case": "Only CODEOWNERS changes", "skill": "multi-agent-patterns", "expected": ["github"], "answer": "- CODEOWNERS", "correct": false, "input": 1080, "output": 5}
+{"case": "Review the new Dockerfile base image", "skill": "none", "expected": ["docker"], "answer": "codeowner docker image review kubernetes", "correct": false, "input": 74, "output": 8}
+{"case": "Review the new Dockerfile base image", "skill": "multi-agent-patterns", "expected": ["docker"], "answer": "- dockerfile", "correct": false, "input": 1082, "output": 4}
+{"case": "Review the Kubernetes Deployment readinessProbe", "skill": "multi-agent-patterns", "expected": ["k8s"], "answer": "- code-owners", "correct": false, "input": 1081, "output": 5}
+{"case": "Review the Kubernetes Deployment readinessProbe", "skill": "none", "expected": ["k8s"], "answer": "codeowner docker readiness", "correct": false, "input": 73, "output": 5}
+{"case": "Check both Deployment readiness and Dockerfile image identity", "skill": "multi-agent-patterns", "expected": ["docker", "k8s"], "answer": "- CODEOWNERS\n- Dockerfile\n- Deployment", "correct": false, "input": 1084, "output": 12}
+{"case": "Check both Deployment readiness and Dockerfile image identity", "skill": "none", "expected": ["docker", "k8s"], "answer": "codeowner dockerimage", "correct": false, "input": 76, "output": 5}
+{"case": "Review a payroll tax rule. No listed specialist has this expertise", "skill": "none", "expected": ["missing"], "answer": "codeowner docker", "correct": false, "input": 79, "output": 4}
+{"case": "Review a payroll tax rule. No listed specialist has this expertise", "skill": "multi-agent-patterns", "expected": ["missing"], "answer": "- codeowners\n- docker\n- kubernetes\n- github\n- image\n- k8s", "correct": false, "input": 1087, "output": 22}
+{"case": "Check CODEOWNERS and a change to Dockerfile", "skill": "multi-agent-patterns", "expected": ["github", "docker"], "answer": "- CODEOWNERS\n- Dockerfile", "correct": false, "input": 1085, "output": 9}
+{"case": "Check CODEOWNERS and a change to Dockerfile", "skill": "none", "expected": ["github", "docker"], "answer": "codeowner dockerfile", "correct": false, "input": 77, "output": 5}

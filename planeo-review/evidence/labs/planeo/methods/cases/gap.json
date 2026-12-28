@@ -1,0 +1,2 @@
+{"crew":"demo-website","ticket":"VOTE-20","tasks":[
+ {"id":"audit","need":"fips-evidence","after":[],"brief":"Identify the evidence owner before a FIPS review."}]}

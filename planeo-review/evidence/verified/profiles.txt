@@ -1,0 +1,4 @@
+demo-website VOTE-18 4 reviewed MCP definitions. No active service or tool grant.
+demo-presentation SHOP-42 4 reviewed MCP definitions. No active service or tool grant.
+demo-website PASS | Claude/Friday JSON matches Codex TOML | four fixture calls | four cross-crew denials
+demo-presentation PASS | Claude/Friday JSON matches Codex TOML | four fixture calls | four cross-crew denials

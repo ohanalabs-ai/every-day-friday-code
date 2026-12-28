@@ -1,0 +1,4 @@
+{"id":"vote-1","actor":"vote-principal","tool":"search","input":{"ticket":"VOTE-18"},"output":{"references":["V1","V2"]}}
+{"id":"vote-2","actor":"vote-k8s","tool":"kubernetes","input":{"ref":"V1"},"output":{"ready":true,"digest":null}}
+{"id":"vote-3","actor":"vote-github","tool":"github","input":{"ref":"V2"},"output":{"decision":"hold"}}
+{"id":"vote-4","actor":"vote-principal","tool":"deploy","status":"denied","input":{"ref":"V2"},"output":{"reason":"human review pending"}}

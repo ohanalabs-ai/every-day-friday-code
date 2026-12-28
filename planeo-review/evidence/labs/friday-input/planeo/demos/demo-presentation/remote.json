@@ -1,0 +1,14 @@
+{
+  "crew": "demo-presentation",
+  "ticket": "SHOP-42",
+  "execution": "remote",
+  "agents": {
+    "ShopDE": "distinguished-engineer",
+    "ShopPrincipal": "principal-engineer",
+    "ShopK8s": "kubernetes-engineer",
+    "ShopDocker": "docker-engineer",
+    "ShopGitHub": "github-engineer"
+  },
+  "namespace": "demo-presentation-lab",
+  "protocol": "a2a-1.0"
+}

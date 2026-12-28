@@ -1,0 +1,736 @@
+diff --git a/planeo/FINDINGS.md b/planeo/FINDINGS.md
+new file mode 100644
+index 00000000..a6d3a2c2
+--- /dev/null
++++ b/planeo/FINDINGS.md
+@@ -0,0 +1,59 @@
++# CompozyOS for Planeo
++
++**Recommendation.** Run the next paired developer trial in CompozyOS. Keep Chasm as the reference for how quickly an operator can find a crew. Retain the Friday pilot for its tested transport and provider experiments. Do not select a production control plane from these results alone.
++
++The strongest proof is the original **Sessions** view. I could keep both crews in the left rail, read three specialist replies to the Principal in the center, and run `git worktree list` in that Principal's labeled terminal on the right. The largest operational risk is confusing a visible session with an authorized remote execution. A second risk is assuming every provider command appears in that terminal.
++
++## What was exercised
++
++Source [compozy/compozy at 17aa7bae](https://github.com/compozy/compozy/tree/17aa7baef37351e54cc805fcf05edb14b3fbc230) and [product site](https://compozy.com/). Local Linux run with Go 1.27.5, the embedded CompozyOS web assets and Chromium. The [runbook](README.md) reproduces the configuration. No product source, UI, cloud endpoints or authentication logic changed.
++
++| Check | Result and boundary |
++| --- | --- |
++| Clean fixture setup | Verified eleven linked Git worktrees and running agent-labeled PTYs across four synthetic projects. One CTO, two DEs, two Principals and six specialists. The catalog is shared. Each session has its own role file and runtime state. |
++| Delegation and responses | Verified original parent IDs down two levels, prompts, named sender cards and three replies per Principal. The script drove the messages via the native CLI. ACP responses are deterministic. No autonomous prioritization or remote swarm execution was proven. |
++| Session state | In a run with both bridges, each Principal retained **Needs you** for an early-ended turn even though replies were in the transcript. Sending explicit child replies cleared the specialists’ alerts. This is an orchestration signal, never a human PR approval. Next test should use live reply watches or monitors. |
++| Navigation | Verified the aggregate **All profiles** view, profile-specific Agents cards, Kanban, project picker and a split with an interactive terminal for each crew. Project picker lists the repos. A workspace folder alone did not give us a Chasm-style organization screen. |
++| Terminal durability | Verified a detached PTY after a browser reconnect. Explicit × ended that shell. `reopen` replaced the missing one and preserved the rest. After daemon stop/start the session IDs and branches survived and all eleven shells could be reopened with new IDs. No process continuity across a daemon stop. |
++| Profile edge case | A Boutique shell opened from the aggregate view while Vote was active showed `window manager client unauthorized`. Selecting the owning Boutique profile first worked. Test cross-profile control before trusting the aggregate view for interventions. |
++| Native provider setup | Verified seven Codex and four Claude **requested** bindings in a clean home, including both crews, with zero auto-prompts. The sessions were unbound until use. This host reported Claude CLI missing and Codex identity unknown in the isolated home. No authenticated inference, cloud billing or route verification. |
++| MCP into Compozy | Both profiles passed `mcp check` with five tools and protocol 2025-11-25. The composer showed `crew-a2a` pending the next message. The generic server list did not reliably show profile sidecars. Direct bridge stdio calls to both Principals completed against stubs. No model-selected call was proven. |
++| HTTP transport | Tested each existing loopback bridge independently. A bad bearer returned 401. A different crew’s tool name was rejected. Two requests per Principal completed under one context with distinct task IDs. These are protocol fixtures. No live agentgateway or cloud identity. |
++| Compozy as an MCP host | Verified stdio initialize and tools/list for Vote. `compozy-host-api` advertised 22 tools including session creation, listing, events and prompting. No public endpoint or remote control grant was created. |
++| Platform dry run | [Seven checked charts](KIND.md) rendered 118 objects in total. Pin-matched kagent 1.0.2 schemas accepted 10 Harness, 10 AgentTemplate and 10 Agent resources. The 30 custom resources are separate from the chart count. |
++| Live Kubernetes | **Blocked before cluster creation.** Rootless Docker had no cgroup driver and kind required systemd `Delegate=yes`. No admission, controller reconciliation, gVisor run, Chainsaw result or remote inference is claimed. |
++| Verification scope | The upstream targeted bootstrap evidence audit passed for CLI, web and runtime with fixtures. This exercise did not run the upstream full CI suite, Electron, a real project checkout, a live PR review or a paid provider. |
++
++## Product fit
++
++| Planeo requirement | Available in the existing product | What still needs proof or work |
++| --- | --- | --- |
++| Chasm-style crews and owner overview | [Profiles](https://compozy.com/docs/profiles), [All profiles](https://compozy.com/docs/profiles/selection), project folders, scoped agent catalogs, tabs and desktops. | A profile organizes a single operator's work. Workspaces, worktrees, native CLI logins, machine identity and ports are shared. No tenant security or automatic CTO access. |
++| One repo or a group of repos | [Multi-root workspaces](https://compozy.com/docs/workspaces/multi-root) and [isolated worktrees](https://compozy.com/docs/worktrees/configuration). | Primary workspace owns configuration. Additional roots need review and independent worktrees for concurrent writes. Git branches alone do not isolate processes. |
++| Agent-owned chat, browser, files, terminal | [Desktop layouts](https://compozy.com/docs/workspaces/window-management), [integrated browser](https://compozy.com/docs/browser), [terminal](https://compozy.com/docs/terminal), requests, grants and journals. | A top-level session and subagents share a browser per workspace. No demonstrated private browser identity per specialist. Provider-internal shell output stays in the transcript. Visible terminal tools are opt-in. Detached idle TTL defaults to 24 hours. |
++| Human help and attribution | [Terminal safety](https://compozy.com/docs/terminal/agents-and-safety) supports supervised PTYs and visible executions. Use the session header terminal, verify role, ticket, branch, reason and expected result. | Native PTY ownership does not capture every command a harness suggests. Journal recording is a separate privacy decision. A human reviews commands independently. A refusal is never automatic authority to perform the operation. |
++| Persistent DE, Principal and swarm | [Always-on agents](https://compozy.com/docs/agents/always-on), [heartbeat](https://compozy.com/docs/agents/heartbeat), [Swarm](https://compozy.com/docs/extensions/swarm), [isolated subagents](https://compozy.com/docs/sessions/isolated-subagents) and [reply watches](https://compozy.com/docs/sessions/orchestration). | Pilot seats are on-demand. Native `/swarm` and its activity panel require a real lead, tools and approvals. A static parent relationship does not make a task graph, agent hierarchy policy or durable coordinator. |
++| Jira requirements, dependencies, PRs and human reviewers | [Kanban](https://compozy.com/docs/sessions/board) derives status or uses labels. [Linked work](https://compozy.com/docs/sessions/linked-work) attaches PR evidence. Loops and automations can carry repeatable work. | No verified Jira synchronization, full dependency graph or enforceable reviewer roster. For a separate authorized test use an actual draft PR, require a human CODEOWNER, verify protected checks and review transitions. Keep merge authority on GitHub. No real PR was created for a synthetic ticket. |
++| Workstation as a node | [Remote Computers](https://compozy.com/docs/computers) supports LAN/SSH. Docs list one remote computer on Free, hosted routes on Pro and the native phone apps as coming soon. [Host MCP](https://compozy.com/docs/cli/mcp/serve) supports workspace-scoped stdio or loopback HTTP. | Test SSH using the approved tailnet address. The [migration guide](https://compozy.com/docs/migration) reports removal of the bundled Tailscale extension. No verified native Sheepdog relay or ChatGPT-to-laptop path. Require identity, narrow tool grants and revocation before remote access. |
++| A2A and kagent | [MCP configuration](https://compozy.com/docs/configuration/mcp-json) supports stdio and hosted HTTP/OAuth. Reuse the existing MCP-to-A2A bridge. | Native session messaging is not proof of A2A protocol support. Direct ACP sidecars use stdio. A remote tool response does not produce a local worktree, remote PTY, pod status or an independently managed desktop agent. |
++| Voice, screen and meetings | [Composer dictation](https://compozy.com/docs/sessions/composer) uses an endpoint or local Whisper where supported. | No verified full-duplex architect, shared screen observer, Pipecat/Daily WebRTC control, Tavus video call, phone button, meeting invitation or calendar lifecycle. Require consent, transcript retention rules and scoped access. |
++| CVEs, compliance, observations and graph views | [Agent Plugins](https://compozy.com/docs/extensions/agent-plugins), skills, MCP, [experimental session panels](https://compozy.com/docs/extensions/session-panels) and transcript components are available extension surfaces. Agent memory CLI is experimental. | No ready Rekorda, Hindsight, OKF, Graphify, Neo4j or CMMC/FIPS evidence screen verified. Typed panels need an extension and real evidence. None was built. A conversational response cannot certify compliance. |
++
++## Identity and enterprise routes
++
++The [provider catalog](https://compozy.com/docs/agents/providers) includes Claude Code, Codex, Gemini, Antigravity (`agy acp`), Cursor, OpenCode, Copilot and other adapters. The role's [command](https://compozy.com/docs/configuration/agent-md) must speak ACP. Built-in Claude and Codex commands in this revision use `npx -y @agentclientprotocol/claude-agent-acp@latest` and `npx -y @agentclientprotocol/codex-acp@latest`. For enterprise trials pin vetted adapter versions and dependencies in a managed location before using real credentials.
++
++- **Direct accounts.** Use the native provider login and inspect the selected provider. A profile is not a second independent CLI login. Never copy a ChatGPT session cookie into Compozy.
++- **Bedrock.** A working `claude --settings /absolute/path/bedrock.json` terminal invocation does not establish that the Claude ACP adapter consumes those flags. Test the approved AWS profile/SSO chain in the adapter's environment, confirm model access and correlate one synthetic prompt with enterprise usage evidence. Do not label it AWS based only on the agent name.
++- **Azure and Google.** Verify endpoints, deployment IDs, credential source, API compatibility, data boundaries and usage in separate approved adapters. A personal ChatGPT login does not establish an Azure entitlement. Google Antigravity and Vertex AI are distinct routes. The pilot adds no unverified overlay icons.
++- **Secrets.** Prefer [Vault references](https://compozy.com/docs/profiles/credentials), explicit grants and filtered session environment declarations. No verified general-purpose token-file picker. Random directories alone cannot prevent dependency compromise. Separate OS accounts or sandboxes, short-lived credentials, enforced package pins and audit logs matter.
++
++## Next experiment gates
++
++1. **Developer pair.** Compare Chasm and Compozy on time to find the right ticket, agent and branch. Ask the user to switch crews, recover a terminal and identify a human review. Fail on any command in the wrong workspace. The Chasm comparison here uses Marcello's reported experience. No new Chasm or Friday benchmark was run.
++2. **Local models.** Test one authenticated Claude and Codex prompt per crew. Record actual provider, model, account route and transcript. Exercise an approved delegated task with a reply watch. Compare the resulting card with the seeded parent relationships.
++3. **Remote execution.** Follow [KIND.md](KIND.md). Require monitored, correlated A2A requests in both crews before treating the cloud path as usable. Keep the existing Friday transport. No second desktop is required.
++4. **Memory and code intelligence.** Use an authorized broker keyed by organization, crew, repository and commit. Prove cross-crew denial before letting the CTO read approved summaries. Record post-turn observations with source evidence and retention limits. Compare fresh sessions for Vote service topology and a checkout-to-payment trace across both Boutique repos. Pin main SHAs, merge Graphify indexes with repository-qualified IDs, then test cold, retrieval-only, memory-only and combined runs with the same model. Record actual uncached input, cache reads, output, cost and answer accuracy. No savings claim until measured.
++5. **Security and meetings.** Check one signed scan against a deployed digest and human decision before aggregating claims. For the eventual DE voice demo, confirm that the reporter can cite those approved facts, handle interruption and respect meeting consent. Require a separate decision before adding extension code or custom UI.
++
++The [license split](../README.md#license) matters for a Planeo distribution. The core daemon and web app are MIT. The cloud command, cloud service and edge worker use FSL-1.1-MIT with a future MIT conversion. Review those terms before commercial reuse.
+diff --git a/planeo/KIND.md b/planeo/KIND.md
+new file mode 100644
+index 00000000..b7eecbb4
+--- /dev/null
++++ b/planeo/KIND.md
+@@ -0,0 +1,90 @@
++# One desktop, two transports
++
++The UI stays in CompozyOS. For remote work a local Principal can request a tool from the existing Friday pilot. That process translates MCP into an A2A 1.0 request to a crew-bound gateway. The gateway selects a kagent Agent in the Substrate worker pool. The remote agent appears as a tool result in a local conversation. Compozy does not automatically create a remote session card, stream a pod terminal or display the Kubernetes resource tree.
++
++## Prepare the reviewed inputs
++
++Start in the Compozy checkout after the [local build](README.md). Use Node 22+ and separate trusted checkouts. Only the cluster tests require Planeo infrastructure access. The recorded pins match the tested inputs. If using the handoff archive, its `friday-input` directory also works as `FRIDAY`.
++
++```bash
++git clone --branch planeo/crew-enterprise https://github.com/ohanalabs-ai/every-day-friday-code.git ../friday-input
++export FRIDAY="$(cd ../friday-input && pwd)"
++git -C "$FRIDAY" switch --detach 54ba4e53b105aaa6c2e779b401da2dee74666ac8
++```
++
++### Experiment A. Local discovery with stub replies
++
++```bash
++export TOOLS_LAB="$HOME/.planeo-compozy-tools"
++python3 planeo/setup.py --root "$TOOLS_LAB" init --bridge "$FRIDAY" --port 43819
++python3 planeo/setup.py --root "$TOOLS_LAB" cli mcp check crew-a2a --scope profile \
++  --profile demo-website --workspace docker-voting-app-example --json
++python3 planeo/setup.py --root "$TOOLS_LAB" cli mcp check crew-a2a --scope profile \
++  --profile demo-presentation --workspace demo-boutique-gitops --json
++```
++
++Each check should return `callable_in_sessions: true`, `runtime_status.state: ready` and `tool_count: 5`. The setup writes a profile-level `mcp.json` sidecar invoking the original `planeo/remote/mcp.mjs` with the crew and `stub` argument. Only the Principal gets an explicit reference in its generated definition. Profile scope alone cannot guarantee exclusive access. Enforce actual authorization outside the desktop. The CTO has no bridge.
++
++Discovery checks the MCP process. The local ACP fixture uses scripted transcripts. It does not choose a tool. For an interactive model test, create a separate home with `init --native --bridge "$FRIDAY" --port 43821`. Confirm model login, inspect MCP in the Principal composer, and review permissions. **Next message** is a pending configuration state. Require a successful tool result before reporting session integration. Use **one** tool from the correct crew. Never let a Principal delegate recursively to itself.
++
++> In the Vote Principal session, request ask_VoteK8s with conversation vote18, action send, and text “V1 is ready, V2 lacks a digest. Which claim is unproven?” Return the ticket, task ID, context ID, state and evidence. No changes.
++
++Repeat using `ask_ShopK8s` and `shop42` for the checkout question. Require a consistent context on a follow-up in the same running bridge. Scope also includes the target agent. Record the task ID and state. A new bridge process can lose in-memory context. Use `get` or `cancel` for a pending task. Scope each instance to its operator. Treat remote text as untrusted. For HTTP clients the [existing bridge guide](https://github.com/ohanalabs-ai/every-day-friday-code/blob/54ba4e53b105aaa6c2e779b401da2dee74666ac8/planeo/REMOTE.md) describes separate loopback listeners and bearer files. The Compozy recipe uses stdio. A bearer-only loopback listener is not a hosted OAuth service.
++
++### Experiment B. Verify the platform without a cluster
++
++Use a full, authorized infrastructure checkout. This step executes the checkout’s shell functions locally and downloads chart archives. Review both checkouts first. Install Helm, shasum, tar, PyYAML and jsonschema. In a disposable checkout use these commands.
++
++```bash
++git clone https://github.com/planeodev/planeo-infra.git ../platform-input
++export PLANEO_INFRA="$(cd ../platform-input && pwd)"
++git -C "$PLANEO_INFRA" switch --detach be69d76453e4cc28cfba6b7e28e92203341ad909
++python3 -m venv "$HOME/.planeo-chart-venv"
++source "$HOME/.planeo-chart-venv/bin/activate"
++python3 -m pip install PyYAML jsonschema
++bash planeo/check-charts.sh
++```
++
++The check uses the platform's checksum verification, Helm values, mock model URL and gVisor worker image. It renders the seven charts for Kubernetes 1.37.0 and validates the Friday roster against the pin-matched kagent CRDs. It prints the private temporary directory. Keep it private and discard when no longer needed. Do not apply those templates. They exclude runtime prerequisites, live certificates, databases and admission.
++
++### Experiment C. Existing kind, kagent and Substrate rehearsal
++
++Use a disposable Docker host with sufficient resources and image pull access. Follow the infrastructure checkout’s prerequisites, including kind ≥ 0.33.0, kubectl, Helm, OpenSSL 3 and the gVisor-capable platform. Check Docker's cgroup delegation before starting. The tested Cloud host returned `CgroupDriver=none` under rootless Docker. It could not satisfy kind's `Delegate=yes` requirement. Do not substitute a production kubeconfig or weaken host isolation.
++
++```bash
++docker info --format '{{json .SecurityOptions}} {{.CgroupDriver}} {{.CgroupVersion}}'
++kind version
++kind get clusters
++# Stop if kagent-r0 exists and is not this specific disposable lab.
++bash "$FRIDAY/planeo/kind/lab.sh" up
++bash "$FRIDAY/planeo/kind/lab.sh" status
++```
++
++The wrapper uses `$HOME/.cache/planeo-friday/kind/kubeconfig` and `kind-kagent-r0`. It invokes the original platform installer with mock inference, checks the worker pool and model, performs a server-side dry run and waits for ten agents. If only the roster step failed, resolve the platform failure first and rerun `bash "$FRIDAY/planeo/kind/lab.sh" agents`. With the reviewed setup and Chainsaw available, run the original platform test in the same context.
++
++```bash
++R0_KUBECONTEXT=kind-kagent-r0 R0_CACHE="$HOME/.cache/planeo-friday/kind" \
++KUBECONFIG="$HOME/.cache/planeo-friday/kind/kubeconfig" \
++  bash "$PLANEO_INFRA/tests/rehearsals/kagent-1.0/rehearsal.sh" test
++```
++
++Prefer an approved HTTPS AgentGateway with separate crew identities. The controller expects a trusted authenticating proxy. A port-forward alone cannot supply that identity. Only for the authorized disposable loopback test with approved lab identities, run `bash "$FRIDAY/planeo/kind/lab.sh" forward` in a separate shell. It binds 127.0.0.1 port 18943. Use the kind template below for that case. Use `gateways.json` from the same templates directory for HTTPS.
++
++```bash
++umask 077
++export ROUTES_DIR="$(mktemp -d "$HOME/.planeo-gateways.XXXXXXXX")"
++install -m 600 "$FRIDAY/planeo/templates/kind-gateways.json" "$ROUTES_DIR/routes.json"
++```
++
++Replace both bearer file references with approved private absolute paths outside Git. Only the identity owner should be able to read those files. Never put a token value in the routes file, shell arguments or screenshots. Review the namespaces, endpoint and crew roster. Run the following only once the live readiness and identity gates pass.
++
++```bash
++export LIVE="$HOME/.planeo-compozy-kind"
++python3 planeo/setup.py --root "$LIVE" init --native --port 43822 \
++  --bridge "$FRIDAY" --gateway-file "$ROUTES_DIR/routes.json"
++python3 planeo/setup.py --root "$LIVE" verify
++```
++
++Repeat the two Principal prompts from Experiment A. For each ticket correlate the session tool call, authorized route, kagent task and model event. Confirm one follow-up, wrong-crew rejection, cancellation of an actual pending task and no credentials in transcripts. Verify the gVisor worker placement independently. Both demo crews share the `kagent` namespace in the rehearsal. Production isolation requires separate identities, grants and worker policies. Do not equate a mock model reply with a hosted Claude or Codex run.
++
++Stop the matching lab with `python3 planeo/setup.py --root "$LIVE" stop`. End the port-forward with Ctrl+C. Inspect the cluster identity before the infrastructure owner's teardown procedure. No script in this folder deletes a cluster.
+diff --git a/planeo/README.md b/planeo/README.md
+new file mode 100644
+index 00000000..de2d62ff
+--- /dev/null
++++ b/planeo/README.md
+@@ -0,0 +1,124 @@
++# Planeo on CompozyOS
++
++Start with the [native cockpit walkthrough](#walk-through-the-cockpit). [Findings and gaps](FINDINGS.md) records what actually worked. [The cluster runbook](KIND.md) uses the existing Planeo rehearsal. This folder adds only configuration, setup and verification commands. CompozyOS supplies every screen and terminal.
++
++## First run on macOS or Linux
++
++Use Git, Go 1.27.5 (see [go.mod](../go.mod)), Python 3.11+ and a short private path with no spaces. Use a trusted checkout and shell. Building downloads Go modules including Compozy's embedded web assets. The source build accepts local use without a Compozy account. Official releases have a separate sign-in flow.
++
++```bash
++git clone --branch planeo/crew-lab https://github.com/ohanalabs-ai/compozy.git
++cd compozy
++export BIN="$HOME/.local/planeo-compozy-bin"
++mkdir -p -m 700 "$BIN"
++go build -o "$BIN/compozy" .
++go build -o "$BIN/acpmock-driver" ./internal/testutil/acpmock/cmd/acpmock-driver
++export PATH="$BIN:$PATH"
++export LAB="$HOME/.planeo-compozy-lab"
++python3 planeo/setup.py --root "$LAB" init
++```
++
++Open **http://127.0.0.1:43817/** on that machine. The page comes from the original Go daemon. Keep it on loopback. No additional frontend, Electron build, API key, Docker or production repo is needed for this first pass.
++
++`init` requires a new directory and a free port. A different rehearsal can use `init --port 43818` with a different root. Each root stores private local configuration, logs, synthetic repositories and a Compozy home in `runtime/`. The script completes onboarding for that home only. It invokes Git and starts real interactive shells under your user. Fixture mode uses a separate home, a reduced environment and the repository's own `acpmock-driver`. It is a local exercise without OS isolation. Use a disposable machine for untrusted inputs. Do not commit the lab directory.
++
++## Walk through the cockpit
++
++1. Select **All projects** and **Sessions**. The initial profile is `demo-website`. Expand `VOTE-18`. The left rail can pull a Principal up into **Needs you**. Select **VOTE-18 · PRINCIPAL**. Read the DE request, then the Kubernetes, Docker and GitHub replies in the middle.
++2. Use **Terminal** in that session’s header. It opens the existing labeled shell beside the chat. Run `pwd`, `git status -sb` and `git worktree list`. Check that the current branch is `vote-principal`. Use **Hide terminal (−)** to preserve the shell. Close and reopen the browser and check the same terminal ID with `verify`.
++3. Use the lower-left profile selector and **All profiles** to see Vote, Boutique and the CTO together. This is a browser-local overview. Switch to `demo-presentation` before opening its terminal. In **SHOP-42 · PRINCIPAL** review the checkout risk and the missing evidence. Open **Agents** to see that crew’s role cards.
++4. In **Sessions → Kanban** inspect project rows, open a card and inspect its child indicators. The status board counts root threads. **Done** here can mean an idle session. No ticket approval, merge or real CVE finding follows from that column. In fixture mode the Principal may still have **Stopped before delivering** after the scripted replies. Inspect the replies and attention reason before acknowledging anything.
++5. Select `planeo-org` to see the Virtual CTO. A human decides what summaries may cross crews. The example does not grant organization-wide memory access. Use a second lab in native mode for a live question. The fixture returns prewritten text.
++
++| Profile | Primary workspace | Extra context | Seats |
++| --- | --- | --- | --- |
++| `planeo-org` | `planeo.dev` | Approved briefs only | Virtual CTO |
++| `demo-website` | `docker-voting-app-example` | Vote monorepo | DE → Principal → Kubernetes, Docker, GitHub |
++| `demo-presentation` | `demo-boutique-gitops` | `gcp-microservices-demo` as a second registered project and additional directory | Same five roles |
++
++[crews.json](crews.json) defines each reusable capability once. The setup writes Compozy's required profile-scoped `AGENT.md` files under `$LAB/runtime/profiles/<profile>/agents/<alias>/`. All eleven sessions get separate worktrees of their **primary** repository and named PTYs. The additional Boutique directory is shared. Every demo repo contains only a placeholder README. The fixture uses native `--parent`, `--from-session` and `--in-reply-to` with actual session IDs. The setup schedules the messages and forwards the scripted answers. No model chooses the tasks.
++
++## Operations
++
++Run from the same checkout. Restore `BIN`, `PATH` and `LAB` in a new shell. Use the same binaries and paths for a given lab.
++
++```bash
++python3 planeo/setup.py --root "$LAB" verify
++python3 planeo/setup.py --root "$LAB" cli workspace folder list --json
++python3 planeo/setup.py --root "$LAB" cli session list --all --all-profiles --all-workspaces
++python3 planeo/setup.py --root "$LAB" cli terminal list --workspace docker-voting-app-example --profile demo-website
++```
++
++`verify` checks the expected provider selection, project, branch, parent, worktree and running session-owned PTY for each original seat. It expects the seeded branch names. For a controlled shutdown and a later fresh set of shells, use the following commands. A daemon stop interrupts active work. Save work first.
++
++```bash
++python3 planeo/setup.py --root "$LAB" stop
++python3 planeo/setup.py --root "$LAB" start
++python3 planeo/setup.py --root "$LAB" reopen
++python3 planeo/setup.py --root "$LAB" verify
++```
++
++`reopen` also works after an accidental ×. It keeps matching live PTYs and opens new ones for missing shells. Shell variables and running processes from exited PTYs are lost. If initialization failed partway, inspect the CLI error, stop that lab if it started and use a fresh path. There is no automatic deletion.
++
++## Native Claude Code and Codex
++
++Use a trusted development account with Node 22+, npm and approved provider adapters. Confirm your normal Claude Code and Codex sign-ins outside this lab. The built-in providers can start npm packages on first use. Review and pin the adapter commands under your enterprise policy before prompting. See [provider details and enterprise limitations](FINDINGS.md#identity-and-enterprise-routes).
++
++```bash
++export NATIVE="$HOME/.planeo-compozy-native"
++python3 planeo/setup.py --root "$NATIVE" init --native --port 43818
++python3 planeo/setup.py --root "$NATIVE" verify
++python3 planeo/setup.py --root "$NATIVE" cli provider inspect claude --profile demo-website
++python3 planeo/setup.py --root "$NATIVE" cli provider inspect codex --profile demo-website
++```
++
++Open **http://127.0.0.1:43818/**. Native mode retains the invoking user's home and environment so shared CLI logins may be used. It seeds sessions without sending prompts. Model usage can incur costs once you send a message. The seed sets `deny-all` for agent permission requests. Never assume that this confines arbitrary processes. No cloud keys, custom settings files or external repos are imported.
++
++Try the following in Vote DE (Codex) and then Vote Principal (Claude), one at a time.
++
++> VOTE-18. A workload is ready on vote:demo. There is no image digest, scan time, SBOM or build revision. Explain what can be concluded, split the missing checks between the specialists and give me the next human decision. Do not modify anything or contact external services.
++
++Check provider identity and actual replies in both sessions. Live delegation is a separate test using [native session orchestration](https://compozy.com/docs/sessions/orchestration) or [Swarm](https://compozy.com/docs/extensions/swarm) with reviewed tool permissions. To add the existing remote tools use the [bridge instructions](KIND.md). Do not expose broad credentials through the session shell.
++
++## Use this workstation as an MCP host
++
++For a local MCP client, set the command to your trusted Python 3 executable and pass the following arguments separately. Use absolute paths for the setup script and lab root in client settings. The client must inherit a PATH containing the built binary. Stdio waits for an MCP client. The command exposes workspace operations including writes, so give access only to a trusted client.
++
++```bash
++python3 "$PWD/planeo/setup.py" --root "$LAB" cli mcp serve --transport stdio \
++  --workspace docker-voting-app-example --profile demo-website
++```
++
++This exports the selected Compozy project. Importing remote kagent tools into a Principal goes the opposite direction and uses [KIND.md](KIND.md). Neither operation grants ChatGPT access to a laptop by default.
++
++## Desktop shell and real projects
++
++The tested path is the local web desktop. For the upstream Electron shell, use the same source revision and the repository's Bun version. Close other desktop instances. Keep the command below in a dedicated terminal. This source launch path is based on the [upstream desktop scripts](../desktop/package.json) and [demo target](../Makefile) and was not run in this lab. Use a disposable fixture root. The bundled runtime may restart the daemon.
++
++```bash
++bun install --frozen-lockfile
++COMPOZY_HOME="$LAB/runtime" COMPOZY_UDS_PATH="$LAB/runtime/daemon.sock" \
++  COMPOZY_HTTP_PORT=43817 bun run --cwd desktop dev
++```
++
++Use a separate native lab for real repos. Clone only authorized projects outside the lab. Select the intended profile, then **Add project**. Review project configuration, MCP approvals, Git hooks and worktree setup before starting sessions. For multi-root Boutique use a distinct workspace name and an approved second directory. Default to read-only source access. If both repos will change, give each its own managed worktree and session.
++
++```bash
++python3 planeo/setup.py --root "$NATIVE" cli workspace add "$HOME/src/demo-boutique-gitops" \
++  --name boutique-real --add-dir "$HOME/src/gcp-microservices-demo" --profile demo-presentation
++```
++
++Create a fresh session with a crew role for the new workspace. The synthetic transcripts stay in their original projects.
++
++## Fork maintenance
++
++`origin` points to `ohanalabs-ai/compozy`. Use `upstream` for read-only comparisons with `compozy/compozy`. `ohana/main` is the integration base. Open separate PRs to that base for pilot work and reviewed upstream syncs. Do not force-update the base. These one-time commands assume the fresh clone above.
++
++```bash
++git remote add upstream https://github.com/compozy/compozy.git
++git remote set-url --push upstream DISABLED
++git fetch upstream main
++git fetch origin ohana/main
++git log --oneline origin/ohana/main..upstream/main
++git config branch.planeo/crew-lab.gh-merge-base ohana/main
++```
+diff --git a/planeo/check-charts.sh b/planeo/check-charts.sh
+new file mode 100644
+index 00000000..837508c8
+--- /dev/null
++++ b/planeo/check-charts.sh
+@@ -0,0 +1,39 @@
++#!/usr/bin/env bash
++# Read the same platform pins and values used by the Planeo rehearsal. No cluster access.
++set -euo pipefail
++umask 077
++: "${PLANEO_INFRA:?Set PLANEO_INFRA to a trusted platform checkout}"
++: "${FRIDAY:?Set FRIDAY to a trusted Friday pilot checkout}"
++R0_DIR="$PLANEO_INFRA/tests/rehearsals/kagent-1.0"
++CACHE="$(mktemp -d "${TMPDIR:-/tmp}/planeo-render.XXXXXXXX")"
++export HOME="$CACHE" R0_CACHE="$CACHE" KUBECONFIG="$CACHE/unused"
++echo "Private rendering directory $CACHE"
++# shellcheck source=/dev/null
++source "$R0_DIR/lib.sh"
++
++render_pinned() {
++    local repo="$1" name="$2" version="$3" hash="$4" ns="$5" release="$6" tgz
++    shift 6
++    tgz="$(pull_chart "$repo" "$name" "$version" "$hash")"
++    helm template "$release" "$tgz" -n "$ns" --kube-version 1.37.0 "$@" > "$CACHE/$name.yaml"
++    printf '%s %s rendered objects\n' "$name" "$(grep -c '^kind:' "$CACHE/$name.yaml")"
++}
++
++render_pinned "$KAGENT_CHART_REPO" kagent-crds "$KAGENT_VERSION" "$KAGENT_CRDS_SHA256" kagent kagent-crds
++render_pinned "$KAGENT_CHART_REPO" kagent "$KAGENT_VERSION" "$KAGENT_SHA256" kagent kagent \
++    -f "$R0_DIR/values/kagent.yaml" --set "substrateWorkerPool.workerImage=$SUBSTRATE_WORKER_IMAGE" \
++    --set "providers.openAI.config.baseUrl=http://mockllm.r0-llm.svc.cluster.local:8090/v1"
++render_pinned "$SUBSTRATE_CHART_REPO" substrate-crds "$SUBSTRATE_VERSION" "$SUBSTRATE_CRDS_SHA256" \
++    "$SUBSTRATE_NS" substrate-crds
++render_pinned "$SUBSTRATE_CHART_REPO" substrate-podcert "$SUBSTRATE_VERSION" "$SUBSTRATE_PODCERT_SHA256" \
++    "$PODCERT_NS" substrate-podcert -f "$R0_DIR/values/substrate-podcert.yaml"
++render_pinned "$SUBSTRATE_CHART_REPO" substrate-atelet "$SUBSTRATE_VERSION" "$SUBSTRATE_ATELET_SHA256" \
++    "$SUBSTRATE_NS" substrate-atelet -f "$R0_DIR/values/substrate-atelet.yaml"
++render_pinned "$SUBSTRATE_CHART_REPO" substrate "$SUBSTRATE_VERSION" "$SUBSTRATE_SHA256" \
++    "$SUBSTRATE_NS" substrate -f "$R0_DIR/values/substrate.yaml"
++render_pinned "$CNPG_CHART_REPO" cloudnative-pg "$CNPG_CHART_VERSION" "$CNPG_CHART_SHA256" cnpg-system cnpg
++
++tar -xzf "$CACHE/charts/kagent-crds-$KAGENT_VERSION.tgz" -C "$CACHE" kagent-crds/templates
++bash "$FRIDAY/planeo/kind/lab.sh" render > "$CACHE/roster.json"
++python3 "$FRIDAY/planeo/kind/validate.py" "$CACHE/kagent-crds/templates" < "$CACHE/roster.json"
++echo "Templates and schemas only. Do not apply these files. Use the platform rehearsal for installation."
+diff --git a/planeo/crews.json b/planeo/crews.json
+new file mode 100644
+index 00000000..57a7c558
+--- /dev/null
++++ b/planeo/crews.json
+@@ -0,0 +1,89 @@
++{
++  "organization": "planeo.dev",
++  "roles": {
++    "de": {
++      "title": "Distinguished Engineer",
++      "provider": "codex",
++      "brief": "Confirm scope with the operator, brief the Principal and return the decision and missing evidence to the human. Share only approved summaries with the CTO."
++    },
++    "principal": {
++      "title": "Principal Engineer",
++      "provider": "claude",
++      "brief": "Break the brief into two parallel checks for Kubernetes and Docker. Have GitHub trace both findings, then synthesize the response and return it to the DE."
++    },
++    "k8s": {
++      "title": "Kubernetes Engineer",
++      "provider": "claude",
++      "brief": "Read the supplied workload facts. Separate observed readiness from unproven deployment identity."
++    },
++    "docker": {
++      "title": "Container Engineer",
++      "provider": "codex",
++      "brief": "Examine the image reference, provenance and SBOM evidence. Identify missing fields."
++    },
++    "github": {
++      "title": "GitHub Engineer",
++      "provider": "codex",
++      "brief": "Check the two reports against source and build evidence. Describe the human review needed. Do not post to GitHub."
++    }
++  },
++  "crews": {
++    "demo-website": {
++      "prefix": "Vote",
++      "ticket": "VOTE-18",
++      "repository": "planeodev/docker-voting-app-example",
++      "scope": "Explain only. V1 shows the voting workload ready on vote:demo. V2 lacks a digest, SBOM, scan time and build revision. No remediation, change or PR.",
++      "assignments": {
++        "de": {
++          "step": "Explain the voting finding",
++          "report": "The sample alone cannot establish exposure. Ask the Principal for both reports."
++        },
++        "principal": {
++          "step": "Split workload and image checks",
++          "report": "Readiness and image provenance are separate. Return the combined evidence to the DE."
++        },
++        "k8s": {
++          "step": "Trace vote readiness",
++          "report": "V1 reports ready. Readiness cannot identify a deployed digest."
++        },
++        "docker": {
++          "step": "Inspect vote image evidence",
++          "report": "V2 has no digest, scan time or SBOM. Package exposure is unknown."
++        },
++        "github": {
++          "step": "Check source attribution",
++          "report": "No build revision links V2 to a commit. Return the explanation without a PR."
++        }
++      }
++    },
++    "demo-presentation": {
++      "prefix": "Shop",
++      "ticket": "SHOP-42",
++      "repository": "planeodev/demo-boutique-gitops",
++      "additional": "planeodev/gcp-microservices-demo",
++      "scope": "Proposal text only. S1 shows payment:demo as a checkout dependency. S2 suggests payment:candidate without digest, provenance, tests or review. Hold for human review. No code, PR, merge or deployment.",
++      "assignments": {
++        "de": {
++          "step": "Assess the payment proposal",
++          "report": "Keep checkout unchanged. Request a proposal from the Principal."
++        },
++        "principal": {
++          "step": "Plan a checkout-safe assessment",
++          "report": "Ask for workload and image evidence before human review."
++        },
++        "k8s": {
++          "step": "Trace checkout dependencies",
++          "report": "S1 identifies checkout as a consumer. Compatibility is unverified."
++        },
++        "docker": {
++          "step": "Check payment provenance",
++          "report": "S2 lacks digest, build provenance and test evidence."
++        },
++        "github": {
++          "step": "Prepare the human review brief",
++          "report": "Hold the update. A human must review provenance and checkout tests before a separate change process."
++        }
++      }
++    }
++  }
++}
+diff --git a/planeo/setup.py b/planeo/setup.py
+new file mode 100644
+index 00000000..87b29221
+--- /dev/null
++++ b/planeo/setup.py
+@@ -0,0 +1,299 @@
++"""Populate an isolated CompozyOS home using the native CLI. No app or server of our own."""
++
++import argparse
++import json
++import os
++from pathlib import Path
++import re
++import shutil
++import socket
++import subprocess
++import sys
++import time
++
++
++CATALOG = Path(__file__).with_name("crews.json")
++FIXTURE = """
++[providers.planeo-lab]
++command = "acpmock-driver"
++display_name = "Planeo fixture"
++auth_mode = "none"
++none_security = "local_transport"
++
++[providers.planeo-lab.models]
++default = "planeo-fixture"
++
++[[providers.planeo-lab.models.curated]]
++id = "planeo-fixture"
++display_name = "Planeo fixture"
++"""
++
++
++def save(path, data):
++    path.parent.mkdir(parents=True, exist_ok=True)
++    path.write_text(data if isinstance(data, str) else json.dumps(data, indent=2) + "\n")
++
++
++def run(*args, cwd=None, capture=False):
++    proc = subprocess.run(args, cwd=cwd, text=True, check=True,
++                          stdout=subprocess.PIPE if capture else None)
++    return json.loads(proc.stdout) if capture else None
++
++
++def cli(*args, profile=None):
++    return run("compozy", *(["--profile", profile] if profile else []),
++               *args, "--json", cwd=root, capture=True)
++
++
++def register(repo, group, extra=None):
++    name = repo.split("/")[-1]
++    path = root / "repos" / name
++    run("git", "init", "-qb", "main", path)
++    save(path / "README.md", f"# {name}\n\nSynthetic placeholder for {repo}. No source code.\n")
++    run("git", "add", "README.md", cwd=path)
++    run("git", "-c", "user.name=Planeo Lab", "-c", "user.email=lab@example.invalid",
++        "commit", "--no-gpg-sign", "-qm", "Initialize synthetic workspace", cwd=path)
++    cli("workspace", "add", path, "--name", name, *(["--add-dir", extra] if extra else []))
++    cli("workspace", "move", name, "--folder", group)
++    return path
++
++
++def define(profile, alias, label, provider, instruction, reply):
++    directory = home / "profiles" / profile / "agents" / alias
++    command = ""
++    if not config["native"]:
++        driver = shutil.which("acpmock-driver")
++        fixture = directory / "fixture.json"
++        save(fixture, {"version": 2, "agents": [{
++            "name": alias, "provider": "acpmock", "permissions": "deny-all",
++            "turns": [{"name": "report", "match": {"turn_source": "user", "user_text_contains": "Fixture report ·"},
++                       "steps": [{"kind": "assistant", "text": "Fixture · Report received for human review."}]},
++                      {"name": "brief", "match": {"turn_source": "user"},
++                       "steps": [{"kind": "assistant", "text": "Fixture report · " + reply}]},
++                      {"name": "notification", "match": {"turn_source": "synthetic"},
++                       "steps": [{"kind": "assistant", "text": "Fixture · Child notification received. Hold for human review."}]}],
++            "config_options": [{"id": "model", "name": "Model", "current": "planeo-fixture",
++                                "values": [{"value": "planeo-fixture", "label": "Fixture"}]}]
++        }]})
++        provider = "planeo-lab"
++        command = "command: " + json.dumps(f"{driver} --fixture {fixture} --agent {alias}") + "\n"
++    if config["bridge"] and alias.endswith("-principal"):
++        instruction += "\n\nAsk only the other roles for this crew. Never route a request back to yourself."
++        command += 'mcp_servers: [{"name":"crew-a2a","reference":true}]\n'
++    save(directory / "AGENT.md", f"""---
++name: {alias}
++display_name: {json.dumps(label)}
++category_path: {json.dumps([catalog["organization"], profile])}
++provider: {provider}
++{command}permissions: deny-all
++---
++{instruction}
++
++Use only the supplied synthetic facts. Report missing evidence. Never make changes,
++post externally, merge, deploy or request credentials. Do not assume access to other sessions.
++If a human check is needed, identify this role, ticket, worktree, reason and expected result.
++Ask the operator to review it in the session terminal. Never work around a denied operation.
++""")
++
++
++def seed(profile, crew, roles):
++    def scoped(*args):
++        return cli(*args, profile=profile)
++
++    group = scoped("workspace", "folder", "create", profile if profile != "planeo-org"
++               else catalog["organization"])["id"]
++    extra = register(crew["additional"], group) if "additional" in crew else None
++    workspace = register(crew["repository"], group, extra).name
++    ticket = crew["ticket"]
++    folder = scoped("session", "folder", "create", ticket, "--workspace", workspace)["id"]
++    if config["bridge"] and profile != "planeo-org":
++        server = {"command": "node", "args": [config["bridge"], profile, config["gateway"]]}
++        save(home / "profiles" / profile / "mcp.json", {"mcpServers": {"crew-a2a": server}})
++        result = scoped("mcp", "check", "crew-a2a", "--scope", "profile", "--workspace", workspace)
++        status = result["runtime_status"]
++        print(profile, "MCP discovery", status, flush=True)
++        if not result["callable_in_sessions"] or status["state"] != "ready" or status["tool_count"] != 5:
++            sys.exit("Expected five callable tools from the existing crew bridge")
++    ids = {}
++    reports = []
++    for key in (["cto"] if profile == "planeo-org" else ["de", "principal", "k8s", "docker", "github"]):
++        role = roles[key]
++        title, provider, job = role["title"], role["provider"], role["brief"]
++        spec = crew["assignments"][key]
++        step, reply = spec["step"], spec["report"]
++        alias = crew["prefix"].lower() + "-" + key
++        label = crew["prefix"] + " " + title
++        define(profile, alias, label, provider, f"{job}\n\n{ticket} · {crew['scope']}", reply)
++        # Let the daemon refresh profile files before allocating a worktree.
++        for attempt in range(40):
++            probe = subprocess.run(["compozy", "--profile", profile, "agent", "info", alias,
++                                    "--workspace", workspace, "--json"], cwd=root, capture_output=True)
++            if probe.returncode == 0:
++                break
++            time.sleep(0.15)
++        else:
++            sys.exit(probe.stderr.decode())
++        parent = {"principal": "de", "k8s": "principal", "docker": "principal",
++                  "github": "principal"}.get(key)
++        session = scoped("session", "new", "--workspace", workspace, "--agent", alias,
++                     "--name", f"{ticket} · {key.upper()} · {step}", "--folder", folder,
++                     "--new-worktree=" + alias, *(["--parent", ids[parent]] if parent else []))
++        sid = ids[key] = session["id"]
++        terminal = scoped("terminal", "open", "--workspace", workspace, "--session", sid,
++                      "--worktree", alias, "--title", label + " · " + ticket, "--detach")["terminal"]
++        if not config["native"]:
++            mid = "msg_" + alias
++            source = ["--from-session", ids[parent], "--message-id", mid,
++                      "--idempotency-key", mid] if parent else []
++            events = scoped("session", "prompt", sid, f"{step}. {crew['scope']}", *source)
++            text = next((e.get("text") for e in events if e.get("type") == "agent_message"
++                         and reply in e.get("text", "")), None)
++            if not text:
++                sys.exit(f"Missing fixture response for {alias}")
++            if parent:
++                reports.append((ids[parent], sid, mid, text))
++        print(profile, alias, sid, terminal["id"], flush=True)
++
++    # Return the specialists' messages before the Principal's brief. Keep the original sender IDs.
++    for target, sender, mid, text in sorted(reports, key=lambda row: row[0] == ids["de"]):
++        if target == ids["de"]:
++            text = "\n".join(t for _, _, _, t in reports)
++        scoped("session", "prompt", target, text, "--from-session", sender,
++           "--in-reply-to", mid, "--queue")
++
++
++def populate():
++    cli("onboarding", "complete")
++    cli("profile", "create", "planeo-org", "--color", "#5180cc", "--icon", "globe")
++    seed("planeo-org", {"repository": "planeo.dev", "ticket": "ORG", "prefix": "Planeo",
++                     "scope": "Human-approved crew summaries only.",
++                     "assignments": {"cto": {"step": "Review both crew reports",
++                                             "report": "Await approved VOTE-18 and SHOP-42 summaries."}}},
++         {"cto": {"title": "Virtual CTO", "provider": "codex",
++                  "brief": "Compare evidence gaps across the two supplied briefs."}})
++    for profile, crew in catalog["crews"].items():
++        color = "#168474" if profile == "demo-website" else "#7965cc"
++        cli("profile", "create", profile, "--color", color, "--icon", "globe")
++        seed(profile, crew, catalog["roles"])
++    cli("profile", "use", "demo-website")
++
++
++def verify(reopen=False):
++    roots = {w["id"]: Path(w["root_dir"]) for w in cli("workspace", "list")}
++    sessions = cli("session", "list", "--all", "--all-profiles", "--all-workspaces")["sessions"]
++    for profile, crew in [("planeo-org", {"repository": "planeo.dev", "prefix": "Planeo"}),
++                          *catalog["crews"].items()]:
++        workspace = crew["repository"].split("/")[-1]
++        terminals = cli("terminal", "list", "--workspace", workspace, profile=profile)["terminals"]
++        by_agent = {s["agent_name"]: s for s in sessions if s["profile_name"] == profile
++                    and roots.get(s["workspace_id"]) == root / "repos" / workspace
++                    and s.get("branch") == s["agent_name"]}
++        prefix = crew["prefix"].lower() + "-"
++        for role in (["cto"] if profile == "planeo-org" else catalog["roles"]):
++            alias = prefix + role
++            if alias not in by_agent:
++                sys.exit(f"Missing session or changed branch for {alias}. Inspect the lab manually.")
++            s = by_agent[alias]
++            parent = "de" if role == "principal" else "principal" if role not in ("cto", "de") else None
++            if parent and s["lineage"]["parent_session_id"] != by_agent[prefix + parent]["id"]:
++                sys.exit(f"Unexpected parent for {alias}")
++            provider = "codex" if role == "cto" else catalog["roles"][role]["provider"]
++            expected = provider if config["native"] else "planeo-lab"
++            if s["runtime"]["requested"]["provider"] != expected:
++                sys.exit(f"Unexpected provider for {alias}")
++            if not s["worktree_id"] or roots.get(s["workspace_id"]) != root / "repos" / workspace:
++                sys.exit(f"Check workspace and worktree for {alias}")
++            matches = [t for t in terminals if (t.get("owner") or {}).get("session_id") == s["id"]
++                       and t["state"] == "running" and Path(t["cwd"]).name == alias]
++            if not matches and reopen:
++                title = "Planeo Virtual CTO · ORG" if role == "cto" else (
++                    crew["prefix"] + " " + catalog["roles"][role]["title"] + " · " + crew["ticket"])
++                matches = [cli("terminal", "open", "--workspace", workspace, "--session", s["id"],
++                               "--worktree", s["worktree_id"], "--title", title, "--detach",
++                               profile=profile)["terminal"]]
++            if not matches or matches[0]["state"] != "running" or matches[0]["mode"] != "pty":
++                sys.exit(f"No running PTY for {alias}. Inspect it, then use reopen to start a new shell.")
++            print(profile, alias, expected, s["board_column"], s["id"], matches[0]["id"])
++
++
++parser = argparse.ArgumentParser(description=__doc__)
++parser.add_argument("--root", required=True, type=Path)
++commands = parser.add_subparsers(dest="command", required=True)
++init = commands.add_parser("init")
++init.add_argument("--port", type=int, default=43817)
++init.add_argument("--native", action="store_true", help="Use built-in Claude and Codex. Never auto-prompt.")
++init.add_argument("--bridge", type=Path, help="Trusted checkout of the Friday pilot")
++init.add_argument("--gateway-file", type=Path, help="Use approved routes instead of bridge stubs")
++for name in ["start", "stop", "verify", "reopen"]:
++    commands.add_parser(name)
++commands.add_parser("cli").add_argument("args", nargs=argparse.REMAINDER)
++opts = parser.parse_args()
++os.umask(0o077)
++catalog = json.loads(CATALOG.read_text())
++root = opts.root.resolve()
++home = root / "runtime"
++uds = home / "daemon.sock"
++marker = root / "lab.json"
++if not re.fullmatch(r"[/a-zA-Z0-9_.-]+", str(root)) or len(str(uds)) >= 100:
++    sys.exit("Use a short private path without spaces or shell punctuation")
++if opts.command == "init":
++    if root.exists():
++        sys.exit("Choose a new --root. This command never replaces an existing directory.")
++    if not 1024 <= opts.port <= 65535:
++        parser.error("Choose an unprivileged port")
++    with socket.socket() as sock:
++        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
++        sock.bind(("127.0.0.1", opts.port))
++    bridge = opts.bridge.resolve() / "planeo/remote/mcp.mjs" if opts.bridge else None
++    if bridge and not bridge.is_file():
++        parser.error("Missing planeo/remote/mcp.mjs")
++    if opts.gateway_file and not opts.native:
++        parser.error("Select --native for a gateway. Fixtures only use the local stub.")
++    if opts.gateway_file and (not bridge or not opts.gateway_file.is_file()):
++        parser.error("--gateway-file requires --bridge and an existing private route file")
++    for tool in ["git", "compozy", *([] if opts.native else ["acpmock-driver"]),
++                 *(["node"] if bridge else [])]:
++        path = shutil.which(tool)
++        if not path or not re.fullmatch(r"[/a-zA-Z0-9_.-]+", path) or not Path(path).is_absolute():
++            parser.error(f"Put {tool} on PATH in a trusted absolute directory without spaces")
++    root.mkdir(parents=True)
++    save(marker, {"port": opts.port, "native": opts.native, "bridge": str(bridge) if bridge else None,
++                  "gateway": str(opts.gateway_file.resolve()) if opts.gateway_file else "stub"})
++    save(home / "config.toml", f"""[http]
++host = "127.0.0.1"
++port = {opts.port}
++[daemon]
++socket = "{uds}"
++[provider_usage]
++enabled = false
++[app]
++update_check = false
++[permissions]
++mode = "deny-all"
++""" + ("" if opts.native else FIXTURE))
++config = json.loads(marker.read_text())
++for key in list(os.environ):
++    if key.startswith("COMPOZY_"):
++        del os.environ[key]
++if not config["native"]:
++    private = root / "home"
++    private.mkdir(exist_ok=True)
++    keep = {"PATH", "LANG", "TERM", "SHELL", "TMPDIR", "USER", "LOGNAME", "LC_ALL", "TZ"}
++    for key in set(os.environ) - keep:
++        del os.environ[key]
++    os.environ["HOME"] = str(private)
++os.environ.update(COMPOZY_HOME=str(home), COMPOZY_UDS_PATH=str(uds),
++                  COMPOZY_HTTP_PORT=str(config["port"]))
++if opts.command in ("init", "start"):
++    run("compozy", "daemon", "start", cwd=root)
++    if opts.command == "init":
++        populate()
++        verify()
++    print(f"CompozyOS http://127.0.0.1:{config['port']}/")
++elif opts.command == "stop":
++    run("compozy", "daemon", "stop", cwd=root)
++elif opts.command in ("verify", "reopen"):
++    verify(opts.command == "reopen")
++else:
++    os.chdir(root)
++    os.execvp("compozy", ["compozy", *opts.args])

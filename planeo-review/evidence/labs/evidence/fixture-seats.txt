@@ -1,0 +1,11 @@
+planeo-org planeo-cto planeo-lab done sess-7f9462147f8e75b1 term-4d103be83f12
+demo-website vote-de planeo-lab done sess-6528acd7dd477dbb term-3d5c0f029bb4
+demo-website vote-principal planeo-lab needs_you sess-7fad8d5b2abeff28 term-18b3274b2990
+demo-website vote-k8s planeo-lab done sess-77e920c7eab801e7 term-75c59081bef9
+demo-website vote-docker planeo-lab done sess-f6eee8a0f45eb334 term-02f62c525d86
+demo-website vote-github planeo-lab done sess-1f83062c190a4de3 term-d911773f7887
+demo-presentation shop-de planeo-lab done sess-16ac68f6fab660be term-aa46163c6db2
+demo-presentation shop-principal planeo-lab needs_you sess-cf4237fa9c3f2d09 term-4c951101ad13
+demo-presentation shop-k8s planeo-lab done sess-95ee9caa38b43e34 term-cafe88db39c4
+demo-presentation shop-docker planeo-lab done sess-9f9dd9069e2e9819 term-43fe9530bf28
+demo-presentation shop-github planeo-lab done sess-a172a881e3ce8d9c term-4a84198f2a2c

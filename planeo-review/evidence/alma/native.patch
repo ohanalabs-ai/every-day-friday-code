@@ -1,0 +1,2045 @@
+diff --git a/desktop-native/internal/app/lg_page.go b/desktop-native/internal/app/lg_page.go
+index d95f1f30b..e7365e5c1 100644
+--- a/desktop-native/internal/app/lg_page.go
++++ b/desktop-native/internal/app/lg_page.go
+@@ -29,6 +29,8 @@ import (
+ 	"github.com/yetone/alma/desktop-native/internal/theme"
+ )
+ 
++var plLegionButton func(*ui.Context)
++
+ const lgRoute = "/agents/legion"
+ 
+ var (
+@@ -829,6 +831,9 @@ func (a *App) lgHeader(c *ui.Context, p *theme.Palette) {
+ 		return
+ 	}
+ 	ui.Row(c.Key("lg-head")).Height(39).Shrink(0).AlignItems(ui.Center).Gap(6.5).PaddingStart(16).PaddingEnd(18).Children(func() {
++		if plLegionButton != nil && st.host == "" {
++			plLegionButton(c)
++		}
+ 		sw := ui.ButtonBase(c.Key("lg-switch")).MinWidth(0).Shrink(1).Padding(3.25, 6.5).Gap(4.875).Radius(radiusMd).
+ 			AlignItems(ui.Center).Label(i18n.T("legion.switch", "Switch squad"))
+ 		if sw.Hovered() || st.switcher {
+diff --git a/desktop-native/internal/app/planeo_brief.go b/desktop-native/internal/app/planeo_brief.go
+new file mode 100644
+index 000000000..ca95b3eb1
+--- /dev/null
++++ b/desktop-native/internal/app/planeo_brief.go
+@@ -0,0 +1,139 @@
++//go:build !js
++
++package app
++
++import (
++	"github.com/egoist/mygo/ui"
++	"net/url"
++	"os"
++	"strings"
++)
++
++// The participant URL is a bearer capability. Never persist it in pilot data.
++func plMeeting(raw string) string {
++	u, err := url.Parse(raw)
++	if err != nil || u.Scheme != "https" || u.User != nil || u.Host != "tavus.daily.co" || u.Fragment != "" || len(u.Path) < 2 || strings.ContainsAny(u.Path[1:], "/\\") || u.RawPath != "" {
++		return ""
++	}
++	return u.String()
++}
++
++func (d *plDesk) assistant(c *ui.Context, w float32) {
++	width := float32(322)
++	if w < 1290 {
++		width = 270
++	}
++	team := d.team()
++	id := team.Prefix + "-de"
++	title := "Distinguished Engineer"
++	if d.page == "Mission" {
++		id = "org-cto"
++		title = "Virtual CTO"
++	}
++	ui.Column(c).FillHeight().Width(width).Shrink(0).Border(1, plLine).BorderWidth(0, 0, 0, 1).Background(plWhite).Padding(18, 16).Gap(14).Children(func() {
++		ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(9).Children(func() {
++			plBadge(c, id)
++			plInfo(c, title, "Local briefing  /  "+d.ticket())
++		})
++		ui.Row(c).Gap(7).Children(func() {
++			if plButton(c, "Voice", plPhone, plMint, false) {
++				d.modal = "voice"
++			}
++			if plButton(c, "Video", plVideo, plPurple, false) {
++				d.modal = "video"
++			}
++			if plButton(c, "Focus", plShell, plBlue, false) {
++				d.focus(id)
++			}
++		})
++		if d.modal == "voice" || d.modal == "video" {
++			ui.Column(c).FillWidth().Padding(12).Gap(9).Background(plWash).Radius(10).Children(func() {
++				if d.modal == "voice" {
++					plInfo(c, "Sheepdog · local handoff", "Start the loopback listener first. Voice needs a provider account. This page can see all agents on this pilot Core.")
++					if plButton(c, "Open Sheepdog", lgIOpen, plMint, false) {
++						c.OpenURL("http://127.0.0.1:7777/voice")
++					}
++					if plButton(c, "Scripted demo", nil, plBlue, false) {
++						c.OpenURL("http://127.0.0.1:7778/voice")
++					}
++				} else {
++					meeting := plMeeting(os.Getenv("PLANEO_TAVUS_" + strings.ToUpper(id[:strings.IndexByte(id, '-')]) + "_URL"))
++					if meeting == "" {
++						plInfo(c, "Tavus · offline", "No approved room for this role. Draft an agenda here. Nothing is sent.")
++					} else {
++						plInfo(c, "Tavus · external meeting", "Join only with consent. Your browser handles the microphone and camera. No briefing will be sent.")
++						if plButton(c, "Join room", lgIOpen, plPurple, false) {
++							c.OpenURL(meeting)
++						}
++					}
++					if plButton(c, "Draft agenda", nil, plBlue, false) {
++						d.modal = "agenda"
++					}
++				}
++				if plButton(c, "Dismiss", nil, plMuted, false) {
++					d.modal = ""
++				}
++			})
++		}
++		plHR(c)
++		ui.Scroll(c.Key("talk" + id)).Grow(1).MinHeight(0).FillWidth().Children(func() {
++			ui.Column(c).FillWidth().Gap(13).Children(func() {
++				plLabel(c, "Crew briefing")
++				if d.page == "Mission" {
++					plText(c, "Both crews have active work. Open the owning crew to see its evidence and decide what to share.", 14, 500, plInk)
++					return
++				}
++				question := "Can we ship the voting app?"
++				if d.crew == 1 {
++					question = "Is checkout ready for release?"
++				}
++				bubble := func(q, a string) {
++					ui.Column(c).FillWidth().Padding(12).Radius(10).Background(ui.Hex("#EEF2FF")).Children(func() { plText(c, q, 13, 550, plBlue) })
++					plText(c, a, 13.5, 450, plInk).Selectable()
++				}
++				bubble(question, d.summary())
++				ui.Row(c).Gap(8).AlignItems(ui.Center).Children(func() { plTag(c, "Human review", plGold); plSingle(c, "2 source references", 11, 500, plMuted) })
++				plHR(c)
++				plLabel(c, "Delegation")
++				for _, slot := range team.Squad.Slots {
++					if slot.Area == "de" {
++						continue
++					}
++					key := slot.UnitID
++					b := ui.ButtonBase(c.Key("delegate" + key)).Height(34).AlignItems(ui.Center).FillWidth().PaddingX(5).Gap(9).Radius(7).Label(slot.Unit.Callsign)
++					if d.seat == key || b.Hovered() {
++						b.Background(plWash)
++					}
++					b.Children(func() {
++						if slot.Area != "principal" {
++							ui.Box(c).Width(8)
++							plIcon(c, icChevR, plSoft, 11)
++						}
++						plBadge(c, key)
++						plSingle(c, strings.TrimSuffix(slot.Unit.Callsign, " Engineer"), 12.5, 550, plInk).Grow(1)
++						plSingle(c, slot.Unit.Agent, 11, 500, plMuted)
++					})
++					if b.Clicked() {
++						d.focus(key)
++					}
++				}
++				if d.modal == "agenda" {
++					plSection(c, "Meeting draft · "+d.ticket(), "Review the release evidence, assign missing checks and agree the next human decision. Nothing sent.")
++				}
++				for _, turn := range d.Turns[d.ticket()] {
++					bubble(turn.Question, turn.Answer)
++				}
++			})
++		})
++		if d.page != "Mission" {
++			plText(c, "Local answers from the demo record", 11, 450, plMuted)
++			ui.Row(c).FillWidth().AlignItems(ui.Center).Gap(6).Children(func() {
++				input := ui.TextInput(c.Key("ask"+d.ticket()), &d.ask).Height(35).Background(plWash).Radius(7).TextColor(plInk).FontSize(12).Placeholder("Ask who needs review…").PaddingX(9).Grow(1).MinWidth(0)
++				clicked := plButton(c, "Ask", nil, plBlue, true)
++				if input.Submitted() || clicked {
++					d.answer()
++				}
++			})
++		}
++	})
++}
+diff --git a/desktop-native/internal/app/planeo_desktop_test.go b/desktop-native/internal/app/planeo_desktop_test.go
+new file mode 100644
+index 000000000..8dbdbde42
+--- /dev/null
++++ b/desktop-native/internal/app/planeo_desktop_test.go
+@@ -0,0 +1,219 @@
++//go:build !js
++
++package app
++
++import (
++	"image/png"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/egoist/mygo/ui"
++)
++
++func TestPlaneoDesk(t *testing.T) {
++	dir := os.Getenv("PLANEO_CAPTURE")
++	root := os.Getenv("PLANEO_TEST_HOME")
++	if root == "" || dir == "" {
++		t.Skip("set PLANEO_TEST_HOME to a disposable lab and PLANEO_CAPTURE to an output directory")
++	}
++	d, e := plOpen(root)
++	if e != nil {
++		t.Fatal(e)
++	}
++	if len(d.Turns)+len(d.Notes)+len(d.Runs)+len(d.Columns) > 0 {
++		t.Fatal("capture only disposable pilot state")
++	}
++	if e = os.MkdirAll(dir, 0700); e != nil {
++		t.Fatal(e)
++	}
++	tt := ui.NewTester(d.view, 1540, 960)
++	shot := func(name string) {
++		t.Helper()
++		for i := 0; i < 50; i++ {
++			tt.Frame()
++			if d.screen != "" && !d.reading && !d.busy {
++				break
++			}
++			time.Sleep(60 * time.Millisecond)
++		}
++		f, err := os.Create(filepath.Join(dir, name+".png"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		defer f.Close()
++		if err = png.Encode(f, tt.Image()); err != nil {
++			t.Fatal(err)
++		}
++		t.Log("rendered", name, d.target())
++	}
++	click := func(s string) {
++		t.Helper()
++		if err := tt.Click(s); err != nil {
++			t.Fatalf("click %q: %v, %v", s, err, tt.Texts())
++		}
++		tt.Frame()
++	}
++	shot("01-board")
++	if !strings.Contains(d.screen, "vote-principal") {
++		t.Fatal(d.screen)
++	}
++	click("Check workload readiness")
++	if d.seat != "vote-k8s" {
++		t.Fatal("card owner mismatch")
++	}
++	shot("02-owner")
++	click("git status")
++	click("Send")
++	shot("03-confirm")
++	click("Confirm")
++	time.Sleep(350 * time.Millisecond)
++	d.last = time.Time{}
++	tt.Frame()
++	shot("04-shell")
++	if !strings.Contains(d.screen, "git status -sb") {
++		t.Fatal(d.screen)
++	}
++	click("Legion")
++	shot("05-legion")
++	click("Work plan")
++	click("Prepare review")
++	click("Run fixture")
++	deadline := time.Now().Add(30 * time.Second)
++	for d.busy && time.Now().Before(deadline) {
++		time.Sleep(100 * time.Millisecond)
++		tt.Frame()
++	}
++	if d.Runs["VOTE-18"].Count != 8 {
++		t.Fatal(d.Runs)
++	}
++	shot("06-plan")
++	click("Pull requests")
++	click("Request evidence")
++	shot("07-human")
++	click("Workspaces")
++	shot("08-workspaces")
++	click("Rekorda")
++	d.note = "V2 has no digest. Ask the build owner for provenance."
++	tt.Frame()
++	click("Retain")
++	click("Promote to crew")
++	shot("09-memory")
++	click("OKF")
++	shot("10-okf")
++	click("Graph")
++	shot("11-graph")
++	click("Security")
++	shot("12-security")
++	click("Post-quantum")
++	shot("13-migration")
++	click("Blast radius")
++	shot("14-impact")
++	click("Receipts")
++	shot("15-receipts")
++	click("Skills & MCP")
++	shot("16-tools")
++	click("Routes")
++	shot("17-routes")
++	click("Voice")
++	shot("18-voice")
++	click("Dismiss")
++	click("Video")
++	shot("19-video")
++	click("Mission")
++	shot("20-cto")
++	d.selectCrew(1)
++	tt.Frame()
++	shot("21-boutique")
++	if strings.Contains(d.screen, "vote-") || len(d.Notes[d.ticket()]) != 0 {
++		t.Fatal("leaked crew state")
++	}
++	click("Work plan")
++	click("Prepare review")
++	click("Run fixture")
++	deadline = time.Now().Add(30 * time.Second)
++	for d.busy && time.Now().Before(deadline) {
++		time.Sleep(100 * time.Millisecond)
++		tt.Frame()
++	}
++	if d.Runs["SHOP-42"].Count != 5 {
++		t.Fatal(d.Runs)
++	}
++	shot("22-boutique-plan")
++	d.cmd = "wrong seat"
++	d.pending = d.cmd
++	d.selectCrew(0)
++	if d.pending != "" || d.cmd != "" {
++		t.Fatal("stale command")
++	}
++	again, err := plOpen(root)
++	if err != nil || len(again.Notes["VOTE-18"]) != 1 || again.Decisions["VOTE-18"] != "Changes requested" {
++		t.Fatal("state did not reopen", err)
++	}
++}
++func TestPlaneoScope(t *testing.T) {
++	d := plDesk{plPilot: plPilot{Crews: []plCrew{{}, {}}}}
++	d.Crews[0].Squad.ID = "crew-a"
++	d.Seats = map[string]plSeat{"b": {Crew: "crew-b"}}
++	d.focus("b")
++	if d.seat != "" {
++		t.Fatal("cross-crew focus")
++	}
++	d.pending = "pwd"
++	d.cmd = "pwd"
++	d.resetShell()
++	if d.pending != "" || d.cmd != "" {
++		t.Fatal("pending operation retained")
++	}
++}
++
++func TestPlaneoMeeting(t *testing.T) {
++	ok := "https://tavus.daily.co/room"
++	if plMeeting(ok) != ok {
++		t.Fatal("valid meeting rejected")
++	}
++	for _, s := range []string{"http://tavus.daily.co/test", "https://tavus.daily.co.example.org/test", "https://user@tavus.daily.co/room", ok + "/nested", ok + "%2Fmore", ok + "#frag", "javascript:foo"} {
++		if plMeeting(s) != "" {
++			t.Fatal("unexpected meeting accepted")
++		}
++	}
++}
++
++// Separate opt-in. Only capture the onboarding prompts of disposable CLI installations.
++func TestPlaneoOnboarding(t *testing.T) {
++	if os.Getenv("PLANEO_TEST_ONBOARDING") != "fresh" {
++		t.Skip("requires two unauthenticated disposable agent sessions")
++	}
++	d, err := plOpen(os.Getenv("PLANEO_TEST_HOME"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	d.selectCrew(1)
++	for _, tc := range []struct{ seat, text, name string }{{"shop-de", "Sign in with ChatGPT", "25-codex"}, {"shop-principal", "Welcome to Claude Code", "26-claude"}} {
++		d.focus(tc.seat)
++		d.agent = true
++		d.expand = true
++		d.resetShell()
++		tt := ui.NewTester(d.view, 1540, 960)
++		for i := 0; i < 40; i++ {
++			tt.Frame()
++			if strings.Contains(d.screen, tc.text) {
++				break
++			}
++			time.Sleep(100 * time.Millisecond)
++		}
++		if !strings.Contains(d.screen, tc.text) {
++			t.Fatalf("expected initial prompt at %s", tc.seat)
++		}
++		f, err := os.Create(filepath.Join(os.Getenv("PLANEO_CAPTURE"), tc.name+".png"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err = png.Encode(f, tt.Image()); err != nil {
++			t.Fatal(err)
++		}
++		f.Close()
++	}
++}
+diff --git a/desktop-native/internal/app/planeo_pages.go b/desktop-native/internal/app/planeo_pages.go
+new file mode 100644
+index 000000000..0808100fc
+--- /dev/null
++++ b/desktop-native/internal/app/planeo_pages.go
+@@ -0,0 +1,431 @@
++//go:build !js
++
++package app
++
++import (
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"strings"
++
++	"github.com/egoist/mygo/ui"
++	"github.com/yetone/alma/desktop-native/internal/theme"
++)
++
++func plInfo(c *ui.Context, title, desc string) {
++	ui.Column(c).Grow(1).MinWidth(0).Gap(3).Children(func() {
++		plSingle(c, title, 14, 610, plInk)
++		if desc != "" {
++			plText(c, desc, 12.5, 450, plMuted)
++		}
++	})
++}
++func plSection(c *ui.Context, title, desc string) {
++	plPanel(c).Children(func() { plInfo(c, title, desc) })
++}
++func plPair(c *ui.Context, left, right string, col ui.Color) {
++	ui.Row(c).FillWidth().Gap(9).AlignItems(ui.Center).Children(func() {
++		plSingle(c, left, 13, 520, plInk).Grow(1)
++		plTag(c, right, col)
++	})
++}
++func (d *plDesk) tabs(c *ui.Context, names ...string) string {
++	if d.tab == "" {
++		d.tab = names[0]
++	}
++	ui.Row(c).Gap(5).Children(func() {
++		for _, s := range names {
++			if plButton(c, s, nil, plBlue, s == d.tab) {
++				d.tab = s
++			}
++		}
++	})
++	return d.tab
++}
++func (d *plDesk) body(c *ui.Context) {
++	team := d.team()
++	ticket := d.ticket()
++	switch d.page {
++	case "Board":
++		d.board(c)
++	case "Work plan":
++		if d.modal == "run" {
++			plPanel(c).Children(func() {
++				plInfo(c, "Review "+ticket+" with "+d.method(), "Launch the local MCP to A2A rehearsal with synthetic evidence. No merge or external write.")
++				ui.Row(c).Gap(8).Children(func() {
++					if plButton(c, "Run fixture", lgIPlay, plMint, true) {
++						d.run()
++						d.modal = ""
++					}
++					if plButton(c, "Cancel", nil, plMuted, false) {
++						d.modal = ""
++					}
++				})
++			})
++		}
++		if d.busy {
++			plTag(c, "Running local handoff…", plBlue)
++		}
++		if r, ok := d.Runs[ticket]; ok {
++			plSection(c, r.Status, fmt.Sprintf("%s  /  %d events  /  %s", r.Mode, r.Count, r.Path))
++		}
++		plPanel(c).Children(func() {
++			plPair(c, "Coordination method", d.method(), plPurple)
++			for n := 0; n < 12; n += 4 {
++				ui.Row(c).Gap(7).Children(func() {
++					for _, m := range plMethods[n : n+4] {
++						if plButton(c, m, nil, plBlue, m == d.method()) {
++							d.Methods[ticket] = m
++							d.modal = ""
++							d.save()
++						}
++					}
++				})
++			}
++			if plButton(c, "Prepare review", lgIPlay, plBlue, true) {
++				d.modal = "run"
++			}
++		})
++		d.planGraph(c)
++	case "Pull requests":
++		plPanel(c).Children(func() {
++			plPair(c, "Proposed change · "+ticket, "Local draft", plGold)
++			for _, repo := range team.Repos {
++				plSingle(c, repo+"    /    "+team.Prefix+"-github   →   main", 13, 500, plInk).Font(theme.FontMono)
++			}
++			plHR(c)
++			plInfo(c, "Human review required", d.summary())
++			decision := d.Decisions[ticket]
++			if decision == "" {
++				decision = "Waiting for reviewer"
++			}
++			plTag(c, decision, plPurple)
++			ui.Row(c).Gap(7).Children(func() {
++				for _, s := range []string{"Request evidence", "Accept briefing", "Reset"} {
++					if plButton(c, s, nil, plBlue, false) {
++						d.Decisions[ticket] = map[string]string{"Request evidence": "Changes requested", "Accept briefing": "Brief accepted locally"}[s]
++						d.save()
++					}
++				}
++			})
++		})
++		plSection(c, "Approval boundary", "This decision applies to the briefing only. No remote PR, branch protection check or GitHub approval was created.")
++		if plButton(c, "Inspect GitHub worktree", plPr, plBlue, true) {
++			d.focus(team.Prefix + "-github")
++			d.cmd = "git status -sb"
++		}
++	case "Legion":
++		plPanel(c).Children(func() {
++			plPair(c, "Standing squad", team.Squad.Formation+" formation", plBlue)
++			for _, slot := range team.Squad.Slots {
++				b := ui.ButtonBase(c.Key(slot.UnitID)).FillWidth().Height(61).Gap(11).PaddingX(10).AlignItems(ui.Center).Radius(7).Label(slot.Unit.Callsign)
++				if d.seat == slot.UnitID || b.Hovered() {
++					b.Background(plWash)
++				}
++				b.Children(func() {
++					plBadge(c, slot.UnitID)
++					plInfo(c, slot.Unit.Callsign, slot.Why)
++					plTag(c, slot.Unit.Agent, plColor(slot.Area))
++					plIcon(c, plShell, plMuted, 16)
++				})
++				if b.Clicked() {
++					d.focus(slot.UnitID)
++				}
++			}
++		})
++		plSection(c, "Standing orders", "Independent worktrees  /  human sign-off  /  no direct push to main. Select a member to inspect their terminal. Model names describe intended assignments.")
++	case "Workspaces":
++		plPanel(c).Children(func() {
++			plPair(c, "Local workstation", "Herdr Core", plMint)
++			for i, repo := range team.Repos {
++				plHR(c)
++				plInfo(c, repo, filepath.Join("trees", d.seat, repo))
++				if plButton(c, "Inspect repository "+fmt.Sprint(i+1), plShell, plBlue, false) {
++					d.agent = false
++					d.pending = ""
++					d.cmd = "git -C ../" + repo + " status -sb"
++				}
++			}
++		})
++		plPanel(c).Children(func() {
++			plPair(c, "Kubernetes sandbox", "Not connected", plGold)
++			plInfo(c, "kind  /  kagent  /  Substrate", "105 rendered objects and 30 validated agent resources. gVisor execution needs a live workstation check.")
++			plPair(c, "Remote transport", "A2A fixture", plBlue)
++			plPair(c, "Node connection", "SSH / Tailscale planned", plMuted)
++		})
++		plSection(c, "Isolated browser", "Use a dedicated profile per worktree when validating a preview. No personal browser or session cookie is imported.")
++	case "Rekorda":
++		d.memory(c)
++	case "Security":
++		d.security(c)
++	case "Receipts":
++		rows, sum := d.evidence()
++		plPanel(c).Children(func() {
++			plPair(c, "Signed example · "+ticket, fmt.Sprintf("%d events", len(rows)), plMint)
++			plInfo(c, "Agent Custody  +  OpenExecution", "Source SHA-256 prefix  "+sum+"   /   archived fixture")
++			for i, r := range rows {
++				actor := strings.TrimPrefix(fmt.Sprint(r["actor"]), team.Squad.ID+"/")
++				plPair(c, fmt.Sprintf("%02d    %s    /    %s", i+1, actor, r["tool"]), fmt.Sprint(r["status"]), plMint)
++			}
++		})
++		if r, ok := d.Runs[ticket]; ok {
++			plSection(c, "Latest local run · "+r.Mode, r.Status+"  /  "+r.Path)
++		}
++		plSection(c, "Verification scope", "The sample covers reported actions. Interactive terminal commands are outside the signed run. Verify with independently retained anchors.")
++	case "Skills & MCP":
++		plPanel(c).Children(func() {
++			plPair(c, "Shared tool catalog", "Local fixtures", plMint)
++			for _, row := range [][2]string{{"Search", "search_evidence"}, {"GitHub", "github_evidence"}, {"Kubernetes", "kubernetes_evidence"}, {"Principal", "review_ticket"}} {
++				plPair(c, row[0], row[1], plBlue)
++			}
++			plText(c, "The Compozy fixture bindings are available in the kit. Alma uses the local review adapter. No blanket OAuth grant.", 12, 400, plMuted)
++		})
++		plPanel(c).Children(func() {
++			plLabel(c, "Skills in the reviewed kit")
++			for _, s := range []string{"planeo-staff", "planeo-request", "planeo-pq-review"} {
++				plPair(c, s, "Opt-in", plPurple)
++			}
++		})
++		plSection(c, "Review gate", "Require an approved version, source, tools, namespace and reviewer before enabling a new skill or promoting a role.")
++	case "Routes":
++		plPanel(c).Children(func() {
++			plPair(c, "Harness profiles", "Configuration guide", plBlue)
++			for _, pair := range [][2]string{{"Claude Code", "Anthropic · AWS Bedrock · Vertex AI"}, {"Codex", "ChatGPT · Azure OpenAI · Bedrock"}, {"Gemini / Antigravity", "Google Cloud"}, {"Local inference", "Ollama · llama.cpp"}} {
++				plPair(c, pair[0], pair[1], plPurple)
++			}
++			plText(c, "Login stays with the harness. Route labels record declared settings. Billing and deployment identity require independent checks.", 12, 450, plMuted)
++		})
++		plSection(c, "Voice · Sheepdog", "The phone opens Sheepdog on loopback. Start in text-only mode, then enable an approved voice provider. Live model entitlement and WebRTC remain separate checks.")
++		plSection(c, "Video · Tavus", "Proposed meeting flow with consent, short-lived room links and scoped Rekorda access. No meeting invitation is sent.")
++	case "Mission":
++		for i, crew := range d.Crews {
++			plPanel(c).Children(func() {
++				n := map[string]int{}
++				for _, card := range crew.Cards {
++					n[d.column(card)]++
++				}
++				plPair(c, crew.Squad.Name, crew.Board.ID, plBlue)
++				plInfo(c, fmt.Sprintf("%d in progress      %d in review      %d done", n["doing"], n["review"], n["done"]), strings.Join(crew.Repos, "  +  "))
++				if plButton(c.Key(crew.Prefix), "Open crew", icChevR, plBlue, false) {
++					d.selectCrew(i)
++				}
++			})
++		}
++		plSection(c, "Organization scope", "Only ticket counts and approved summaries belong here. The pilot has no organization-wide retrieval authority.")
++	}
++}
++func (d *plDesk) planGraph(c *ui.Context) {
++	team := d.team()
++	paths := []string{"Kubernetes + Docker", "GitHub traces both results", "Principal reconciles evidence"}
++	if d.crew == 1 {
++		paths = []string{"Checkout API  +  Payment image", "Principal compares both reports"}
++	}
++	plPanel(c).Children(func() {
++		plPair(c, "Dependencies · "+d.ticket(), "Default plan", plMint)
++		for i, s := range paths {
++			ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
++				plTag(c, fmt.Sprintf("0%d", i+1), plBlue)
++				plIcon(c, plLink, plMuted, 16)
++				plText(c, s, 13, 550, plInk)
++			})
++		}
++		plHR(c)
++		plInfo(c, "Human decision", team.Cards[5].Body)
++	})
++}
++func (d *plDesk) board(c *ui.Context) {
++	team := d.team()
++	if d.card >= 0 {
++		card := team.Cards[d.card]
++		plPanel(c).Children(func() {
++			plPair(c, card.ID+"    /    "+card.Title, d.column(card), plPurple)
++			plInfo(c, d.Seats[card.Chat.PaneID].Title, card.Body)
++			ui.Row(c).Gap(5).Children(func() {
++				for i, col := range bdColumns {
++					if plButton(c, plLabels[i], nil, plBlue, d.column(card) == col) {
++						d.Columns[card.ID] = col
++						d.save()
++					}
++				}
++				if plButton(c, "Close", lgIX, plMuted, false) {
++					d.card = -1
++				}
++			})
++		})
++	}
++	w, _ := c.Size()
++	if w < 1300 && d.chat {
++		for i, col := range bdColumns {
++			d.lane(c, col, i, true)
++		}
++		return
++	}
++	ui.Row(c).FillWidth().Gap(11).AlignItems(ui.Start).Children(func() {
++		for i, col := range bdColumns {
++			d.lane(c, col, i, false)
++		}
++	})
++}
++func (d *plDesk) lane(c *ui.Context, col string, n int, stack bool) {
++	tone := []ui.Color{plMuted, plBlue, plGold, plMint}[n]
++	count := 0
++	for _, t := range d.team().Cards {
++		if d.column(t) == col {
++			count++
++		}
++	}
++	wrap := ui.Column(c.Key(col)).Gap(10).MinWidth(0)
++	if !stack {
++		wrap.Grow(1).Basis(0)
++	} else {
++		wrap.FillWidth()
++	}
++	wrap.Children(func() {
++		ui.Row(c).FillWidth().Height(31).Gap(7).AlignItems(ui.Center).Children(func() {
++			plDot(c, tone)
++			plSingle(c, plLabels[n], 13, 600, plInk)
++			ui.Spacer(c)
++			plTag(c, fmt.Sprint(count), tone)
++		})
++		for i, t := range d.team().Cards {
++			if d.column(t) != col {
++				continue
++			}
++			owner := t.Chat.PaneID
++			b := ui.ButtonBase(c.Key(t.ID)).Label(t.Title).FillWidth().Column().AlignItems(ui.Start).Radius(11).Border(1, plLine).Padding(13).Gap(10).Background(plWhite)
++			if d.card == i || b.Hovered() {
++				b.Border(1.5, plBlue)
++			}
++			b.Children(func() {
++				plSingle(c, t.ID, 11, 500, plMuted).Font(theme.FontMono)
++				plText(c, t.Title, 14, 620, plInk).MaxLines(3).TextAlign(ui.Start)
++				plText(c, t.Body, 12, 420, plMuted).TextAlign(ui.Start).MaxLines(3)
++				ui.Row(c).Gap(7).FillWidth().AlignItems(ui.Center).Children(func() {
++					plBadge(c, owner)
++					plSingle(c, d.Seats[owner].Harness, 12, 500, plMuted)
++					ui.Spacer(c)
++					plIcon(c, plShell, plMuted, 14)
++				})
++			})
++			if b.Clicked() {
++				d.card = i
++				d.focus(owner)
++			}
++		}
++	})
++}
++func (d *plDesk) memory(c *ui.Context) {
++	t := d.ticket()
++	switch d.tabs(c, "Observations", "OKF", "Graph", "Evidence") {
++	case "Observations":
++		plPanel(c).Children(func() {
++			plPair(c, "Working memory", "Local • "+d.seat, plPurple)
++			plText(c, "Capture a private observation in the selected seat. A human can promote it to crew evidence.", 12.5, 430, plMuted)
++			ui.Row(c).Gap(8).FillWidth().Children(func() {
++				e := ui.TextInput(c.Key("new"+d.seat), &d.note).Height(34).MinWidth(0).Grow(1).Background(plWash).Radius(7).FontSize(13).PaddingX(8).TextColor(plInk).Placeholder("Observation and source reference")
++				add := plButton(c, "Retain", nil, plBlue, true)
++				if e.Submitted() || add {
++					d.addNote()
++				}
++			})
++		})
++		for i, n := range d.Notes[t] {
++			if n.Owner != d.seat && !n.Reviewed {
++				continue
++			}
++			plPanel(c.Key(i)).Children(func() {
++				plInfo(c, n.Owner, n.Text)
++				if n.Reviewed {
++					plTag(c, "Reviewed • crew", plMint)
++				} else if plButton(c, "Promote to crew", nil, plMint, false) {
++					d.Notes[t][i].Reviewed = true
++					d.save()
++				}
++			})
++		}
++		plSection(c, "Seed evidence · "+t, d.summary())
++	case "OKF":
++		plPanel(c).Children(func() {
++			plLabel(c, "Open Knowledge Format  /  preview")
++			for _, s := range []string{"---", "type: release_review", "crew: " + d.team().Squad.ID, "ticket: " + t, "---", "# " + d.team().Cards[0].Title, d.summary()} {
++				plText(c, s, 13, 460, plInk).Font(theme.FontMono)
++			}
++			for _, n := range d.Notes[t] {
++				if n.Reviewed {
++					plText(c, n.Text, 13, 500, plMint)
++				}
++			}
++		})
++	case "Graph":
++		plPanel(c).Children(func() {
++			plPair(c, "Rekorda relationships", "Local projection", plPurple)
++			chain := []string{"vote", "Redis", "worker", "PostgreSQL", "result"}
++			if d.crew == 1 {
++				chain = []string{"GitOps", "checkout", "payment", "image digest", "build evidence"}
++			}
++			for i, node := range chain {
++				ui.Row(c).Gap(10).AlignItems(ui.Center).Children(func() {
++					plIcon(c, plLink, plBlue, 17)
++					if i > 0 {
++						plSingle(c, chain[i-1], 13, 530, plMuted)
++						plIcon(c, icChevR, plMuted, 16)
++					}
++					plTag(c, node, plBlue)
++				})
++			}
++			plText(c, "Illustrative service path. Export reviewed observations for Neo4j separately.", 12, 460, plMuted)
++		})
++	case "Evidence":
++		plSection(c, "Why is the release on hold?", d.summary())
++		for _, n := range d.Notes[t] {
++			if n.Reviewed {
++				plSection(c, n.Source, n.Text)
++			}
++		}
++		plSection(c, "Memory boundaries", "Local working notes stand in for Hindsight banks. Preserve evidence independently and verify before importing into a shared graph.")
++	}
++}
++func (d *plDesk) security(c *ui.Context) {
++	switch d.tabs(c, "Findings", "Post-quantum", "Blast radius") {
++	case "Findings":
++		plPanel(c).Children(func() {
++			plPair(c, "Evidence coverage · sample", d.ticket(), plGold)
++			rows := []string{"Image digest", "Build provenance", "Current SBOM", "Vulnerability scan", "Release approval"}
++			for _, s := range rows {
++				plPair(c, s, "Missing", plGold)
++			}
++			plText(c, "No CVE count is asserted without a current, scoped scanner report.", 12, 460, plMuted)
++		})
++		plSection(c, "Control evidence", "CMMC and FIPS require independent evidence and owner review. The 52-item evaluation backlog is bundled with the pilot.")
++	case "Post-quantum":
++		plPanel(c).Children(func() {
++			plPair(c, "Signed inventory", "Separate fixture", plPurple)
++			plInfo(c, "Invoice signer · RS256", "Owner review required. Confirm active use and data lifetime, pilot a compatible migration, retest consumers and retain rollback evidence.")
++			plPair(c, "Report signature", "ML-DSA-65", plMint)
++			plPair(c, "Scope", "Artifact integrity", plBlue)
++			plPair(c, "Certification", "Not assessed", plGold)
++		})
++	case "Blast radius":
++		raw, err := os.ReadFile(filepath.Join(d.kit, "evidence/migration/impact.json"))
++		var v struct {
++			Affected []struct {
++				Path string
++				Hops int
++			}
++		}
++		if err != nil || json.Unmarshal(raw, &v) != nil {
++			plSection(c, "Missing fixture", "Check PLANEO_KIT.")
++			return
++		}
++		plPanel(c).Children(func() {
++			plPair(c, "Graphify + Ripwire", "Separate fixture", plMint)
++			plInfo(c, "signer.py", "Recorded reverse callers in the pinned Python fixture.")
++			for _, a := range v.Affected {
++				plPair(c, a.Path, fmt.Sprintf("Distance %d", a.Hops), plBlue)
++			}
++			plHR(c)
++			plText(c, "Validate checkout, submission and the integration test before changing the signer.", 13, 500, plInk)
++		})
++	}
++}
+diff --git a/desktop-native/internal/app/planeo_state.go b/desktop-native/internal/app/planeo_state.go
+new file mode 100644
+index 000000000..dd655b42f
+--- /dev/null
++++ b/desktop-native/internal/app/planeo_state.go
+@@ -0,0 +1,466 @@
++//go:build !js
++
++package app
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"time"
++
++	"github.com/egoist/mygo"
++	"github.com/egoist/mygo/ui"
++	"github.com/yetone/alma/desktop-native/internal/api"
++	"github.com/yetone/alma/desktop-native/internal/herdr"
++)
++
++// The pilot uses Alma's Legion and Boards wire types without writing the operator's real boards.
++type plCrew struct {
++	Squad  api.LegionSquad
++	Board  bdBoard
++	Cards  []bdCard
++	Repos  []string
++	Prefix string
++}
++type plSeat struct {
++	Name, Crew, Title, Harness, Address, Route string
++	Trees                                      []string
++}
++type plPilot struct {
++	Tag   string
++	Crews []plCrew
++	Seats map[string]plSeat
++}
++type plPost struct {
++	Owner, Text, Source string
++	Reviewed            bool
++}
++type plTurn struct{ Question, Answer string }
++type plRun struct {
++	Mode, Status, Path string
++	Count              int
++}
++type plSaved struct {
++	Columns   map[string]string
++	Methods   map[string]string
++	Notes     map[string][]plPost
++	Turns     map[string][]plTurn
++	Decisions map[string]string
++	Runs      map[string]plRun
++}
++type plResult struct {
++	Key, Text, Err string
++	Run            *plRun
++}
++type plDesk struct {
++	plPilot
++	plSaved
++	root, hc, kit, seat, page, tab, cmd, ask, note, screen, msg, modal, filter string
++	crew, card                                                                 int
++	chat, expand, busy, reading, agent                                         bool
++	pending                                                                    string
++	last                                                                       time.Time
++	updates                                                                    chan plResult
++}
++
++var plMethods = []string{"auto", "single", "fixed", "parallel", "sequence", "handoff", "supervisor", "network", "debate", "critique", "approval", "router"}
++var plRoles = []string{"de", "principal", "k8s", "docker", "github"}
++var plLabels = []string{"Backlog", "In progress", "Review", "Done"}
++
++func plOpen(root string) (*plDesk, error) {
++	path, e := filepath.Abs(root)
++	if e != nil {
++		return nil, e
++	}
++	fi, e := os.Lstat(path)
++	if e != nil || !fi.IsDir() || fi.Mode().Perm()&0077 != 0 {
++		return nil, errors.New("expected a private Planeo pilot directory")
++	}
++	hc, e := exec.LookPath("hc")
++	if e != nil {
++		return nil, e
++	}
++	raw, e := os.ReadFile(filepath.Join(path, "pilot.json"))
++	if e != nil {
++		return nil, e
++	}
++	d := &plDesk{root: path, hc: hc, kit: os.Getenv("PLANEO_KIT"), page: "Board", chat: true, seat: "vote-principal", card: -1, updates: make(chan plResult, 8)}
++	if e = json.Unmarshal(raw, &d.plPilot); e != nil {
++		return nil, e
++	}
++	if len(d.Crews) != 2 || len(d.Seats) != 11 || len(d.Tag) != 24 {
++		return nil, errors.New("invalid pilot")
++	}
++	for i, c := range d.Crews {
++		if c.Prefix != []string{"vote", "shop"}[i] || c.Squad.ID != []string{"demo-website", "demo-presentation"}[i] || c.Board.ID != []string{"VOTE-18", "SHOP-42"}[i] || c.Board.Workspace != c.Squad.ID || c.Squad.Cwd != c.Board.SpaceDir || len(c.Squad.Slots) != 5 || len(c.Cards) != 6 || len(c.Repos) != i+1 {
++			return nil, errors.New("workspace mismatch")
++		}
++		for k, s := range c.Squad.Slots {
++			seat := d.Seats[s.UnitID]
++			if s.Unit == nil || s.UnitID != c.Prefix+"-"+plRoles[k] || seat.Name != s.UnitID || seat.Crew != c.Squad.ID || len(seat.Trees) != len(c.Repos) {
++				return nil, errors.New("invalid seat")
++			}
++		}
++		for _, card := range c.Cards {
++			if card.Chat == nil || len(d.Seats[card.Chat.PaneID].Trees) == 0 || card.BoardID != c.Board.ID || d.Seats[card.Chat.PaneID].Crew != c.Squad.ID || card.Cwd != d.Seats[card.Chat.PaneID].Trees[0] {
++				return nil, errors.New("cross-crew assignment")
++			}
++		}
++	}
++	if cto := d.Seats["org-cto"]; cto.Name != "org-cto" || cto.Crew != "planeo.dev" {
++		return nil, errors.New("invalid organization seat")
++	}
++	for k, s := range d.Seats {
++		if s.Name != k || len(s.Trees) == 0 || filepath.Dir(s.Trees[0]) != filepath.Join(path, "trees", k) || s.Address == "" {
++			return nil, errors.New("unknown target")
++		}
++	}
++	d.plSaved = plSaved{Columns: map[string]string{}, Methods: map[string]string{}, Notes: map[string][]plPost{}, Turns: map[string][]plTurn{}, Decisions: map[string]string{}, Runs: map[string]plRun{}}
++	if buf, err := os.ReadFile(filepath.Join(path, "review.json")); err == nil {
++		if err = json.Unmarshal(buf, &d.plSaved); err != nil {
++			return nil, err
++		}
++	} else if !os.IsNotExist(err) {
++		return nil, err
++	}
++	if d.Columns == nil || d.Methods == nil || d.Notes == nil || d.Turns == nil || d.Decisions == nil || d.Runs == nil {
++		return nil, errors.New("incomplete pilot state")
++	}
++	for ticket, notes := range d.Notes {
++		var scope string
++		for _, team := range d.Crews {
++			if ticket == team.Board.ID {
++				scope = team.Squad.ID
++			}
++		}
++		for _, n := range notes {
++			if scope == "" || d.Seats[n.Owner].Crew != scope {
++				return nil, errors.New("invalid observation scope")
++			}
++		}
++	}
++	return d, nil
++}
++func (d *plDesk) save() {
++	b, e := json.MarshalIndent(d.plSaved, "", "  ")
++	if e == nil {
++		var f *os.File
++		f, e = os.CreateTemp(d.root, ".review-*")
++		if e == nil {
++			_, e = f.Write(b)
++			if err := f.Close(); e == nil {
++				e = err
++			}
++			if e == nil {
++				e = os.Rename(f.Name(), filepath.Join(d.root, "review.json"))
++			}
++		}
++	}
++	if e != nil {
++		d.msg = "Cannot save this review. Check the pilot directory."
++	}
++}
++func (d *plDesk) team() *plCrew  { return &d.Crews[d.crew] }
++func (d *plDesk) ticket() string { return d.team().Board.ID }
++func (d *plDesk) method() string {
++	if m := d.Methods[d.ticket()]; m != "" {
++		return m
++	}
++	return "auto"
++}
++func (d *plDesk) column(card bdCard) string {
++	if s := d.Columns[card.ID]; s != "" {
++		return s
++	}
++	return card.Column
++}
++func (d *plDesk) focus(key string) {
++	if key != "org-cto" && d.Seats[key].Crew != d.team().Squad.ID {
++		return
++	}
++	d.seat = key
++	d.agent = false
++	d.resetShell()
++}
++func (d *plDesk) resetShell() {
++	d.cmd = ""
++	d.screen = ""
++	d.pending = ""
++	d.note = ""
++	d.last = time.Time{}
++	d.msg = ""
++}
++func (d *plDesk) selectCrew(idx int) {
++	d.crew = idx
++	d.card = -1
++	d.ask = ""
++	d.tab = ""
++	d.modal = ""
++	d.page = "Board"
++	d.focus(d.team().Prefix + "-principal")
++}
++func (d *plDesk) openPage(page string) {
++	d.page = page
++	d.modal = ""
++	d.card = -1
++	d.tab = ""
++	d.msg = ""
++	d.expand = false
++	if page == "Mission" {
++		d.focus("org-cto")
++	} else if d.seat == "org-cto" {
++		d.focus(d.team().Prefix + "-principal")
++	}
++}
++func (d *plDesk) target() string {
++	if d.agent {
++		return d.seat + "-agent"
++	}
++	return d.seat
++}
++func (d *plDesk) call(args ...string) ([]byte, error) {
++	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, d.hc, args...)
++	cmd.Dir = d.root
++	cmd.Env = []string{"HOME=" + filepath.Join(d.root, "home"), "SHELL=/bin/bash", "HC_SESSION=planeo", "PATH=" + os.Getenv("PATH")}
++	return cmd.Output()
++}
++func (d *plDesk) terminal(seat plSeat, key, input string) plResult {
++	r := plResult{Key: key}
++	id := seat.Address
++	if key == seat.Name+"-agent" {
++		id = key
++	}
++	b, err := d.call("get", id, "--json")
++	var item struct {
++		Name, Cwd, Address, State string
++		Labels                    map[string]string
++	}
++	if err != nil || json.Unmarshal(b, &item) != nil || item.Name != key || item.Cwd != seat.Trees[0] || item.Labels["planeo"] != d.Tag || item.Labels["crew"] != seat.Crew || (item.State != "live" && !(key == seat.Name+"-agent" && input == "" && item.State == "finished")) {
++		r.Err = "Seat unavailable or changed. Check the pilot before sending."
++		return r
++	}
++	if input != "" {
++		if strings.ContainsAny(input, "\r\n\x00\x1b") || len(input) > 2000 {
++			r.Err = "Enter one command or message."
++			return r
++		}
++		if _, err = d.call("send", item.Address, "--", input); err != nil {
++			r.Err = "Herdr refused this message."
++			return r
++		}
++	}
++	raw, err := d.call("read", item.Address, "--json", "--lines", "45")
++	var screen struct{ Text string }
++	if err != nil || json.Unmarshal(raw, &screen) != nil {
++		r.Err = "Could not read this terminal."
++		return r
++	}
++	r.Text = strings.TrimSpace(herdr.StripAnsi(screen.Text))
++	if item.State == "finished" {
++		r.Text += "\n[Agent ended • read only]"
++	}
++	return r
++}
++func (d *plDesk) poll(input string) {
++	if d.reading && input == "" {
++		return
++	}
++	if input == "" {
++		d.reading = true
++	}
++	d.last = time.Now()
++	seat, key := d.Seats[d.seat], d.target()
++	go func() {
++		res := d.terminal(seat, key, input)
++		if input != "" {
++			res.Key = "send/" + key
++		}
++		d.updates <- res
++	}()
++}
++func (d *plDesk) drain() {
++	for {
++		select {
++		case res := <-d.updates:
++			if res.Run != nil {
++				d.busy = false
++				d.Runs[res.Key] = *res.Run
++				d.save()
++				continue
++			}
++			if strings.HasPrefix(res.Key, "send/") {
++				if res.Key == "send/"+d.target() {
++					d.msg = res.Err
++					d.last = time.Time{}
++				}
++				continue
++			}
++			d.reading = false
++			if res.Key == d.target() {
++				d.screen = res.Text
++				if res.Err != "" {
++					d.screen = res.Err
++				}
++			}
++		default:
++			return
++		}
++	}
++}
++func (d *plDesk) run() {
++	if d.busy {
++		return
++	}
++	if !filepath.IsAbs(d.kit) {
++		d.msg = "Launch through the pilot script to use the reviewed kit."
++		return
++	}
++	t, m, prefix := d.ticket(), d.method(), d.team().Prefix
++	d.busy = true
++	go func() {
++		run := plRun{Mode: m, Status: "Stopped • check local dependencies"}
++		defer func() { d.updates <- plResult{Key: t, Run: &run} }()
++		base := filepath.Join(d.kit, "planeo", "methods")
++		work, err := os.MkdirTemp(d.root, "run-"+prefix+"-")
++		if err != nil {
++			return
++		}
++		out := filepath.Join(work, "result")
++		ctx, cancel := context.WithTimeout(context.Background(), 120*time.Second)
++		defer cancel()
++		py := "python3"
++		if path := os.Getenv("PLANEO_PY"); filepath.IsAbs(path) {
++			py = path
++		}
++		args := []string{"-B", "-E", "-s", filepath.Join(base, "run.py"), "--job", filepath.Join(base, "cases", prefix+".json"), "--method", m, "--transport", "stub", "--friday", filepath.Join(d.kit, "friday-input"), "--out", out}
++		if m == "approval" {
++			args = append(args, "--confirm")
++		}
++		signed := filepath.IsAbs(os.Getenv("PLANEO_PY"))
++		if signed {
++			args = append(args, "--sign", "combined", "--trust", filepath.Join(work, "anchor.json"))
++		}
++		invoke := func(argv ...string) error {
++			cmd := exec.CommandContext(ctx, py, argv...)
++			cmd.Dir = work
++			cmd.Env = []string{"PATH=" + os.Getenv("PATH"), "HOME=" + filepath.Join(d.root, "home")}
++			return cmd.Run()
++		}
++		if err = invoke(args...); err != nil {
++			return
++		}
++		raw, err := os.ReadFile(filepath.Join(out, "result.json"))
++		var v struct {
++			Status string
++			Events int
++		}
++		if err != nil || json.Unmarshal(raw, &v) != nil || v.Status != "awaiting_human" {
++			return
++		}
++		if signed {
++			err = invoke("-I", filepath.Join(d.kit, "planeo", "receipts", "receipt.py"), "verify", "--bundle", filepath.Join(out, "receipts"), "--trust", filepath.Join(work, "anchor.json"), "--events", filepath.Join(out, "events.jsonl"))
++			if err != nil {
++				run.Status = "Verification failed"
++				return
++			}
++			run.Status = "Verified • awaiting human"
++		} else {
++			run.Status = "Unsigned • awaiting human"
++		}
++		run.Count = v.Events
++		run.Path = filepath.Base(work)
++	}()
++}
++func (d *plDesk) evidence() ([]map[string]any, string) {
++	prefix := d.team().Prefix
++	path := filepath.Join(d.kit, "evidence", prefix, "events.jsonl")
++	data, err := os.ReadFile(path)
++	if err != nil {
++		return nil, "Launch with PLANEO_KIT set"
++	}
++	var rows []map[string]any
++	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
++		var ev map[string]any
++		if json.Unmarshal([]byte(line), &ev) != nil || ev["ticket"] != d.ticket() {
++			return nil, "Scope mismatch"
++		}
++		rows = append(rows, ev)
++	}
++	return rows, fmt.Sprintf("%x", sha256.Sum256(data))[:16]
++}
++func (d *plDesk) addNote() {
++	if strings.TrimSpace(d.note) == "" || d.seat == "org-cto" {
++		return
++	}
++	t := d.ticket()
++	d.Notes[t] = append(d.Notes[t], plPost{Owner: d.seat, Text: strings.TrimSpace(d.note), Source: t + " · operator"})
++	d.note = ""
++	d.save()
++}
++func (d *plDesk) answer() {
++	q := strings.TrimSpace(d.ask)
++	if q == "" {
++		return
++	}
++	t := d.ticket()
++	a := d.summary()
++	if strings.Contains(strings.ToLower(q), "who") || strings.Contains(strings.ToLower(q), "owner") {
++		a = ""
++		for _, card := range d.team().Cards {
++			if d.column(card) == "review" {
++				a += card.ID + " · " + d.Seats[card.Chat.PaneID].Title + " needs review. "
++			}
++		}
++		if a == "" {
++			a = "No card currently awaits review."
++		}
++	} else if strings.Contains(strings.ToLower(q), "memory") {
++		a = "No reviewed observations yet."
++		for _, n := range d.Notes[t] {
++			if n.Reviewed {
++				a = n.Source + " · " + n.Text
++			}
++		}
++	}
++	d.Turns[t] = append(d.Turns[t], plTurn{Question: q, Answer: a})
++	d.ask = ""
++	d.save()
++}
++func (d *plDesk) summary() string {
++	if d.crew == 0 {
++		return "V1 shows the deployment is ready. V2 is missing the image digest. I would hold the release until GitHub can link the build to a commit."
++	}
++	return "Checkout depends on payment. The candidate image lacks build provenance and checkout test results. Review both repositories together."
++}
++
++// The opt-in native perspective uses the same MyGo surface as the rest of Alma.
++func PlaneoLaunch(root string) error {
++	d, err := plOpen(root)
++	if err != nil {
++		return err
++	}
++	mygo.App.WhenReady(func() { plWindow(d) })
++	return mygo.App.Run()
++}
++func plWindow(d *plDesk) {
++	mygo.NewWindow(mygo.WindowOptions{Title: "Planeo  /  Alma Legion", Width: 1500, Height: 940, MinWidth: 1040, MinHeight: 730, BackgroundColor: "#F6F7F9", Content: ui.View(d.view)})
++}
++func init() {
++	if root := os.Getenv("ALMA_PLANEO_HOME"); root != "" {
++		plLegionButton = func(c *ui.Context) {
++			if plButton(c, "Planeo", nil, plMint, false) {
++				if d, err := plOpen(root); err == nil {
++					plWindow(d)
++				}
++			}
++		}
++	}
++}
+diff --git a/desktop-native/internal/app/planeo_view.go b/desktop-native/internal/app/planeo_view.go
+new file mode 100644
+index 000000000..51cb15a7c
+--- /dev/null
++++ b/desktop-native/internal/app/planeo_view.go
+@@ -0,0 +1,345 @@
++//go:build !js
++
++package app
++
++import (
++	"fmt"
++	"strings"
++	"time"
++
++	"github.com/egoist/mygo/ui"
++	"github.com/yetone/alma/desktop-native/internal/theme"
++)
++
++var (
++	plInk      = ui.Hex("#182130")
++	plMuted    = ui.Hex("#667387")
++	plLine     = ui.Hex("#E0E5EB")
++	plWhite    = ui.Hex("#FFFFFF")
++	plWash     = ui.Hex("#F5F7FA")
++	plRail     = ui.Hex("#172032")
++	plBlue     = ui.Hex("#3857D9")
++	plMint     = ui.Hex("#087D72")
++	plGold     = ui.Hex("#AD5F16")
++	plPurple   = ui.Hex("#7750B8")
++	plSoft     = ui.Hex("#B2BFD2")
++	plBright   = ui.Hex("#69E3BE")
++	plLogo     = lucideStroke(`<path d="M4 18V6l8-4 8 4-8 4-8-4M4 12l8 4 8-4M12 10v12"/>`, "2.4")
++	plGrid     = lucide(`<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 8v8M15 8v4"/>`)
++	plCrewIcon = lucide(`<circle cx="9" cy="8" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2M16 4a4 4 0 0 1 0 8M19 15q3 1 3 6"/>`)
++	plPr       = lucide(`<circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v8m12 0V9q0-4-4-4h-2m3-3-3 3 3 3"/>`)
++	plShield   = lucide(`<path d="m12 2 8 3v6q0 7-8 11-8-4-8-11V5zM8 12l3 3 5-6"/>`)
++	plShell    = lucide(`<path d="m4 6 6 6-6 6m8 0h8"/>`)
++	plMem      = lucide(`<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14a8 3 0 0 0 16 0V5M4 12a8 3 0 0 0 16 0"/>`)
++	plPhone    = lucide(`<path d="m5 3 3 1 2 5-2 2q2 4 6 6l2-3 5 2v4c0 4-10 1-15-5S1 2 5 3Z"/>`)
++	plVideo    = lucide(`<rect x="2" y="5" width="13" height="14" rx="3"/><path d="m15 10 7-4v12l-7-4Z"/>`)
++	plBox      = lucide(`<rect x="2" y="4" width="20" height="14" rx="2"/><path d="M7 22h10M12 18v4M6 8h3"/>`)
++	plNote     = lucide(`<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/>`)
++	plLink     = lucide(`<circle cx="5" cy="5" r="3"/><circle cx="19" cy="12" r="3"/><circle cx="5" cy="19" r="3"/><path d="m8 6 8 5m-8 7 8-5"/>`)
++	plMic      = lucide(`<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 18v4"/>`)
++)
++var plPages = []string{"Board", "Work plan", "Pull requests", "Legion", "Workspaces", "Rekorda", "Security", "Receipts", "Skills & MCP", "Routes", "Mission"}
++var plIcons = []*ui.SVG{plGrid, plLink, plPr, plCrewIcon, plBox, plMem, plShield, plNote, icWrench, icSettings, lgITarget}
++
++func plText(c *ui.Context, s string, n float32, weight int, fg ui.Color) ui.Element {
++	return ui.Text(c, s).FontSize(n).FontWeight(weight).LineHeight(1.34).TextColor(fg).MinWidth(0)
++}
++func plSingle(c *ui.Context, s string, n float32, w int, fg ui.Color) ui.Element {
++	return plText(c, s, n, w, fg).SingleLine().Ellipsis("…")
++}
++func plIcon(c *ui.Context, svg *ui.SVG, fg ui.Color, n float32) {
++	if svg != nil {
++		ui.Icon(c, svg).Size(n, n).TextColor(fg).Shrink(0)
++	}
++}
++func plDot(c *ui.Context, fg ui.Color) { ui.Box(c).Size(7, 7).Radius(5).Background(fg).Shrink(0) }
++func plHR(c *ui.Context)               { ui.Box(c).FillWidth().Height(1).Background(plLine).Shrink(0) }
++func plLabel(c *ui.Context, s string)  { plSingle(c, strings.ToUpper(s), 10.5, 650, plMuted) }
++func plTag(c *ui.Context, s string, color ui.Color) {
++	ui.Row(c).Height(23).AlignItems(ui.Center).Shrink(0).PaddingX(8).Background(color.Alpha(.095)).Radius(6).Children(func() { plSingle(c, s, 11.5, 600, color) })
++}
++func plButton(c *ui.Context, s string, icon *ui.SVG, hue ui.Color, filled bool) bool {
++	b := ui.ButtonBase(c).Height(31).Shrink(0).PaddingX(10).Gap(6).Radius(7).AlignItems(ui.Center).Label(s)
++	bg := hue.Alpha(.075)
++	fg := hue
++	if filled {
++		bg = hue
++		fg = plWhite
++	}
++	if b.Hovered() {
++		if filled {
++			bg = hue.Alpha(.84)
++		} else {
++			bg = hue.Alpha(.16)
++		}
++	}
++	b.Background(bg).Children(func() { plIcon(c, icon, fg, 14); plSingle(c, s, 12, 600, fg) })
++	return b.Clicked()
++}
++func plColor(k string) ui.Color {
++	switch k {
++	case "de":
++		return plBlue
++	case "principal":
++		return plPurple
++	case "docker":
++		return plGold
++	case "k8s":
++		return plMint
++	case "github":
++		return ui.Hex("#475572")
++	}
++	return plInk
++}
++func plBadge(c *ui.Context, owner string) {
++	_, key, _ := strings.Cut(owner, "-")
++	id := map[string]string{"de": "DE", "principal": "PE", "k8s": "K8", "github": "GH", "docker": "DK", "cto": "CT"}[key]
++	ui.Row(c).Size(27, 27).Radius(9).Shrink(0).Background(plColor(key).Alpha(.115)).AlignItems(ui.Center).Justify(ui.Center).Children(func() { plText(c, id, 11, 650, plColor(key)) })
++}
++func plPanel(c *ui.Context) ui.Element {
++	return ui.Column(c).FillWidth().Radius(11).Border(1, plLine).Background(plWhite).Padding(16).Gap(9).Shrink(0)
++}
++func (d *plDesk) view(c *ui.Context) {
++	d.drain()
++	if time.Since(d.last) > time.Second && !d.reading {
++		d.poll("")
++	}
++	c.After(250 * time.Millisecond)
++	width, h := c.Size()
++	ui.Column(c).Fill().Background(plWash).Children(func() {
++		d.top(c, width)
++		ui.Row(c).FillWidth().Grow(1).MinHeight(0).Children(func() {
++			d.rail(c, width)
++			ui.Column(c).Grow(1).Basis(0).MinWidth(0).FillHeight().Clip().Children(func() {
++				if !d.expand {
++					d.heading(c, width)
++					ui.Scroll(c.Key("pl-scroll-" + d.page + d.ticket())).Grow(1).MinHeight(0).FillWidth().Children(func() {
++						ui.Column(c).FillWidth().Padding(0, 20, 18, 20).Gap(12).Children(func() { d.body(c) })
++					})
++				}
++				d.shell(c, h)
++			})
++			if d.chat {
++				d.assistant(c, width)
++			}
++		})
++	})
++}
++func (d *plDesk) top(c *ui.Context, w float32) {
++	ui.Row(c).FillWidth().Height(56).PaddingX(20).Background(plWhite).Border(1, plLine).BorderWidth(0, 0, 1, 0).AlignItems(ui.Center).Gap(11).Shrink(0).Children(func() {
++		ui.Row(c).Size(29, 29).Radius(9).Background(plBlue).AlignItems(ui.Center).Justify(ui.Center).Children(func() { plIcon(c, plLogo, plWhite, 21) })
++		plText(c, "Planeo", 19, 700, plInk)
++		plText(c, "/", 16, 400, plSoft)
++		if plButton(c, "planeo.dev", plCrewIcon, plInk, false) {
++			d.openPage("Mission")
++		}
++		plIcon(c, icChevR, plMuted, 13)
++		plSingle(c, d.team().Squad.Name, 13, 600, plInk)
++		if w > 1140 {
++			plTag(c, d.ticket(), plBlue)
++		}
++		ui.Spacer(c)
++		if w > 1190 {
++			plDot(c, plMint)
++			plSingle(c, "Local pilot", 12, 500, plMuted)
++		}
++		count := 0
++		for _, team := range d.Crews {
++			for _, card := range team.Cards {
++				if d.column(card) == "review" {
++					count++
++				}
++			}
++		}
++		if plButton(c, fmt.Sprintf("%d in review", count), plPr, plGold, false) {
++			d.openPage("Mission")
++		}
++		label := "Show brief"
++		if d.chat {
++			label = "Hide brief"
++		}
++		if plButton(c, label, icPanelLeft, plInk, false) {
++			d.chat = !d.chat
++		}
++	})
++}
++func (d *plDesk) rail(c *ui.Context, w float32) {
++	width := float32(208)
++	if w < 1250 {
++		width = 173
++	}
++	ui.Column(c).Width(width).FillHeight().Background(plRail).Padding(18, 11).Gap(3).Shrink(0).Children(func() {
++		label := func(s string) { plSingle(c, s, 10.5, 650, ui.Hex("#8E9FB7")).Margin(8, 11, 6, 11) }
++		label("CREWS")
++		for i, team := range d.Crews {
++			b := ui.ButtonBase(c.Key(team.Prefix)).Height(37).FillWidth().Radius(8).PaddingX(10).Gap(9).AlignItems(ui.Center).Label(team.Squad.Name)
++			if d.crew == i {
++				b.Background(ui.Hex("#313F58"))
++			} else if b.Hovered() {
++				b.Background(plWhite.Alpha(.08))
++			}
++			b.Children(func() {
++				col := plBright
++				if i == 1 {
++					col = ui.Hex("#D4B5FF")
++				}
++				plDot(c, col)
++				plSingle(c, team.Squad.Name, 12.5, 550, plWhite).Grow(1)
++				if i == d.crew {
++					plIcon(c, icChevR, plSoft, 13)
++				}
++			})
++			if b.Clicked() {
++				d.selectCrew(i)
++			}
++		}
++		for i, name := range plPages {
++			if i == 0 {
++				label("WORKSPACE")
++			}
++			if i == 5 {
++				label("INTELLIGENCE")
++			}
++			if i == 10 {
++				label("ORGANIZATION")
++			}
++			color := plSoft
++			b := ui.ButtonBase(c.Key("nav" + name)).Label(name).FillWidth().Height(34).Gap(11).AlignItems(ui.Center).Radius(7).PaddingX(11)
++			if d.page == name {
++				color = plWhite
++				b.Background(ui.Hex("#354DB4"))
++			} else if b.Hovered() {
++				b.Background(plWhite.Alpha(.075))
++			}
++			b.Children(func() {
++				plIcon(c, plIcons[i], color, 16)
++				plSingle(c, name, 13, 520, color).Grow(1)
++				if name == "Board" || name == "Legion" {
++					plSingle(c, map[bool]string{true: "6", false: "5"}[name == "Board"], 11, 550, plSoft)
++				}
++			})
++			if b.Clicked() {
++				d.openPage(name)
++			}
++		}
++		ui.Spacer(c)
++		plSingle(c, "ALMA   /   HERDR", 10.5, 650, plSoft).MarginX(11)
++	})
++}
++func (d *plDesk) heading(c *ui.Context, w float32) {
++	ui.Row(c).FillWidth().Shrink(0).Padding(21, 21, 17, 21).Gap(9).AlignItems(ui.Center).Children(func() {
++		title := d.page
++		sub := d.ticket() + "   /   " + d.team().Repos[0]
++		if d.page == "Board" {
++			title = "Release readiness"
++			if d.crew == 1 {
++				title = "Checkout rollout"
++			}
++		}
++		if d.page == "Mission" {
++			title = "Organization overview"
++			sub = "planeo.dev   /   Virtual CTO"
++		}
++		ui.Column(c).Gap(3).Grow(1).MinWidth(0).Children(func() {
++			plSingle(c, title, 22, 670, plInk)
++			plSingle(c, sub, 12, 450, plMuted)
++		})
++		if d.page != "Mission" {
++			if plButton(c, d.method(), plLink, plBlue, false) {
++				d.openPage("Work plan")
++			}
++			if w > 1180 || !d.chat {
++				if plButton(c, "Review", lgIPlay, plBlue, true) {
++					d.openPage("Work plan")
++					d.modal = "run"
++				}
++			}
++		}
++	})
++}
++func (d *plDesk) shell(c *ui.Context, h float32) {
++	key := d.target()
++	pane := ui.Column(c.Key("pl-shell")).FillWidth().Background(ui.Hex("#101826")).Clip().Shrink(0)
++	if d.expand {
++		pane.Grow(1)
++	} else {
++		pane.Height(min(float32(255), h*.272))
++	}
++	pane.Children(func() {
++		ui.Row(c).Height(40).Shrink(0).PaddingX(16).Gap(9).AlignItems(ui.Center).FillWidth().Background(ui.Hex("#202B3C")).Children(func() {
++			plIcon(c, plShell, plBright, 16)
++			plSingle(c, key, 13, 600, plWhite)
++			if !d.agent {
++				plSingle(c, d.Seats[d.seat].Address, 11, 550, plSoft)
++			}
++			ui.Spacer(c)
++			if !d.agent && plButton(c, "git status", nil, plSoft, false) {
++				d.cmd = "git status -sb"
++				d.pending = ""
++			}
++			label := "Agent"
++			if d.agent {
++				label = "Shell"
++			}
++			if plButton(c, label, nil, plBright, false) {
++				d.agent = !d.agent
++				d.resetShell()
++			}
++			title := "Expand"
++			if d.expand {
++				title = "Restore"
++			}
++			if plButton(c, title, nil, plSoft, false) {
++				d.expand = !d.expand
++			}
++		})
++		ui.Column(c).Grow(1).MinHeight(0).FillWidth().Clip().Padding(10, 17, 4, 17).Children(func() {
++			text := d.screen
++			if text == "" {
++				text = "Reading Herdr…"
++			}
++			lines := strings.Split(text, "\n")
++			count := max(3, int((h*.272-104)/17))
++			if d.expand {
++				count = int((h - 174) / 17)
++			}
++			if len(lines) > count {
++				lines = lines[len(lines)-count:]
++			}
++			for _, s := range lines {
++				col := ui.Hex("#D0DCEB")
++				if strings.HasPrefix(s, "##") || strings.HasPrefix(s, key) {
++					col = plBright
++				}
++				plSingle(c, s, 12, 450, col).Font(theme.FontMono).Selectable()
++			}
++		})
++		ui.Row(c).Height(46).FillWidth().PaddingX(14).Gap(8).Shrink(0).AlignItems(ui.Center).Children(func() {
++			if d.pending != "" {
++				plSingle(c, "Send to "+key+"  /  "+d.pending, 12, 500, plWhite).Grow(1)
++				if plButton(c, "Cancel", nil, plSoft, false) {
++					d.pending = ""
++				}
++				if plButton(c, "Confirm", nil, plBright, false) {
++					d.poll(d.pending)
++					d.pending = ""
++					d.cmd = ""
++				}
++			} else {
++				placeholder := "Type a command for " + key
++				if d.agent {
++					placeholder = "Send a message to " + key
++				}
++				if d.msg != "" {
++					placeholder = d.msg
++				}
++				plIcon(c, icChevR, plBright, 14)
++				input := ui.TextInput(c.Key("cmd-"+key), &d.cmd).Placeholder(placeholder).PlaceholderColor(plSoft).Grow(1).MinWidth(0).Height(31).Radius(5).Background(plWhite.Alpha(.06)).TextColor(plWhite).Font(theme.FontMono).FontSize(12).PaddingX(8)
++				clicked := plButton(c, "Send", icArrowUp, plBright, false)
++				if (input.Submitted() || clicked) && strings.TrimSpace(d.cmd) != "" {
++					d.pending = d.cmd
++				}
++			}
++		})
++	})
++}
+diff --git a/desktop-native/main.go b/desktop-native/main.go
+index 2d99f5f16..d271fceda 100644
+--- a/desktop-native/main.go
++++ b/desktop-native/main.go
+@@ -41,6 +41,12 @@ func main() {
+ 	if len(os.Args) > 1 && os.Args[1] == herdr.SlVDProbeArg {
+ 		os.Exit(herdr.SlVDProbeMain(os.Stdout)) // the helper's look at the displays
+ 	}
++	if len(os.Args) == 3 && os.Args[1] == "--planeo" {
++		if err := app.PlaneoLaunch(os.Args[2]); err != nil {
++			log.Fatal(err)
++		}
++		return
++	}
+ 	if len(os.Args) > 1 && os.Args[1] == "--self-test" {
+ 		os.Exit(selfTest(os.Args[2:])) // selftest.go
+ 	}
+diff --git a/planeo/export.py b/planeo/export.py
+new file mode 100644
+index 000000000..92780d57e
+--- /dev/null
++++ b/planeo/export.py
+@@ -0,0 +1,53 @@
++"""Offline reviewed observation projection. Inputs are inert data, never Cypher source."""
++import argparse
++import hashlib
++import json
++import os
++from pathlib import Path
++from lab import Lab, require
++
++QUERY = """UNWIND $events AS e
++MERGE (c:PlaneoCrew {org:e.org, name:e.crew})
++MERGE (t:PlaneoTicket {org:e.org, crew:e.crew, ticket:e.ticket})
++MERGE (o:PlaneoObservation {org:e.org, crew:e.crew, id:e.id})
++SET o.text=e.text, o.source=e.source, o.owner=e.owner
++MERGE (c)-[:OWNS]->(t)
++MERGE (t)-[:SUPPORTED_BY]->(o)
++"""
++
++def project(data, review):
++    events = []
++    for crew in data["crews"]:
++        name = crew["squad"]["id"]
++        ticket = crew["board"]["id"]
++        for note in review["Notes"].get(ticket, []):
++            require(data["seats"][note["Owner"]]["crew"] == name, "Invalid observation owner")
++            if note["Reviewed"] is not True:
++                continue
++            event = dict(org="planeo.dev", crew=name, ticket=ticket,
++                         owner=note["Owner"], text=note["Text"], source=note["Source"])
++            event["id"] = hashlib.sha256(json.dumps(event, sort_keys=True).encode()).hexdigest()
++            events.append(event)
++    return events
++
++
++if __name__=="__main__":
++    os.umask(0o077)
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--root", type=Path, default=Path.home()/".planeo-alma")
++    p.add_argument("--out", type=Path, required=True)
++    a=p.parse_args()
++    lab=Lab(a.root.resolve())
++    data=lab.read()
++    events=project(data,json.loads((lab.root/"review.json").read_text()))
++    a.out.mkdir(mode=0o700)
++    (a.out/"params.json").write_text(json.dumps({"events": events},indent=2))
++    (a.out/"import.cypher").write_text(QUERY)
++    lines=["# Reviewed observations",""]
++    for event in events:
++        key=event["id"]
++        lines.append(f"- [{event['ticket']} · {event['owner']}]({key}.md)")
++        body="\n".join("    "+line for line in event["text"].splitlines())
++        (a.out/(key+".md")).write_text(f"---\ntype: observation\ncrew: {event['crew']}\nticket: {event['ticket']}\n---\n\n# {event['owner']}\n\n{body}\n")
++    (a.out/"index.md").write_text("\n".join(lines)+"\n")
++    print(len(events),"reviewed observations exported. No remote write.")
+diff --git a/planeo/lab.py b/planeo/lab.py
+new file mode 100644
+index 000000000..008de1595
+--- /dev/null
++++ b/planeo/lab.py
+@@ -0,0 +1,239 @@
++"""Provision private, disposable Alma Legion / Herdr pilot data. No production checkout."""
++import argparse
++import json
++import os
++from pathlib import Path
++import secrets
++import shutil
++import subprocess
++
++HERE = Path(__file__).resolve().parent
++KIT = HERE / "kit"
++ROLES = {
++    "de": ("Distinguished Engineer", "rev", "codex", "Summarize the crew evidence and ask the operator."),
++    "principal": ("Principal Engineer", "cmd", "claude", "Staff the ticket, join reports and escalate gaps."),
++    "k8s": ("Kubernetes Engineer", "eng", "claude", "Review readiness and service boundaries."),
++    "docker": ("Docker Engineer", "eng", "codex", "Check image identity and build evidence."),
++    "github": ("GitHub Engineer", "eng", "codex", "Trace the revision and request independent review."),
++}
++CASES = [
++    ("vote", "demo-website", "VOTE-18", ["docker-voting-app-example"], [
++        ("Define release criteria", "de", "done", "Separate service health from release identity."),
++        ("Check workload readiness", "k8s", "doing", "V1 reports a ready deployment. Check its revision."),
++        ("Pin the voting image", "docker", "doing", "V2 reports vote:demo without a digest."),
++        ("Trace build to commit", "github", "review", "Request an immutable commit and build attestation."),
++        ("Review missing SBOM", "principal", "todo", "Ask the owner for a dated inventory."),
++        ("Prepare release decision", "de", "todo", "Escalate unresolved evidence to the human reviewer."),
++    ]),
++    ("shop", "demo-presentation", "SHOP-42", ["demo-boutique-gitops", "gcp-microservices-demo"], [
++        ("Map checkout dependencies", "de", "done", "S1 connects checkout and payment across two repositories."),
++        ("Check service contract", "k8s", "doing", "Confirm compatibility at the payment boundary."),
++        ("Verify payment image", "docker", "review", "S2 lacks provenance for payment:candidate."),
++        ("Compare both revisions", "github", "doing", "Review the GitOps reference against the service change."),
++        ("Request checkout tests", "principal", "todo", "Collect results for checkout and payment."),
++        ("Prepare partner briefing", "de", "todo", "Report risks without declaring the rollout safe."),
++    ]),
++]
++SLOTS = [f"{name}-{role}" for name,*_ in CASES for role in ROLES] + ["org-cto"]
++
++
++def require(ok, why):
++    if not ok:
++        raise SystemExit(why)
++
++
++def git(path, *args, env):
++    return subprocess.check_output(["git", "-c", "core.hooksPath=/dev/null", "-C", str(path), *args],
++                                   text=True, env=env).strip()
++
++
++def save(path, obj):
++    temp = path.with_name("." + path.name + "." + secrets.token_hex(5))
++    with temp.open("x") as f:
++        json.dump(obj, f, indent=2)
++    temp.replace(path)
++
++
++class Lab:
++    def __init__(self, root):
++        self.root = root
++        self.home = root / "home"
++        self.hc = shutil.which("hc")
++        require(self.hc and Path(self.hc).is_absolute(), "Install Herdr Core (hc) on a trusted absolute PATH")
++        self.env = dict(HOME=str(self.home), PATH=os.environ["PATH"], SHELL="/bin/bash",
++                        TERM="xterm-256color", LANG="en_US.UTF-8", GIT_CONFIG_NOSYSTEM="1",
++                        GIT_TERMINAL_PROMPT="0", HC_SESSION="planeo")
++        self.marker = root / "pilot.json"
++
++    def core(self, *args):
++        return json.loads(subprocess.check_output([self.hc, *args, "--json"], env=self.env,
++                                                  text=True, cwd=self.root, timeout=20))
++
++    def project(self, name, ticket):
++        path = self.root / "repos" / name
++        path.mkdir(parents=True)
++        def run(*args):
++            return git(path, *args, env=self.env)
++        run("init", "-q", "-b", "main")
++        (path/"README.md").write_text(f"# {name}\n\n{ticket} · synthetic release rehearsal\n")
++        (path/"AGENTS.md").write_text("Read only. Use only the local synthetic evidence. Ask before any change. Never push or deploy.\n")
++        (path/"CLAUDE.md").write_text("@AGENTS.md\n")
++        (path/"release.txt").write_text({
++           "VOTE-18": "V1   deployment ready   3/3\nV2   vote:demo          digest missing\n",
++           "SHOP-42": "S1   checkout -> payment\nS2   payment:candidate  tests missing\n",
++           "ORG": "Two crews. Approved summaries only.\n"}[ticket])
++        run("add", ".")
++        run("-c", "user.name=Planeo Lab", "-c", "user.email=lab@example.invalid", "commit", "-qm", ticket+" release evidence")
++        return path
++
++    def init(self):
++        self.root.mkdir(mode=0o700, parents=True, exist_ok=False)
++        conf = self.home / ".config/herdr-core"
++        conf.mkdir(parents=True)
++        (conf/"config.toml").write_text("notes = false\n")
++        (self.root/"sheepdog.toml").write_text('[herdr]\nbackend="hc"\n[web]\nshell=false\nfiles=false\n')
++        (self.root/"empty.env").touch()
++        tag = secrets.token_hex(12)
++        data = dict(version=1, tag=tag, crews=[], seats={})
++        for name, crew, ticket, names, tasks in CASES + [("org","planeo.dev","ORG",["planeo.dev"],[])]:
++            repos = [self.project(n,ticket) for n in names]
++            slots = []
++            roles = ROLES if name != "org" else {"cto": ("Virtual CTO","cmd","codex","Approved crew summaries only.")}
++            for role, (title, grade, harness, why) in roles.items():
++                key = f"{name}-{role}"
++                trees = []
++                for repo in repos:
++                    tree = self.root / "trees" / key / repo.name
++                    git(repo, "worktree", "add", "-q", "-b", key, str(tree), "main", env=self.env)
++                    trees.append(str(tree))
++                path = Path(trees[0])
++                unit = dict(id=key, callsign=title, agent=harness, role=grade, notes=[why],
++                            skills=["planeo-staff" if role=="principal" else "planeo-request"], squads=[crew])
++                slots.append(dict(unitId=key, area=role, why=why, unit=unit))
++                data["seats"][key] = dict(name=key, crew=crew, title=title, harness=harness, trees=trees)
++                rc = self.root / (key+".bashrc")
++                rc.write_text("export PS1='"+key+" $ '\nexport HISTFILE=/dev/null\n"
++                              "printf '%s\\n' '"+ticket+"   "+title+"   /   "+path.name+"'\n"
++                              "git status -sb\ncat release.txt\n")
++            if not tasks:
++                break
++            squad = dict(id=crew, name=crew, cwd=str(repos[0]), formation="pincer", slots=slots,
++                         orders=dict(timeLimit=30,worktrees=True,noPushMain=True,onFail="halt"), signoff=True)
++            board = dict(id=ticket,name=ticket,workspace=crew,workspaceFolder=squad["cwd"],cwd=squad["cwd"],parallel=3)
++            cards = []
++            for i,(title,role,col,body) in enumerate(tasks):
++                owner = name+"-"+role
++                seat = data["seats"][owner]
++                cards.append(dict(id=ticket+"."+str(i+1), boardId=ticket, title=title,body=body,column=col,
++                                  workspace=crew,workspaceFolder=squad["cwd"],cwd=seat["trees"][0],
++                                  chat=dict(paneId=owner,workspace=crew,agent=seat["harness"]),agent=seat["harness"]))
++            data["crews"].append(dict(squad=squad,board=board,cards=cards,repos=names,prefix=name))
++        save(self.marker,data)
++
++    def read(self):
++        require(self.root.is_dir() and self.root.stat().st_uid == os.getuid() and not self.root.stat().st_mode & 0o077
++                and not self.marker.is_symlink(), "Choose a private owned pilot root.")
++        data = json.loads(self.marker.read_text())
++        require(data["version"]==1 and set(data["seats"])==set(SLOTS), "Unexpected roster")
++        return data
++
++    def verify(self, resume=False):
++        data = self.read()
++        live = {x["name"]:x for x in self.core("ls")["terminals"] if x.get("name")}
++        for key, seat in data["seats"].items():
++            for folder in seat["trees"]:
++                path = Path(folder)
++                require(path.resolve().parent==self.root/"trees"/key and
++                        git(path,"branch","--show-current",env=self.env)==key,"Wrong worktree "+key)
++            if key not in live and resume:
++                args = ["run","--json","--bg","--keep","--no-parent","--name",key,"--cwd",seat["trees"][0],
++                        "--label","planeo="+data["tag"],"--label","crew="+seat["crew"],"--",
++                        "/bin/bash","--noprofile","--rcfile",str(self.root/(key+".bashrc")),"-i"]
++                subprocess.run([self.hc,*args],env=self.env,check=True,stdout=subprocess.DEVNULL,timeout=15)
++            info=self.core("get",key)
++            require(info["name"]==key and info["labels"].get("planeo")==data["tag"] and
++                    info["labels"].get("crew")==seat["crew"] and info["cwd"]==seat["trees"][0]
++                    and info["state"]=="live", "Unrecognized terminal "+key)
++            seat["address"]=info["address"]
++            print(seat["crew"],key,info["address"],Path(info["cwd"]).name,flush=True)
++        if resume:
++            save(self.marker,data)
++        return data
++
++    def stop(self):
++        data = self.read()
++        for item in self.core("ls")["terminals"]:
++            if (item.get("name") or "").removesuffix("-agent") not in SLOTS:
++                continue
++            info = self.core("get",item["address"])
++            if info["labels"].get("planeo")==data["tag"]:
++                subprocess.run([self.hc,"kill",item["address"]],env=self.env,check=True,stdout=subprocess.DEVNULL)
++
++
++def main():
++    os.umask(0o077)
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--root",type=Path,default=Path.home()/".planeo-alma")
++    s=p.add_subparsers(dest="action",required=True)
++    for name in ("init","check","resume","stop","voice","demo","voice-setup","voice-live"):
++        s.add_parser(name)
++    for name in ("attach","agent"):
++        sub=s.add_parser(name)
++        sub.add_argument("seat",choices=SLOTS)
++        sub.add_argument("--channel",choices=["agent","shell"],default="shell")
++        if name=="agent":
++            sub.add_argument("--no-daemon",action="store_true")
++            sub.add_argument("--tools",action="store_true")
++            sub.add_argument("--harness",choices=["claude","codex","agy","gemini","pi"])
++    a=p.parse_args()
++    lab=Lab(a.root.expanduser().resolve())
++    if a.action=="init":
++        lab.init()
++    if a.action=="stop":
++        lab.stop()
++        return
++    data=lab.verify(a.action in ("init","resume"))
++    if a.action in ("voice","demo","voice-setup","voice-live"):
++        dog=shutil.which("sheepdog")
++        require(dog,"Install Sheepdog before using this option")
++        flags=["demo","--no-open","--port","7778"] if a.action=="demo" else [
++              "serve","--voice","off","--brain","off","--cli","off","--port","7777"]
++        secrets_file=lab.root/"empty.env"
++        if a.action.startswith("voice-"):
++            secrets_file=lab.root/"voice.env"
++            flags=["init"] if a.action=="voice-setup" else ["serve","--voice","openai","--brain","off","--cli","off","--port","7777"]
++        os.chdir(lab.root)
++        os.execve(dog,[dog,*flags,"--config",str(lab.root/"sheepdog.toml"),
++                       "--env-file",str(secrets_file)],lab.env)
++    if a.action=="attach":
++        os.execve(lab.hc,[lab.hc,"attach",a.seat+("-agent" if a.channel=="agent" else "")],lab.env)
++    if a.action=="agent":
++        seat=data["seats"][a.seat]
++
++        cli=a.harness or seat["harness"]
++        exe=shutil.which(cli)
++        require(exe and Path(exe).is_absolute(),"Install "+cli+" on a trusted PATH")
++        opts=["--sandbox","read-only","--no-alt-screen"] if cli=="codex" else []
++        if cli=="codex" and a.no_daemon:
++            opts.append("--no-daemon")
++        env = lab.env.copy()
++        if a.tools:
++            require(a.seat!="org-cto" and cli in ("codex","claude"),"Tools require a Claude or Codex crew seat")
++            settings=lab.root/"tools"/seat["crew"]
++            require((settings/"mcp.json").is_file() and (settings/"config.toml").is_file(), "Run planeo/tools.py first")
++            if cli=="claude":
++                opts.extend(["--strict-mcp-config","--mcp-config",str(settings/"mcp.json")])
++            else:
++                # Override only these MCP entries. All seats still use one disposable pilot home.
++                import tomllib
++                for name,entry in tomllib.loads((settings/"config.toml").read_text())["mcp_servers"].items():
++                    for key in ["command","args"]:
++                        opts.extend(["-c","mcp_servers."+name+"."+key+"="+json.dumps(entry[key])])
++        subprocess.run([lab.hc,"run","--bg","--name",a.seat+"-agent","--parent",a.seat,"--no-notify",
++                        "--cwd",seat["trees"][0],"--label","planeo="+data["tag"],"--label","crew="+seat["crew"],
++                        "--",exe,*opts],env=env,check=True)
++        print("Use the Agent tab or attach the agent to complete interactive setup in the pilot home.")
++
++
++if __name__=="__main__":
++    main()
+diff --git a/planeo/start.sh b/planeo/start.sh
+new file mode 100755
+index 000000000..f77ad7c32
+--- /dev/null
++++ b/planeo/start.sh
+@@ -0,0 +1,22 @@
++#!/usr/bin/env bash
++set -euo pipefail
++umask 077
++here="$(cd "$(dirname "$0")" && pwd)"
++root="${PLANEO_HOME:-$HOME/.planeo-alma}"
++[[ "$root" = /* && "$root" != / ]] || { echo "Use a private absolute PLANEO_HOME" >&2; exit 1; }
++for cmd in git go python3 hc node; do command -v "$cmd" >/dev/null || { echo "Missing $cmd. See planeo/README.md"; exit 1; }; done
++node -e 'process.exit(Number(process.versions.node.split(".")[0]) < 22 ? 1 : 0)'
++python3 -c 'import sys; sys.exit(sys.version_info < (3, 11))'
++[[ ! -L "$root" ]] || exit 1
++if [[ -e "$root" ]]; then
++  python3 "$here/lab.py" --root "$root" resume
++else
++  python3 "$here/lab.py" --root "$root" init
++fi
++export PLANEO_KIT="$here/kit"
++(cd "$here/../desktop-native" && go build -o "$root/alma" .)
++if [[ "${1:-}" = --check ]]; then
++  python3 "$here/lab.py" --root "$root" check
++else
++  exec "$root/alma" --planeo "$root"
++fi
+diff --git a/planeo/tools.py b/planeo/tools.py
+new file mode 100644
+index 000000000..bb769817e
+--- /dev/null
++++ b/planeo/tools.py
+@@ -0,0 +1,37 @@
++"""Build one local MCP profile per crew. No change to default global profiles."""
++import argparse
++import json
++import os
++from pathlib import Path
++import sys
++from lab import CASES, KIT, Lab, require, save
++
++
++def profiles(root, python):
++    require(python.is_absolute() and os.access(python, os.X_OK), "Expected an absolute Python executable")
++    for _,crew,*_ in CASES:
++        settings = root / "tools" / crew
++        settings.mkdir(mode=0o700, parents=True, exist_ok=True)
++        commands = {tool: ["-I", str(KIT/"planeo/platform/fixture_mcp.py"),crew,tool]
++                    for tool in ("search","github","kubernetes")}
++        commands["principal"] = ["-B","-E","-s",str(KIT/"planeo/methods/remote.py"),
++                                 "--crew",crew,"--transport","stub","--friday",str(KIT/"friday-input"),
++                                 "--state",str(settings/"state"),"--trust-dir",str(settings/"pins"),
++                                 "--sign","combined" if os.getenv("PLANEO_PY") else "off"]
++        servers = {key:dict(command=str(python),args=args) for key,args in commands.items()}
++        save(settings/"mcp.json", {"mcpServers":servers})
++        lines = []
++        for key,entry in servers.items():
++            lines.extend([f"[mcp_servers.{key}]", "command = "+json.dumps(entry["command"]),
++                          "args = "+json.dumps(entry["args"]),""])
++        (settings/"config.toml").write_text("\n".join(lines))
++        print(crew,"3 read-only tools and 1 review fixture")
++
++
++if __name__=="__main__":
++    os.umask(0o077)
++    p=argparse.ArgumentParser(description=__doc__)
++    p.add_argument("--root",type=Path,default=Path.home()/".planeo-alma")
++    lab=Lab(p.parse_args().root.resolve())
++    lab.read()
++    profiles(lab.root,Path(os.getenv("PLANEO_PY",sys.executable)))

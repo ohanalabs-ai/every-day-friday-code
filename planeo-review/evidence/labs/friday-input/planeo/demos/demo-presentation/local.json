@@ -1,0 +1,12 @@
+{
+  "crew": "demo-presentation",
+  "ticket": "SHOP-42",
+  "execution": "local",
+  "agents": {
+    "ShopDE": "codex",
+    "ShopPrincipal": "claude",
+    "ShopK8s": "claude",
+    "ShopDocker": "codex",
+    "ShopGitHub": "codex"
+  }
+}

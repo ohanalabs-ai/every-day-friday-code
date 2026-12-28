@@ -1,0 +1,8 @@
+{
+  "name": "planeo-receipt-lab",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "@agent-custody/receipts": "0.21.4"
+  }
+}

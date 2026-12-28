@@ -1,0 +1,88 @@
+{
+  "diagram_type": "architecture",
+  "components": [
+    {
+      "id": "file0",
+      "type": "security",
+      "label": "signer.py",
+      "sublabel": "Changed file",
+      "pos": [
+        805,
+        162
+      ],
+      "size": [
+        166,
+        70
+      ],
+      "change": "modified"
+    },
+    {
+      "id": "file1",
+      "type": "backend",
+      "label": "checkout.py",
+      "sublabel": "Direct caller",
+      "pos": [
+        560,
+        162
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "file2",
+      "type": "backend",
+      "label": "routes.py",
+      "sublabel": "Two hops",
+      "pos": [
+        315,
+        162
+      ],
+      "size": [
+        166,
+        70
+      ]
+    },
+    {
+      "id": "file3",
+      "type": "external",
+      "label": "test_order.py",
+      "sublabel": "Test \u00b7 three hops",
+      "pos": [
+        70,
+        162
+      ],
+      "size": [
+        166,
+        70
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "file1",
+      "to": "file0",
+      "id": "link-0",
+      "label": "imports"
+    },
+    {
+      "from": "file2",
+      "to": "file1",
+      "id": "link-1",
+      "label": "imports"
+    },
+    {
+      "from": "file3",
+      "to": "file2",
+      "id": "link-2",
+      "label": "imports"
+    }
+  ],
+  "schema_version": 1,
+  "meta": {
+    "title": "Change impact  /  Invoice signature",
+    "output": "impact.html",
+    "visual_preset": "signal-flow"
+  }
+}
